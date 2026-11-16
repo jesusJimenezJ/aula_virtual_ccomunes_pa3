@@ -1,0 +1,133 @@
+{
+  "doctype": "DocType",
+  "name": "LMS Class Recording",
+  "module": "LMS",
+  "engine": "InnoDB",
+  "autoname": "hash",
+  "title_field": "title",
+  "track_changes": 1,
+  "allow_rename": 0,
+  "field_order": [
+    "live_class",
+    "recording_id",
+    "title",
+    "recording_start",
+    "duration",
+    "file_type",
+    "file_size",
+    "status",
+    "section_break_recording",
+    "zoom_file_id",
+    "recording_file"
+  ],
+  "fields": [
+    {
+      "fieldname": "live_class",
+      "label": "Live Class",
+      "fieldtype": "Link",
+      "options": "LMS Live Class",
+      "reqd": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "fieldname": "recording_id",
+      "label": "Recording ID",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "unique": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "title",
+      "label": "Title",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "recording_start",
+      "label": "Recording Start",
+      "fieldtype": "Datetime"
+    },
+    {
+      "fieldname": "duration",
+      "label": "Duration (Minutes)",
+      "fieldtype": "Int",
+      "default": 0
+    },
+    {
+      "fieldname": "file_type",
+      "label": "File Type",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "file_size",
+      "label": "File Size (Bytes)",
+      "fieldtype": "Int",
+      "default": 0
+    },
+    {
+      "fieldname": "status",
+      "label": "Status",
+      "fieldtype": "Select",
+      "options": "Processing\nAvailable\nUnavailable",
+      "default": "Processing",
+      "reqd": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "fieldname": "section_break_recording",
+      "fieldtype": "Section Break",
+      "label": "Recording Access"
+    },
+    {
+      "fieldname": "zoom_file_id",
+      "label": "Zoom File ID",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "recording_file",
+      "label": "Recording File",
+      "fieldtype": "Link",
+      "options": "File",
+      "read_only": 1,
+      "hidden": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1
+    },
+    {
+      "role": "Moderator",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1
+    },
+    {
+      "role": "Course Creator",
+      "read": 1,
+      "write": 1
+    },
+    {
+      "role": "Batch Evaluator",
+      "read": 1,
+      "write": 1
+    },
+    {
+      "role": "LMS Student",
+      "read": 1
+    }
+  ],
+  "sort_field": "creation",
+  "sort_order": "DESC"
+}

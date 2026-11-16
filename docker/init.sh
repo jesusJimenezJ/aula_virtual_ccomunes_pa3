@@ -23,6 +23,7 @@ echo "============================================================"
 # ============================================================
 
 git config --global --add safe.directory /workspace
+git config --global http.version HTTP/1.1
 
 # El entorno MariaDB de desarrollo no requiere SSL.
 printf '[client]\nskip-ssl\n' > "$HOME/.my.cnf"
@@ -32,13 +33,22 @@ chmod 600 "$HOME/.my.cnf"
 # INICIALIZACIÓN DE FRAPPE BENCH
 # ============================================================
 
-if [ ! -d "$BENCH_DIR/apps/frappe" ]; then
-    echo "==> Preparando Frappe Bench..."
+if [ ! -d "$BENCH_DIR" ]; then
+    echo "==> Preparando Frappe Bench desde cero..."
 
     bench init \
         --skip-redis-config-generation \
         --frappe-branch "$FRAPPE_BRANCH" \
         "$BENCH_DIR"
+
+elif [ ! -d "$BENCH_DIR/apps/frappe" ]; then
+    echo "==> Se encontró un Bench existente sin Frappe."
+    echo "==> Recuperando Frappe sin reconstruir el Bench..."
+
+    cd "$BENCH_DIR"
+
+    bench get-app --branch "$FRAPPE_BRANCH" frappe \
+        https://github.com/frappe/frappe.git
 fi
 
 cd "$BENCH_DIR"

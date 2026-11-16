@@ -674,17 +674,6 @@
 			"export"
 		]
 	},
-	"LMS Payment": {
-		"Moderator#0": [
-			"read",
-			"write",
-			"create",
-			"delete",
-			"share",
-			"report",
-			"export"
-		]
-	},
 	"LMS Program": {
 		"Course Creator#0": [
 			"read",

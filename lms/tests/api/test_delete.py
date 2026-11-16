@@ -455,3 +455,87 @@ class TestStudentCannotDelete(DeletionTestBase):
 				with self.assertRaises(frappe.PermissionError):
 					action()
 				self.assertTrue(frappe.db.exists(doctype, name))
+
+
+class TestLessonDeletionChapterParameterScope(BaseTestUtils):
+        @classmethod
+        def setUpClass(cls):
+                super().setUpClass()
+                frappe.set_user("Administrator")
+
+                hash = frappe.generate_hash(length=6)
+
+                cls.author = cls._create_user(
+                        f"lms-del-author-{hash}@example.com",
+                        "Ana",
+                        "Author",
+                        ["Course Creator"],
+                )
+
+                cls.victim = cls._create_user(
+                        f"lms-del-victim-{hash}@example.com",
+                        "Vic",
+                        "Victim",
+                        ["Course Creator"],
+                )
+
+                cls.own_course = cls._create_course(
+                        title=f"Delete Own {hash}",
+                        instructor=cls.author.name,
+                )
+
+                cls.victim_course = cls._create_course(
+                        title=f"Delete Victim {hash}",
+                        instructor=cls.victim.name,
+                )
+
+                cls.own_chapter = cls._create_chapter(
+                        f"Delete Own Chapter {hash}",
+                        cls.own_course.name,
+                )
+
+                cls.victim_chapter = cls._create_chapter(
+                        f"Delete Victim Chapter {hash}",
+                        cls.victim_course.name,
+                )
+
+                cls.victim_lesson = cls._create_lesson(
+                        f"Victim Lesson {hash}",
+                        cls.victim_chapter.name,
+                        cls.victim_course.name,
+                )
+
+                cls._create_lesson_reference(
+                        cls.victim_chapter.name,
+                        cls.victim_lesson.name,
+                )
+
+        def test_author_cannot_delete_another_courses_lesson_with_forged_chapter(self):
+                frappe.set_user(self.author.name)
+
+                try:
+                        with self.assertRaises(frappe.PermissionError):
+                                delete_lesson(
+                                        self.victim_lesson.name,
+                                        self.own_chapter.name,
+                                )
+                finally:
+                        frappe.set_user("Administrator")
+
+                # The victim's lesson and reference must remain untouched.
+                self.assertTrue(
+                        frappe.db.exists(
+                                "Course Lesson",
+                                self.victim_lesson.name,
+                        )
+                )
+
+                self.assertTrue(
+                        frappe.db.exists(
+                                "Lesson Reference",
+                                {
+                                        "parent": self.victim_chapter.name,
+                                        "lesson": self.victim_lesson.name,
+                                },
+                        )
+                )

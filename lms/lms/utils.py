@@ -2419,11 +2419,515 @@ def get_exercise_details(assessment: dict, member: str) -> dict:
 
 
 @frappe.whitelist()
+def get_course_gradebook_batches(course: str) -> list:
+        """Return only the course batches the current user is authorized to grade."""
+        from lms.lms.permissions import can_author_batch
+
+        if not isinstance(course, str) or not course:
+                frappe.throw(_("Course must be a valid string."))
+
+        if not frappe.db.exists("LMS Course", course):
+                frappe.throw(_("The specified course does not exist."), frappe.DoesNotExistError)
+
+        course_rows = frappe.get_all(
+                "Batch Course",
+                filters={"course": course, "parenttype": "LMS Batch"},
+                fields=["parent"],
+        )
+        batch_names = list({row.parent for row in course_rows if row.parent})
+
+        if not batch_names:
+                return []
+
+        batches = frappe.get_all(
+                "LMS Batch",
+                filters={"name": ["in", batch_names]},
+                fields=["name", "title"],
+                order_by="title asc",
+        )
+
+        return [
+                {"name": batch.name, "title": batch.title}
+                for batch in batches
+                if can_author_batch(batch.name)
+        ]
+
+
+@frappe.whitelist()
+def get_batch_gradebook(batch: str) -> dict:
+        """Return consolidated grades with quizzes and assignments weighted equally."""
+        from lms.lms.permissions import can_author_batch
+
+        if not frappe.db.exists("LMS Batch", batch):
+                frappe.throw(_("The specified batch does not exist."), frappe.DoesNotExistError)
+
+        if not can_author_batch(batch):
+                frappe.throw(
+                        _("You are not authorized to view this batch's gradebook."),
+                        frappe.PermissionError,
+                )
+
+        assessments = frappe.get_all(
+                "LMS Assessment",
+                filters={"parent": batch, "parenttype": "LMS Batch"},
+                fields=["name", "assessment_type", "assessment_name", "idx"],
+                order_by="idx asc",
+        )
+
+        students = frappe.get_all(
+                "LMS Batch Enrollment",
+                filters={"batch": batch},
+                fields=["member", "member_name", "member_image"],
+                order_by="member_name asc",
+        )
+
+        columns = []
+        for assessment in assessments:
+                title = frappe.db.get_value(
+                        assessment.assessment_type,
+                        assessment.assessment_name,
+                        "title",
+                )
+                columns.append({
+                        "id": assessment.name,
+                        "assessment": assessment.assessment_name,
+                        "type": assessment.assessment_type,
+                        "title": title or assessment.assessment_name,
+                })
+
+        members = [student.member for student in students]
+        grades_by_student = {member: [] for member in members}
+        quiz_grades = {member: [] for member in members}
+        assignment_grades = {member: [] for member in members}
+        programming_status = {member: [] for member in members}
+
+        for assessment in columns:
+                assessment_type = assessment["type"]
+                assessment_name = assessment["assessment"]
+
+                if assessment_type == "LMS Assignment":
+                        doctype = "LMS Assignment Submission"
+                        link_field = "assignment"
+                        fields = ["name", "member", "grade", "grade_is_set", "status", "creation"]
+                elif assessment_type == "LMS Quiz":
+                        doctype = "LMS Quiz Submission"
+                        link_field = "quiz"
+                        fields = ["name", "member", "score", "score_out_of", "percentage", "creation"]
+                elif assessment_type == "LMS Programming Exercise":
+                        doctype = "LMS Programming Exercise Submission"
+                        link_field = "exercise"
+                        fields = ["name", "member", "status", "creation"]
+                else:
+                        continue
+
+                submissions = frappe.get_all(
+                        doctype,
+                        filters={
+                                link_field: assessment_name,
+                                "member": ["in", members],
+                        },
+                        fields=fields,
+                        order_by="creation desc, name desc",
+                ) if members else []
+
+                latest_by_member = {}
+                for submission in submissions:
+                        if submission.member not in latest_by_member:
+                                latest_by_member[submission.member] = submission
+
+                for member in members:
+                        submission = latest_by_member.get(member)
+                        entry = {
+                                "assessment_id": assessment["id"],
+                                "type": assessment_type,
+                                "title": assessment["title"],
+                                "submission": submission.name if submission else None,
+                                "grade": None,
+                                "status": "Pendiente",
+                                "score": None,
+                                "score_out_of": None,
+                                "percentage": None,
+                        }
+
+                        if assessment_type == "LMS Assignment" and submission:
+                                entry["status"] = submission.status or "Entregada"
+                                if submission.grade_is_set:
+                                        entry["grade"] = flt(submission.grade, 2)
+                                        assignment_grades[member].append(entry["grade"])
+                                else:
+                                        entry["status"] = "Pendiente de calificación"
+
+                        elif assessment_type == "LMS Quiz" and submission:
+                                entry["score"] = submission.score
+                                entry["score_out_of"] = submission.score_out_of
+                                entry["percentage"] = submission.percentage
+                                if submission.percentage is not None:
+                                        entry["grade"] = flt(flt(submission.percentage) * 0.2, 2)
+                                        quiz_grades[member].append(entry["grade"])
+                                        entry["status"] = "Calificado"
+                                else:
+                                        entry["status"] = "Pendiente de calificación"
+
+                        elif assessment_type == "LMS Programming Exercise":
+                                if submission:
+                                        entry["status"] = submission.status or "Entregado"
+                                programming_status[member].append({
+                                        "assessment_id": assessment["id"],
+                                        "title": assessment["title"],
+                                        "status": entry["status"],
+                                })
+
+                        grades_by_student[member].append(entry)
+
+        student_rows = []
+        for student in students:
+                member = student.member
+                member_quizzes = quiz_grades[member]
+                member_assignments = assignment_grades[member]
+
+                quiz_average = (
+                        flt(sum(member_quizzes) / len(member_quizzes), 2)
+                        if member_quizzes else None
+                )
+                assignment_average = (
+                        flt(sum(member_assignments) / len(member_assignments), 2)
+                        if member_assignments else None
+                )
+
+                # The final grade remains pending until both components have grades.
+                final_average = (
+                        flt((quiz_average * 0.5) + (assignment_average * 0.5), 2)
+                        if quiz_average is not None and assignment_average is not None
+                        else None
+                )
+
+                student_rows.append({
+                        "member": member,
+                        "member_name": student.member_name,
+                        "member_image": student.member_image,
+                        "grades": grades_by_student[member],
+                        "quiz_average": quiz_average,
+                        "assignment_average": assignment_average,
+                        "programming_status": programming_status[member],
+                        "average": final_average,
+                        "graded_count": len(member_quizzes) + len(member_assignments),
+                })
+
+        return {
+                "assessments": columns,
+                "students": student_rows,
+                "scale": 20,
+                "weighting": {
+                        "quizzes": 50,
+                        "assignments": 50,
+                },
+        }
+
+
+
+@frappe.whitelist()
+def get_course_gradebook(course: str) -> dict:
+        """Return the gradebook for students directly enrolled in a course."""
+        from lms.lms.permissions import can_author_course
+
+        if not isinstance(course, str) or not course:
+                frappe.throw(_("Course must be a valid string."))
+
+        if not frappe.db.exists("LMS Course", course):
+                frappe.throw(_("The specified course does not exist."), frappe.DoesNotExistError)
+
+        if not can_author_course(course):
+                frappe.throw(
+                        _("You are not authorized to view this course's gradebook."),
+                        frappe.PermissionError,
+                )
+
+        enrollments = frappe.get_all(
+                "LMS Enrollment",
+                filters={"course": course, "member_type": "Student"},
+                fields=["member"],
+                order_by="creation asc",
+        )
+
+        students = []
+        seen_members = set()
+
+        for enrollment in enrollments:
+                member = enrollment.member
+                if not member or member in seen_members:
+                        continue
+
+                seen_members.add(member)
+                user_data = frappe.db.get_value(
+                        "User",
+                        member,
+                        ["full_name", "user_image"],
+                        as_dict=True,
+                )
+
+                students.append({
+                        "member": member,
+                        "member_name": (
+                                user_data.full_name if user_data else member
+                        ),
+                        "member_image": (
+                                user_data.user_image if user_data else None
+                        ),
+                })
+
+        lessons = frappe.get_all(
+                "Course Lesson",
+                filters={"course": course},
+                fields=["name"],
+        )
+        lesson_names = [lesson.name for lesson in lessons]
+
+        lesson_assessments = frappe.get_all(
+                "LMS Lesson Assessment",
+                filters={
+                        "parent": ["in", lesson_names],
+                        "parenttype": "Course Lesson",
+                },
+                fields=[
+                        "name",
+                        "parent",
+                        "assessment_type",
+                        "assessment_name",
+                        "instructor_only",
+                        "idx",
+                ],
+                order_by="parent asc, idx asc",
+        ) if lesson_names else []
+
+        columns = []
+        seen_assessments = set()
+
+        for item in lesson_assessments:
+                assessment_type = item.assessment_type
+                assessment_name = item.assessment_name
+
+                if assessment_type not in (
+                        "LMS Quiz",
+                        "LMS Assignment",
+                        "LMS Programming Exercise",
+                ):
+                        continue
+
+                if not assessment_name:
+                        continue
+
+                unique_key = (assessment_type, assessment_name)
+                if unique_key in seen_assessments:
+                        continue
+
+                seen_assessments.add(unique_key)
+
+                if assessment_type == "LMS Programming Exercise":
+                        title = frappe.db.get_value(
+                                assessment_type,
+                                assessment_name,
+                                "title",
+                        )
+                        assessment_course = None
+                else:
+                        details = frappe.db.get_value(
+                                assessment_type,
+                                assessment_name,
+                                ["title", "course"],
+                                as_dict=True,
+                        )
+
+                        if not details:
+                                continue
+
+                        title = details.title
+                        assessment_course = details.course
+
+                if assessment_type == "LMS Quiz":
+                        if assessment_course and assessment_course != course:
+                                continue
+
+                if assessment_type == "LMS Assignment":
+                        if assessment_course and assessment_course != course:
+                                continue
+
+                        grade_assignment = frappe.db.get_value(
+                                "LMS Assignment",
+                                assessment_name,
+                                "grade_assignment",
+                        )
+                        if not grade_assignment:
+                                continue
+
+                columns.append({
+                        "id": f"{assessment_type}:{assessment_name}",
+                        "assessment": assessment_name,
+                        "type": assessment_type,
+                        "title": title or assessment_name,
+                })
+
+        members = [student["member"] for student in students]
+
+        grades_by_student = {member: [] for member in members}
+        quiz_grades = {member: [] for member in members}
+        assignment_grades = {member: [] for member in members}
+        programming_status = {member: [] for member in members}
+
+        for assessment in columns:
+                assessment_type = assessment["type"]
+                assessment_name = assessment["assessment"]
+
+                if assessment_type == "LMS Assignment":
+                        doctype = "LMS Assignment Submission"
+                        link_field = "assignment"
+                        fields = [
+                                "name", "member", "grade",
+                                "grade_is_set", "status", "creation",
+                        ]
+                elif assessment_type == "LMS Quiz":
+                        doctype = "LMS Quiz Submission"
+                        link_field = "quiz"
+                        fields = [
+                                "name", "member", "score",
+                                "score_out_of", "percentage", "creation",
+                        ]
+                else:
+                        doctype = "LMS Programming Exercise Submission"
+                        link_field = "exercise"
+                        fields = ["name", "member", "status", "creation"]
+
+                submissions = frappe.get_all(
+                        doctype,
+                        filters={
+                                link_field: assessment_name,
+                                "member": ["in", members],
+                        },
+                        fields=fields,
+                        order_by="creation desc, name desc",
+                ) if members else []
+
+                latest_by_member = {}
+                for submission in submissions:
+                        if submission.member not in latest_by_member:
+                                latest_by_member[submission.member] = submission
+
+                for member in members:
+                        submission = latest_by_member.get(member)
+
+                        entry = {
+                                "assessment_id": assessment["id"],
+                                "type": assessment_type,
+                                "title": assessment["title"],
+                                "submission": submission.name if submission else None,
+                                "grade": None,
+                                "status": "Pendiente",
+                                "score": None,
+                                "score_out_of": None,
+                                "percentage": None,
+                        }
+
+                        if assessment_type == "LMS Assignment":
+                                if submission:
+                                        entry["status"] = submission.status or "Entregada"
+
+                                        if submission.grade_is_set:
+                                                entry["grade"] = flt(submission.grade, 2)
+                                                assignment_grades[member].append(
+                                                        entry["grade"]
+                                                )
+                                        else:
+                                                entry["status"] = "Pendiente de calificación"
+
+                        elif assessment_type == "LMS Quiz":
+                                if submission:
+                                        entry["score"] = submission.score
+                                        entry["score_out_of"] = submission.score_out_of
+                                        entry["percentage"] = submission.percentage
+
+                                        if submission.percentage is not None:
+                                                entry["grade"] = flt(
+                                                        flt(submission.percentage) * 0.2,
+                                                        2,
+                                                )
+                                                quiz_grades[member].append(
+                                                        entry["grade"]
+                                                )
+                                                entry["status"] = "Calificado"
+                                        else:
+                                                entry["status"] = "Pendiente de calificación"
+
+                        elif assessment_type == "LMS Programming Exercise":
+                                if submission:
+                                        entry["status"] = submission.status or "Entregado"
+
+                                programming_status[member].append({
+                                        "assessment_id": assessment["id"],
+                                        "title": assessment["title"],
+                                        "status": entry["status"],
+                                })
+
+                        grades_by_student[member].append(entry)
+
+        student_rows = []
+
+        for student in students:
+                member = student["member"]
+                member_quizzes = quiz_grades[member]
+                member_assignments = assignment_grades[member]
+
+                quiz_average = (
+                        flt(sum(member_quizzes) / len(member_quizzes), 2)
+                        if member_quizzes else None
+                )
+                assignment_average = (
+                        flt(sum(member_assignments) / len(member_assignments), 2)
+                        if member_assignments else None
+                )
+
+                final_average = (
+                        flt(
+                                (quiz_average * 0.5) +
+                                (assignment_average * 0.5),
+                                2,
+                        )
+                        if quiz_average is not None
+                        and assignment_average is not None
+                        else None
+                )
+
+                student_rows.append({
+                        **student,
+                        "grades": grades_by_student[member],
+                        "quiz_average": quiz_average,
+                        "assignment_average": assignment_average,
+                        "programming_status": programming_status[member],
+                        "average": final_average,
+                        "graded_count": (
+                                len(member_quizzes) + len(member_assignments)
+                        ),
+                })
+
+        return {
+                "course": course,
+                "assessments": columns,
+                "students": student_rows,
+                "scale": 20,
+                "weighting": {
+                        "quizzes": 50,
+                        "assignments": 50,
+                },
+        }
+
+
+@frappe.whitelist()
 def get_batch_student_progress(member: str, batch: str) -> dict:
 	from lms.lms.permissions import can_author_batch
 
-	if "Batch Evaluator" not in frappe.get_roles() and not can_author_batch(batch):
-		frappe.throw(_("You are not authorized to view the students of this batch."))
+	if not can_author_batch(batch):
+		frappe.throw(
+			_("You are not authorized to view the students of this batch."),
+			frappe.PermissionError,
+		)
 
 	details = get_batch_student_details(member)
 	calculate_student_progress(batch, details)
@@ -2515,10 +3019,14 @@ def get_batch_chart_data(batch: str) -> list:
 	"""Get completion counts per course and assessment"""
 	from lms.lms.permissions import can_author_batch
 
-	if "Batch Evaluator" not in frappe.get_roles() and not can_author_batch(batch):
-		frappe.throw(_("You are not authorized to view the chart data of this batch."))
 	if not frappe.db.exists("LMS Batch", batch):
-		frappe.throw(_("The specified batch does not exist."))
+		frappe.throw(_("The specified batch does not exist."), frappe.DoesNotExistError)
+
+	if not can_author_batch(batch):
+		frappe.throw(
+			_("You are not authorized to view the chart data of this batch."),
+			frappe.PermissionError,
+		)
 
 	return get_course_completion_stats(batch) + get_assignment_pass_stats(batch) + get_quiz_pass_stats(batch)
 
@@ -3066,7 +3574,7 @@ def get_payment_doc(payment_name: str) -> dict:
 	return frappe.db.get_value(
 		"LMS Payment",
 		payment_name,
-		["name", "coupon", "payment_for_certificate", "amount", "amount_with_gst"],
+		["name", "member", "coupon", "payment_for_certificate", "amount", "amount_with_gst"],
 		as_dict=True,
 	)
 
@@ -3151,27 +3659,28 @@ def get_payment_total(payment_doc: dict) -> float:
 
 
 def enroll_in_course(course: str, payment_name: str):
-	# The check below exists so a repeated payment callback is a no-op, and an
-	# unlocked check cannot deliver that: two callbacks arriving together both read
-	# "absent", and the loser then hits the controller's own duplicate error —
-	# failing a request that has already taken the learner's money. Locking the
-	# course row first makes the skip reliable. The controller locks the same row,
-	# so this adds no new lock ordering.
-	frappe.db.get_value("LMS Course", course, "name", for_update=True)
+    # The payment owner is the learner, regardless of the current session.
+    payment = frappe.db.get_value(
+        "LMS Payment", payment_name, ["name", "member"], as_dict=True
+    )
+    if not payment or not payment.member:
+        frappe.throw(_("The payment has no associated buyer. Please contact the administrator."))
 
-	if not frappe.db.exists("LMS Enrollment", {"member": frappe.session.user, "course": course}):
-		enrollment = frappe.new_doc("LMS Enrollment")
-		payment = frappe.db.get_value("LMS Payment", payment_name, ["name", "source"], as_dict=True)
+    member = payment.member
 
-		enrollment.update(
-			{
-				"member": frappe.session.user,
-				"course": course,
-				"payment": payment.name,
-			}
-		)
-		enrollment.save(ignore_permissions=True)
+    # Lock the course before checking for an existing enrollment.
+    frappe.db.get_value("LMS Course", course, "name", for_update=True)
 
+    if not frappe.db.exists("LMS Enrollment", {"member": member, "course": course}):
+        enrollment = frappe.new_doc("LMS Enrollment")
+        enrollment.update(
+            {
+                "member": member,
+                "course": course,
+                "payment": payment.name,
+            }
+        )
+        enrollment.save(ignore_permissions=True)
 
 @frappe.whitelist()
 def enroll_in_batch(batch: str, payment_name: str = None):
@@ -3183,48 +3692,59 @@ def enroll_in_batch(batch: str, payment_name: str = None):
 
 
 def get_payment_details(payment_name: str) -> dict:
-	payment_doc = None
-	if payment_name:
-		payment_doc = frappe.db.get_value(
-			"LMS Payment", payment_name, ["name", "source", "payment_received"], as_dict=True
-		)
-	return payment_doc
-
+    payment_doc = None
+    if payment_name:
+        payment_doc = frappe.db.get_value(
+            "LMS Payment",
+            payment_name,
+            ["name", "member", "source", "payment_received"],
+            as_dict=True,
+        )
+        if not payment_doc or not payment_doc.member:
+            frappe.throw(_("The payment has no associated buyer. Please contact the administrator."))
+    return payment_doc
 
 def create_enrollment(batch: str, payment_doc: dict = None):
-	new_student = frappe.new_doc("LMS Batch Enrollment")
-	new_student.update(
-		{
-			"member": frappe.session.user,
-			"batch": batch,
-		}
-	)
+    member = payment_doc.member if payment_doc else frappe.session.user
 
-	if payment_doc:
-		new_student.update(
-			{
-				"payment": payment_doc.name,
-				"source": payment_doc.source,
-			}
-		)
-	new_student.save()
+    if payment_doc and not member:
+        frappe.throw(_("The payment has no associated buyer. Please contact the administrator."))
 
+    new_student = frappe.new_doc("LMS Batch Enrollment")
+    new_student.update(
+        {
+            "member": member,
+            "batch": batch,
+        }
+    )
+
+    if payment_doc:
+        new_student.update(
+            {
+                "payment": payment_doc.name,
+                "source": payment_doc.source,
+            }
+        )
+    new_student.save()
 
 def update_certificate_purchase(course: str, payment_name: str):
-	# The purchase is recorded on the enrollment, so a learner who bought
-	# certification without enrolling first would otherwise pay for nothing:
-	# set_value with filters updates no rows and reports no error.
-	enroll_in_course(course, payment_name)
+    # Ensure the buyer has an enrollment before marking the certificate purchase.
+    enroll_in_course(course, payment_name)
 
-	frappe.db.set_value(
-		"LMS Enrollment",
-		{"member": frappe.session.user, "course": course},
-		{
-			"purchased_certificate": 1,
-			"payment": payment_name,
-		},
-	)
+    payment = frappe.db.get_value(
+        "LMS Payment", payment_name, ["name", "member"], as_dict=True
+    )
+    if not payment or not payment.member:
+        frappe.throw(_("The payment has no associated buyer. Please contact the administrator."))
 
+    frappe.db.set_value(
+        "LMS Enrollment",
+        {"member": payment.member, "course": course},
+        {
+            "purchased_certificate": 1,
+            "payment": payment_name,
+        },
+    )
 
 @frappe.whitelist()
 def get_programs():

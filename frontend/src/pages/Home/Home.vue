@@ -11,27 +11,43 @@
 				<h1>¡Hola, {{ firstName }}!</h1>
 
 				<p>
-					{{
-						isInstructor || isAdministrator ? 'Este es tu espacio para gestionar la plataforma y consultar los cursos.'
-							: 'Continúa aprendiendo a tu ritmo. Tus cursos te esperan.'
-					}}
-				</p>
+                    {{
+                        isModerator
+                            ? 'Este es tu espacio para brindar soporte y revisar los pagos de la plataforma.'
+                            : isInstructor || isAdministrator
+                                ? 'Este es tu espacio para gestionar la plataforma y consultar los cursos.'
+                                : 'Continúa aprendiendo a tu ritmo. Tus cursos te esperan.'
+                    }}
+                </p>
 			</div>
 
 			<div class="home-heading__actions">
 				<span class="home-heading__role">
         <span class="lucide-user-round size-4" aria-hidden="true"></span>
-        {{ isAdministrator ? 'Administración' : isInstructor ? 'Espacio docente' : 'Espacio de estudiante' }}
+        {{
+                    isAdministrator ? 'Administración'
+                        : isModerator ? 'Espacio de soporte'
+                            : isInstructor ? 'Espacio docente'
+                                : 'Espacio de estudiante'
+                }}
 </span>
 
 				<router-link
 					:to="{ name: 'Courses' }"
 					class="home-heading__link"
 				>
-					{{ isInstructor || isAdministrator ? 'Ver cursos' : 'Explorar cursos' }}
+					{{ isInstructor || isAdministrator || isModerator ? 'Ver cursos' : 'Explorar cursos' }}
 					<span class="lucide-arrow-up-right size-4" aria-hidden="true" />
 				</router-link>
                                 <router-link
+                    v-if="isModerator || isAdministrator"
+                    :to="{ name: 'YapeApprovals' }"
+                    class="home-heading__link"
+                >
+                    <span class="lucide-receipt size-4" aria-hidden="true" />
+                    Revisar pagos Yape
+                </router-link>
+                <router-link
                                         v-if="isInstructor"
                                         :to="{ name: 'NewCourse' }"
                                         class="home-heading__create-course"
@@ -42,13 +58,31 @@
 			</div>
 		</header>
 
-		<AdminHome
+		<section v-if="isModerator" class="home-support">
+            <div class="home-support__content">
+                <span class="home-support__eyebrow">CENTRO DE SOPORTE</span>
+                <h2>Gestión de pagos y asistencia</h2>
+                <p>
+                    Desde aquí puedes revisar los comprobantes de Yape,
+                    aprobar pagos y gestionar las solicitudes de los estudiantes.
+                </p>
+            </div>
+            <router-link
+                :to="{ name: 'YapeApprovals' }"
+                class="home-support__button"
+            >
+                <span class="lucide-receipt size-5" aria-hidden="true" />
+                Abrir revisión de pagos
+            </router-link>
+        </section>
+
+        <AdminHome
 			v-if="isInstructor || isAdministrator"
 			:live-classes="adminLiveClasses"
 			:evals="adminEvals"
 		/>
 
-		<StudentHome v-else :my-live-classes="myLiveClasses" />
+		<StudentHome v-else-if="!isModerator" :my-live-classes="myLiveClasses" />
 	</main>
 </template>
 
@@ -61,16 +95,18 @@ import AdminHome from '@/pages/Home/AdminHome.vue'
 
 const user = inject<any>('$user')
 
-const isInstructor = computed(() =>
-        Boolean(
-                user?.data?.is_moderator ||
-                user?.data?.is_instructor ||
-                user?.data?.is_evaluator
-        )
+const isAdministrator = computed(() =>
+    Boolean(user?.data?.is_administrator || user?.data?.is_system_manager)
 )
 
-const isAdministrator = computed(() =>
-        Boolean(user?.data?.is_administrator || user?.data?.is_system_manager)
+const isModerator = computed(() =>
+    Boolean(user?.data?.is_moderator) && !isAdministrator.value
+)
+
+const isInstructor = computed(() =>
+    Boolean(user?.data?.is_instructor || user?.data?.is_evaluator) &&
+    !isAdministrator.value &&
+    !isModerator.value
 )
 
 const firstName = computed(() => {
@@ -509,6 +545,90 @@ usePageMeta(() => ({
         width: 1rem;
         height: 1rem;
         flex-shrink: 0;
+}
+
+
+/* PANEL EXCLUSIVO DE MODERADORES */
+.home-support {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    padding: 2rem;
+    /* token-exempt-start: color original de la sección de soporte */
+        border: 1px solid #bfdbfe;
+        /* token-exempt-end */
+    border-radius: 1.5rem;
+    /* token-exempt-start: degradado original de la sección de soporte */
+        background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+        /* token-exempt-end */
+    /* token-exempt-start: sombra original de la sección de soporte */
+        box-shadow: 0 8px 24px rgba(15, 76, 129, 0.06);
+        /* token-exempt-end */
+}
+
+.home-support__content {
+    max-width: 620px;
+}
+
+.home-support__eyebrow {
+    /* token-exempt-start: color original de marca */
+        color: #17649a;
+        /* token-exempt-end */
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.home-support__content h2 {
+    margin: 0.5rem 0;
+    /* token-exempt-start: color original de marca */
+        color: #123d5a;
+        /* token-exempt-end */
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+.home-support__content p {
+    margin: 0;
+    /* token-exempt-start: color original de marca */
+        color: #52677a;
+        /* token-exempt-end */
+    line-height: 1.7;
+}
+
+.home-support__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 0.9rem 1.25rem;
+    border-radius: 0.8rem;
+    /* token-exempt-start: color original de marca */
+        background: #075985;
+        /* token-exempt-end */
+    color: white;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.home-support__button:hover {
+    /* token-exempt-start: color original de marca */
+        background: #0c4a6e;
+        /* token-exempt-end */
+    color: white;
+}
+
+@media (max-width: 640px) {
+    .home-support {
+        padding: 1.25rem;
+    }
+
+    .home-support__button {
+        width: 100%;
+    }
 }
 
 </style>

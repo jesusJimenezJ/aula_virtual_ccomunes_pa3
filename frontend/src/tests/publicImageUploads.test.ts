@@ -275,7 +275,7 @@ const flatPrivacyOf = (tag: string): Privacy => {
 	if (expression === null) return 'undeclared'
 	if (/^(false|0)$/.test(expression)) return 'public'
 	if (/^(true|1)$/.test(expression)) return 'private'
-	if (/\bis_private\b/.test(expression)) return 'per-field'
+	if (/\b(?:is_private|private)\b/.test(expression)) return 'per-field'
 	return 'computed'
 }
 
@@ -300,7 +300,7 @@ const MANIFEST: Record<string, Privacy[]> = {
 	'components/Controls/ImageUploader.vue': ['per-field'],
 	'components/Controls/ImageUploadField.vue': ['per-field'],
 	// Learner- and crawler-facing: these must stay readable without a session.
-	'components/Controls/Uploader.vue': ['public'],
+	'components/Controls/Uploader.vue': ['per-field'],
 	// The brand logo and the favicon, rendered on /login for Guest.
 	'components/Settings/BrandSettings.vue': ['public', 'public'],
 	'components/Controls/VideoPreviewField.vue': ['public', 'public'],

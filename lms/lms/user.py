@@ -39,7 +39,7 @@ def add_lms_student_role(doc, method):
 		doc.append_roles("LMS Student")
 
 
-@frappe.whitelist(allow_guest=True)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 def sign_up(
 	email: str,
 	full_name: str,
@@ -70,9 +70,7 @@ def sign_up(
 
 	existing_user = frappe.db.get("User", {"email": email})
 	if existing_user:
-		if existing_user.enabled:
-			return 0, _("Already Registered")
-		return 0, _("Registered but disabled")
+		return 0, _("Already Registered")
 
 	max_signups_allowed_per_hour = cint(frappe.get_system_settings("max_signups_allowed_per_hour") or 300)
 	users_created_past_hour = frappe.db.get_creation_count("User", 60)

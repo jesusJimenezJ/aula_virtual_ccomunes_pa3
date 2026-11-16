@@ -20,6 +20,8 @@
   "section_break_ydgh",
   "column_break_oqqy",
   "status",
+  "grade",
+  "grade_is_set",
   "question",
   "column_break_tbnv",
   "comments",
@@ -80,6 +82,22 @@
    "fieldtype": "Select",
    "label": "Status",
    "options": "Pass\nFail\nNot Graded\nNot Applicable"
+  },
+  {
+   "fieldname": "grade",
+   "fieldtype": "Float",
+   "label": "Nota",
+   "precision": "2",
+   "description": "Calificación de la tarea en una escala de 0 a 20.",
+   "insert_after": "status"
+  },
+  {
+   "default": "0",
+   "fieldname": "grade_is_set",
+   "fieldtype": "Check",
+   "label": "Nota registrada",
+   "description": "Indica que el evaluador ya registró la calificación.",
+   "insert_after": "grade"
   },
   {
    "fieldname": "comments",

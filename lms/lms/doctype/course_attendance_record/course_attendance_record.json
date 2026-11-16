@@ -1,0 +1,48 @@
+{
+  "doctype": "DocType",
+  "name": "Course Attendance Record",
+  "module": "LMS",
+  "custom": 0,
+  "istable": 1,
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "allow_rename": 0,
+  "field_order": [
+    "student",
+    "student_name",
+    "status",
+    "remarks"
+  ],
+  "fields": [
+    {
+      "fieldname": "student",
+      "label": "Estudiante",
+      "fieldtype": "Link",
+      "options": "User",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "student_name",
+      "label": "Nombre del estudiante",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "status",
+      "label": "Estado",
+      "fieldtype": "Select",
+      "options": "Presente\nTardanza\nAusente\nJustificado",
+      "default": "Ausente",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "remarks",
+      "label": "Observaciones",
+      "fieldtype": "Small Text"
+    }
+  ],
+  "permissions": []
+}

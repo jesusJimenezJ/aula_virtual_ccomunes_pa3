@@ -150,6 +150,16 @@ export const routes = [
 		props: true,
 	},
 	{
+    path: '/attendance',
+    name: 'Attendance',
+    component: () => import('@/pages/Attendance.vue'),
+},
+{
+		path: '/admin/yape-approvals',
+		name: 'YapeApprovals',
+		component: () => import('@/pages/YapeApprovals.vue'),
+	},
+	{
 		path: '/billing/:type/:name',
 		name: 'Billing',
 		component: () => import('@/pages/Billing.vue'),

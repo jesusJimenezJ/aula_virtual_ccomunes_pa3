@@ -56,6 +56,9 @@
 								<span class="lucide-search size-4 text-ink-gray-5" />
 							</template>
 						</FormControl>
+						<Button v-if="batch?.data?.can_manage" @click="showGradebookModal = true">
+							{{ __('Libreta de notas') }}
+						</Button>
 					</div>
 				</div>
 				<div class="sm:max-h-[63vh] sm:overflow-y-auto">
@@ -137,6 +140,11 @@
 			</div>
 		</div>
 	</div>
+	<BatchGradebook
+		v-if="showGradebookModal"
+		v-model="showGradebookModal"
+		:batch="batch?.data?.name"
+	/>
 	<BatchStudentProgress
 		v-if="showProgressModal"
 		v-model="showProgressModal"
@@ -158,6 +166,7 @@ import type dayjsType from 'dayjs'
 import { formatAmount } from '@/utils'
 import BatchFeedback from '@/pages/Batches/components/BatchFeedback.vue'
 import BatchStudentProgress from '@/pages/Batches/components/BatchStudentProgress.vue'
+import BatchGradebook from '@/pages/Batches/components/BatchGradebook.vue'
 import NumberChartGraph from '@/components/NumberChartGraph.vue'
 import ResponsiveListView from '@/components/ResponsiveListView.vue'
 import EmptyStateLayout from '@/components/Layouts/EmptyStateLayout.vue'
@@ -166,6 +175,7 @@ import type { ListColumn, ListRow, ListViewOptions } from '@/types'
 const dayjs = inject<typeof dayjsType>('$dayjs')!
 const searchFilter = ref<string | null>(null)
 const showProgressModal = ref<boolean>(false)
+const showGradebookModal = ref<boolean>(false)
 const currentStudent = ref<any>(null)
 
 const props = defineProps<{

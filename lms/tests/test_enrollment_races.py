@@ -109,22 +109,43 @@ class TestEnrollmentRaces(BaseTestUtils):
 		self._assert_locked_before_read(log, "LMS Course", "LMS Enrollment")
 
 	def test_the_paid_course_callback_locks_before_its_own_check(self):
-		"""enroll_in_course pre-checks with exists() so a repeated payment callback
-		is a no-op. Unlocked, two callbacks arriving together both read "absent" and
-		the loser hits the controller's duplicate error — failing a request that has
-		already taken the money.
-
-		The payment lookup is stubbed to an empty name: the record it points at is
-		not the subject, and an empty Link saves cleanly."""
+		"""The callback enrolls the payment buyer, even when a moderator processes it."""
 		log = []
-		stubs = {"LMS Payment": frappe._dict(name=None, source=None)}
-		with self._logging_db(log, stubs=stubs):
-			enroll_in_course(self.course.name, "LMS-PAY-RACE-TEST")
+		buyer = self.member.name
+		moderator = self.instructor.name
+
+		payment = frappe.get_doc({
+			"doctype": "LMS Payment",
+			"member": buyer,
+			"billing_name": "Enrollment Race Test",
+			"amount": 100,
+			"currency": "INR",
+			"payment_for_document_type": "LMS Course",
+			"payment_for_document": self.course.name,
+			"payment_method": "Yape",
+			"payment_status": "Submitted",
+			"payment_received": 1,
+		})
+		payment.insert(ignore_permissions=True, ignore_mandatory=True)
+
+		frappe.set_user(moderator)
+		try:
+			with self._logging_db(log):
+				enroll_in_course(self.course.name, payment.name)
+		finally:
+			frappe.set_user("Administrator")
 
 		created = frappe.db.get_value(
-			"LMS Enrollment", {"course": self.course.name, "member": frappe.session.user}
+			"LMS Enrollment",
+			{"course": self.course.name, "member": buyer},
 		)
 		self.assertIsNotNone(created)
+		self.assertFalse(
+			frappe.db.exists(
+				"LMS Enrollment",
+				{"course": self.course.name, "member": moderator},
+			)
+		)
 		self._assert_locked_before_read(log, "LMS Course", "LMS Enrollment")
 
 	def test_batch_enrollment_locks_each_course_before_auto_enrolling(self):

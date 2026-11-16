@@ -71,11 +71,14 @@ class TestPaymentLink(BaseTestUtils):
 		payments_module.get_controller = lambda gateway: self.controller
 
 		self.original_gateway = frappe.db.get_single_value("LMS Settings", "payment_gateway")
+		self.original_payment_mode = frappe.db.get_single_value("LMS Settings", "payment_mode")
 		frappe.db.set_single_value("LMS Settings", "payment_gateway", "Razorpay")
+		frappe.db.set_single_value("LMS Settings", "payment_mode", "Gateway")
 
 	def tearDown(self):
 		payments_module.get_controller = self.original_get_controller
 		frappe.db.set_single_value("LMS Settings", "payment_gateway", self.original_gateway)
+		frappe.db.set_single_value("LMS Settings", "payment_mode", self.original_payment_mode)
 		super().tearDown()
 
 	def _buy_course(self):

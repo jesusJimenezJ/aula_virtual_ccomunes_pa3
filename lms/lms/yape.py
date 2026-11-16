@@ -1,6 +1,9 @@
 import frappe
 from frappe import _
 from frappe.utils import now_datetime
+from frappe.utils.file_manager import save_file
+from frappe.utils.pdf import get_pdf
+from html import escape
 from lms.lms.utils import complete_enrollment
 
 
@@ -17,10 +20,11 @@ def _get_payment(payment_name):
 
 
 def _require_reviewer():
-    if not (
-        frappe.session.user == "Administrator"
-        or frappe.has_role("System Manager")
-        or frappe.has_role("Moderator")
+    user = frappe.session.user
+    roles = set(frappe.get_roles(user))
+
+    if user != "Administrator" and not (
+        "System Manager" in roles or "Moderator" in roles
     ):
         frappe.throw(_("Only authorized reviewers can manage Yape payments."), frappe.PermissionError)
 
@@ -210,4 +214,63 @@ def get_yape_payment(payment_name: str):
         "payment_submitted_on": getattr(payment, "payment_submitted_on", None),
         "payment_verified_on": getattr(payment, "payment_verified_on", None),
         "payment_admin_notes": getattr(payment, "payment_admin_notes", None),
+    }
+
+
+@frappe.whitelist()
+def get_pending_yape_payments(start: int = 0, page_length: int = 50):
+    """
+    Return submitted Yape payments for authorized reviewers only.
+    """
+    _require_reviewer()
+
+    try:
+        start = int(start)
+        page_length = int(page_length)
+    except (TypeError, ValueError):
+        frappe.throw(_("Invalid pagination parameters."))
+
+    if start < 0:
+        frappe.throw(_("The start position cannot be negative."))
+
+    if page_length < 1:
+        frappe.throw(_("Page length must be greater than zero."))
+
+    page_length = min(page_length, 100)
+
+    payments = frappe.get_all(
+        "LMS Payment",
+        filters={
+            "payment_method": "Yape",
+            "payment_status": "Submitted",
+            "payment_received": 0,
+        },
+        fields=[
+            "name",
+            "member",
+            "billing_name",
+            "payment_for_document_type",
+            "payment_for_document",
+            "amount",
+            "currency",
+            "yape_operation_number",
+            "payment_receipt",
+            "payment_submitted_on",
+            "creation",
+        ],
+        order_by="payment_submitted_on asc, creation asc",
+        start=start,
+        limit=page_length + 1,
+    )
+
+    has_more = len(payments) > page_length
+    payments = payments[:page_length]
+
+    return {
+        "data": payments,
+        "pagination": {
+            "start": start,
+            "page_length": page_length,
+            "has_more": has_more,
+        },
     }

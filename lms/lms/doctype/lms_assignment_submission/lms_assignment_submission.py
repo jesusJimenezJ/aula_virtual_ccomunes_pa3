@@ -9,13 +9,15 @@ from frappe.utils import validate_url
 
 from lms.lms.html_sanitizer import sanitize_rich_text
 from lms.lms.schedule_utils import assert_within_schedule
-from lms.lms.utils import PRIVILEGED_ROLES, get_attachable_files, get_lms_route, validate_attachable_file
+from lms.lms.permissions import can_administer_assessment, has_moderator_role, is_site_administrator
+from lms.lms.utils import get_attachable_files, get_lms_route, validate_attachable_file
 
 
 class LMSAssignmentSubmission(Document):
 	def validate(self):
 		self.enforce_member_ownership()
 		self.enforce_grading_permission()
+		self.validate_grade()
 		self.sanitize_rich_text_fields()
 		self.validate_schedule_window()
 		self.validate_duplicates()
@@ -29,13 +31,26 @@ class LMSAssignmentSubmission(Document):
 		for field in ("comments", "answer"):
 			self.set(field, sanitize_rich_text(self.get(field)))
 
-	def validate_schedule_window(self):
-		"""Students cannot create or edit submission content outside the window.
+	def is_site_moderator(self):
+		"""Site administrators and moderators retain administrative access."""
+		user = frappe.session.user
+		return is_site_administrator(user) or has_moderator_role(user)
 
-		Privileged roles may still grade (and manage submissions) outside the
-		schedule.
-		"""
-		if PRIVILEGED_ROLES & set(frappe.get_roles()):
+	def is_assessment_administrator(self):
+		"""Check authority over this specific assignment, not merely a role."""
+		if self.is_site_moderator():
+			return True
+		if not self.assignment:
+			return False
+		return can_administer_assessment(
+			"LMS Assignment",
+			self.assignment,
+			user=frappe.session.user,
+		)
+
+	def validate_schedule_window(self):
+		"""Only assessment administrators may work outside the submission window."""
+		if self.is_assessment_administrator():
 			return
 
 		if not self.assignment:
@@ -58,31 +73,74 @@ class LMSAssignmentSubmission(Document):
 		)
 
 	def enforce_grading_permission(self):
-		"""Only evaluators/instructors may set the grading fields.
-
-		Prevents a student from grading their own submission (e.g. flipping status from
-		"Not Graded" to "Pass" via frappe.client.set_value). On create the grading fields
-		are reset to their defaults; on update they are reverted to the stored values.
-		"""
-		if PRIVILEGED_ROLES & set(frappe.get_roles()):
+		"""Only administrators of this assessment may change grading fields."""
+		if self.is_site_moderator():
 			return
 
-		# Revert grading fields to their stored values on update, or to safe defaults on
-		# create / when no baseline is available (fail closed, never fail open).
+		can_grade = (
+			self.member != frappe.session.user
+			and self.is_assessment_administrator()
+		)
+		if can_grade:
+			return
+
 		previous = None if self.is_new() else self.get_doc_before_save()
-		defaults = {"status": "Not Graded", "comments": None, "evaluator": None}
+		defaults = {
+			"status": "Not Graded",
+			"comments": None,
+			"evaluator": None,
+			"grade": None,
+			"grade_is_set": 0,
+		}
 		for field, default in defaults.items():
 			setattr(self, field, previous.get(field) if previous else default)
 
+	def validate_grade(self):
+	    """Validate assignment grade on the 0-20 scale."""
+	    import math
+
+	    if self.grade in (None, ""):
+	        if self.grade_is_set:
+	            frappe.throw(
+	                _("A numeric grade is required when the grade is marked as recorded.")
+	            )
+	        return
+
+	    try:
+	        grade = float(self.grade)
+	    except (TypeError, ValueError):
+	        frappe.throw(_("The grade must be a valid number."))
+
+	    if not math.isfinite(grade) or not 0 <= grade <= 20:
+	        frappe.throw(_("The grade must be between 0 and 20."))
+
 	def enforce_member_ownership(self):
-		if PRIVILEGED_ROLES & set(frappe.get_roles()):
+		"""New submissions belong to their creator; existing ownership is immutable."""
+		if self.is_site_moderator():
 			return
-		if self.member and self.member != frappe.session.user:
+
+		user = frappe.session.user
+		previous = None if self.is_new() else self.get_doc_before_save()
+
+		if previous:
+			if previous.member != self.member:
+				frappe.throw(
+					_("You cannot change the owner of an existing submission."),
+					frappe.PermissionError,
+				)
+			if previous.assignment != self.assignment:
+				frappe.throw(
+					_("You cannot move a submission to another assignment."),
+					frappe.PermissionError,
+				)
+			return
+
+		if self.member and self.member != user:
 			frappe.throw(
 				_("You can only submit assignments for your own account."),
 				frappe.PermissionError,
 			)
-		self.member = frappe.session.user
+		self.member = user
 
 	def on_update(self):
 		self.validate_private_attachments()

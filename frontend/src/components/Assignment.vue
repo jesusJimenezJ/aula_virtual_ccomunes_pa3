@@ -203,6 +203,22 @@
 							></div>
 						</div>
 
+						<div
+							v-if="
+								user.data?.name == submissionDoc?.owner &&
+								Boolean(submissionDoc?.grade_is_set)
+							"
+							data-testid="student-numeric-grade"
+							class="space-y-1 rounded-6 border border-outline-gray-2 bg-surface-gray-1 p-3"
+						>
+							<div class="text-sm text-ink-gray-6">
+								{{ __('Numeric grade') }}
+							</div>
+							<div class="text-lg-semibold text-ink-gray-9">
+								{{ Number(submissionDoc.grade).toFixed(2) }} / 20
+							</div>
+						</div>
+
 						<div v-if="canGradeSubmission" class="space-y-4 pt-2">
 							<div class="text-sm-semibold text-ink-gray-9">
 								{{ __('Grading') }}
@@ -213,6 +229,25 @@
 								:label="__('Grade')"
 								type="select"
 								:options="submissionStatusOptions"
+							/>
+							<FormControl
+								v-if="submissionDoc"
+								v-model.number="submissionDoc.grade"
+								:label="__('Numeric grade (0-20)')"
+								type="number"
+								:min="0"
+								:max="20"
+								:step="0.01"
+								@update:modelValue="isDirty = true"
+							/>
+							<Checkbox
+							        v-if="submissionDoc"
+							        :model-value="Boolean(submissionDoc.grade_is_set)"
+							        :label="__('Mark grade as recorded')"
+							        @update:model-value="(checked) => {
+							                submissionDoc.grade_is_set = Boolean(checked)
+							                isDirty = true
+							        }"
 							/>
 							<div>
 								<InputLabel
@@ -280,6 +315,7 @@ import {
 	Badge,
 	Button,
 	call,
+	Checkbox,
 	createResource,
 	createDocumentResource,
 	FileUploader,
@@ -321,6 +357,8 @@ interface SubmissionDoc {
 	owner: string
 	member_name?: string
 	status: SubmissionStatus
+	grade?: number | null
+	grade_is_set?: boolean | number
 	answer?: string | null
 	assignment_attachment?: string | null
 	comments?: string | null

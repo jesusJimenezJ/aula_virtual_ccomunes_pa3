@@ -49,6 +49,47 @@ export async function guardNavigation(to, from, next) {
 		isLoggedIn = false
 	}
 
+	// El módulo de asistencia requiere una sesión y un rol autorizado.
+     if (to.name === 'Attendance') {
+         if (!isLoggedIn) {
+             const redirectTo = getLmsRoute(to.fullPath)
+             const query = new URLSearchParams({ 'redirect-to': redirectTo })
+             window.location.href = `/login?${query.toString()}`
+             return
+         }
+
+         const canManageAttendance = Boolean(
+             userResource.data?.is_instructor ||
+             userResource.data?.is_moderator ||
+             userResource.data?.is_system_manager ||
+             userResource.data?.is_administrator
+         )
+
+         if (!canManageAttendance) {
+             return next({ name: 'Home' })
+         }
+     }
+
+     // El panel de aprobación Yape es exclusivo para moderadores y administradores.
+	if (to.name === 'YapeApprovals') {
+	    if (!isLoggedIn) {
+	        const redirectTo = getLmsRoute(to.fullPath)
+	        const query = new URLSearchParams({ 'redirect-to': redirectTo })
+	        window.location.href = `/login?${query.toString()}`
+	        return
+	    }
+
+	    const canReviewYape = Boolean(
+	        userResource.data?.is_moderator ||
+	        userResource.data?.is_system_manager ||
+	        userResource.data?.is_administrator
+	    )
+
+	    if (!canReviewYape) {
+	        return next({ name: 'Home' })
+	    }
+	}
+
 	if (!isLoggedIn) {
 		if (to.name == 'Home') router.push({ name: 'Courses' })
 

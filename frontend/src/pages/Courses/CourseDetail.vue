@@ -202,6 +202,7 @@ import type { DetailTab } from '@/components/Layouts/pages/TabbedDetailPage.vue'
 import CourseOverview from '@/pages/Courses/CourseOverview.vue'
 import SkeletonLoader from '@/components/SkeletonLoader.vue'
 import CourseDashboard from '@/pages/Courses/CourseDashboard.vue'
+import CourseGradebook from '@/pages/Courses/CourseGradebook.vue'
 import CourseEditor from '@/pages/Courses/CourseEditor.vue'
 import CourseForm from '@/pages/Courses/CourseForm.vue'
 import ShortcutTooltip from '@/components/ShortcutTooltip.vue'
@@ -364,6 +365,13 @@ const tabs = computed<DetailTab[]>(() => [
 		when: isAdmin.value,
 	},
 	{
+		key: 'gradebook',
+		label: __('Libreta de notas'),
+		component: markRaw(CourseGradebook),
+		icon: 'lucide-clipboard-list',
+		when: isAdmin.value,
+	},
+	{
 		key: 'editor',
 		label: __('Editor del curso'),
 		shortLabel: __('Editor'),
@@ -407,7 +415,12 @@ const isInstructor = (): boolean => {
 }
 
 const isAdmin = computed<boolean>(() => {
-	return Boolean(user.data?.is_moderator) || isInstructor()
+        return (
+                Boolean(user.data?.is_moderator) ||
+                Boolean(user.data?.is_system_manager) ||
+                user.data?.name === 'Administrator' ||
+                isInstructor()
+        )
 })
 
 const breadcrumbs = computed(() => {

@@ -10,6 +10,8 @@ has_permission hook.
 import json
 from unittest.mock import patch
 
+from lms.lms.doctype.lms_quiz.lms_quiz import create_submission
+
 import frappe
 from frappe.client import set_value
 from frappe.utils import nowdate
@@ -19,7 +21,12 @@ from lms.lms.doctype.lms_batch import lms_batch
 from lms.lms.doctype.lms_live_class.lms_live_class import LMSLiveClass
 from lms.lms.permissions import can_author_batch
 from lms.lms.test_helpers import BaseTestUtils
-from lms.lms.utils import get_batch_details
+from lms.lms.utils import (
+	get_batch_chart_data,
+	get_batch_details,
+	get_batch_gradebook,
+	get_course_gradebook_batches,
+)
 
 AUTHORING = ("write", "delete")
 
@@ -501,3 +508,185 @@ class TestBatchAuthoringScope(BaseTestUtils):
 	def test_a_tagged_course_creator_reads_their_batchs_announcements(self):
 		frappe.set_user(self.course_author.name)
 		self.assertIsInstance(get_announcements(self.course_creator_batch), list)
+
+	
+# --- Batch gradebook and chart: access follows the batch authoring scope ---
+
+	def _create_gradebook_quiz_submission(self, quiz, member, score):
+		questions = frappe.get_all(
+			"LMS Quiz Question",
+			filters={"parent": quiz.name},
+			fields=["question", "marks"],
+			order_by="idx asc",
+		)
+
+		if not questions:
+			raise AssertionError("El quiz no tiene preguntas.")
+
+		max_score = sum(int(q.marks or 0) for q in questions)
+		if score < 0 or score > max_score:
+			raise ValueError(f"La nota debe estar entre 0 y {max_score}.")
+
+		remaining = score
+		results = []
+		for question in questions:
+			question_max = int(question.marks or 0)
+			earned = min(remaining, question_max)
+			remaining -= earned
+			results.append({
+				"question": question.question,
+				"question_name": question.question,
+				"question_type": "Choices",
+				"answer": "Respuesta de prueba",
+				"marks": earned,
+				"marks_out_of": question_max,
+				"is_correct": int(earned == question_max and question_max > 0),
+			})
+
+		original_user = frappe.session.user
+		try:
+			frappe.set_user(member)
+			return create_submission(
+				quiz.name,
+				results,
+				max_score,
+				quiz.passing_percentage,
+			)
+		finally:
+			frappe.set_user(original_user)
+
+	def _create_gradebook_assignment_submission(self, assignment, member, grade, grade_is_set=True):
+		original_user = frappe.session.user
+		try:
+			frappe.set_user("Administrator")
+			submission = frappe.new_doc("LMS Assignment Submission")
+			submission.update({
+				"assignment": assignment.name,
+				"member": member,
+				"answer": "Entrega de prueba para la libreta de notas.",
+				"status": "Pass",
+				"grade": grade,
+				"grade_is_set": int(grade_is_set),
+			})
+			submission.insert()
+			return submission
+		finally:
+			frappe.set_user(original_user)
+
+	def test_gradebook_calculates_quiz_and_assignment_average_50_50(self):
+		try:
+			frappe.set_user("Administrator")
+
+			quiz = self._create_quiz(
+				self._create_quiz_questions(),
+				title=f"BAS Gradebook Quiz {frappe.generate_hash(length=6)}",
+			)
+			assignment = self._create_assignment(
+				title=f"BAS Gradebook Assignment {frappe.generate_hash(length=6)}"
+			)
+
+			batch = frappe.get_doc("LMS Batch", self.batch)
+			batch.append("assessment", {
+				"assessment_type": "LMS Quiz",
+				"assessment_name": quiz.name,
+			})
+			batch.append("assessment", {
+				"assessment_type": "LMS Assignment",
+				"assessment_name": assignment.name,
+			})
+			batch.save()
+
+			self._create_batch_enrollment(self.student.name, self.batch)
+			self._create_gradebook_quiz_submission(quiz, self.student.name, 9)
+			self._create_gradebook_assignment_submission(
+				assignment, self.student.name, 16
+			)
+
+			frappe.set_user(self.instructor.name)
+			result = get_batch_gradebook(self.batch)
+			student = next(
+				row for row in result["students"]
+				if row["member"] == self.student.name
+			)
+
+			self.assertAlmostEqual(student["quiz_average"], 12.0)
+			self.assertAlmostEqual(student["assignment_average"], 16.0)
+			self.assertAlmostEqual(student["average"], 14.0)
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_a_tagged_instructor_can_read_the_batch_gradebook(self):
+		frappe.set_user("Administrator")
+		self._create_batch_enrollment(self.student.name, self.batch)
+
+		try:
+			frappe.set_user(self.instructor.name)
+			result = get_batch_gradebook(self.batch)
+			self.assertIn("assessments", result)
+			self.assertIn("students", result)
+			self.assertEqual(result["students"][0]["member"], self.student.name)
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_an_untagged_evaluator_cannot_read_the_batch_gradebook(self):
+		try:
+			frappe.set_user(self.outsider.name)
+			with self.assertRaises(frappe.PermissionError):
+				get_batch_gradebook(self.batch)
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_an_untagged_evaluator_cannot_read_another_batchs_chart(self):
+		try:
+			frappe.set_user(self.outsider.name)
+			with self.assertRaises(frappe.PermissionError):
+				get_batch_chart_data(self.batch)
+		finally:
+			frappe.set_user("Administrator")
+
+
+	# --- Course gradebook batch list: authorization scope ---
+
+	def test_a_tagged_instructor_sees_only_their_course_batch(self):
+		course = frappe.db.get_value("Batch Course", {"parent": self.batch}, "course")
+		try:
+			frappe.set_user(self.instructor.name)
+			batches = get_course_gradebook_batches(course)
+			self.assertEqual({row["name"] for row in batches}, {self.batch})
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_an_untagged_evaluator_sees_only_their_own_batch(self):
+		course = frappe.db.get_value("Batch Course", {"parent": self.batch}, "course")
+		try:
+			frappe.set_user(self.outsider.name)
+			batches = get_course_gradebook_batches(course)
+			self.assertEqual(
+				{row["name"] for row in batches},
+				{self.outsider_batch, self.evaluator_only_batch},
+			)
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_a_student_sees_no_course_gradebook_batches(self):
+		course = frappe.db.get_value("Batch Course", {"parent": self.batch}, "course")
+		try:
+			frappe.set_user(self.student.name)
+			self.assertEqual(get_course_gradebook_batches(course), [])
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_a_moderator_sees_all_course_batches(self):
+		course = frappe.db.get_value("Batch Course", {"parent": self.batch}, "course")
+		expected = {
+			self.batch,
+			self.outsider_batch,
+			self.course_creator_batch,
+			self.evaluator_only_batch,
+		}
+		try:
+			frappe.set_user(self.moderator.name)
+			batches = get_course_gradebook_batches(course)
+			self.assertEqual({row["name"] for row in batches}, expected)
+		finally:
+			frappe.set_user("Administrator")

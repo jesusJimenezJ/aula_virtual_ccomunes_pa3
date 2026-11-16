@@ -973,34 +973,90 @@ def delete_sidebar_item(webpage: str):
 
 @frappe.whitelist()
 def delete_lesson(lesson: str, chapter: str):
-	course = frappe.db.get_value("Course Chapter", chapter, "course")
-	if not can_modify_course(course):
-		frappe.throw(_("You do not have permission to delete this lesson."), frappe.PermissionError)
+    if not isinstance(lesson, str) or not isinstance(chapter, str):
+        frappe.throw(_("Invalid lesson or chapter."))
 
-	lessons = frappe.get_all(
-		"Lesson Reference",
-		{"parent": chapter},
-		pluck="lesson",
-		order_by="idx",
-	)
-	lessons.remove(lesson)
-	frappe.db.delete("Lesson Reference", {"parent": chapter, "lesson": lesson})
-	update_index(lessons, chapter)
+    # Verify that the lesson exists and belongs to the supplied chapter.
+    stored_chapter = frappe.db.get_value(
+        "Course Lesson",
+        lesson,
+        "chapter",
+    )
 
-	frappe.db.delete("LMS Course Progress", {"lesson": lesson})
-	frappe.db.delete("LMS Video Watch Duration", {"lesson": lesson})
+    if not stored_chapter:
+        frappe.throw(
+            _("Lesson does not exist."),
+            frappe.DoesNotExistError,
+        )
 
-	# Discussion topics link to the lesson, so remove them (and their replies) first, else delete_doc raises LinkExistsError.
-	topics = frappe.get_all(
-		"Discussion Topic",
-		{"reference_doctype": "Course Lesson", "reference_docname": lesson},
-		pluck="name",
-	)
-	for topic in topics:
-		frappe.db.delete("Discussion Reply", {"topic": topic})
-		frappe.db.delete("Discussion Topic", topic)
+    if stored_chapter != chapter:
+        frappe.throw(
+            _("The lesson does not belong to the specified chapter."),
+            frappe.PermissionError,
+        )
 
-	frappe.delete_doc("Course Lesson", lesson)
+    # Verify that the lesson is actually referenced by this chapter.
+    reference_exists = frappe.db.exists(
+        "Lesson Reference",
+        {
+            "parent": chapter,
+            "parenttype": "Course Chapter",
+            "lesson": lesson,
+        },
+    )
+
+    if not reference_exists:
+        frappe.throw(
+            _("The lesson is not referenced by the specified chapter."),
+            frappe.PermissionError,
+        )
+
+    course = frappe.db.get_value("Course Chapter", chapter, "course")
+
+    if not course:
+        frappe.throw(_("Invalid chapter."))
+
+    if not can_modify_course(course):
+        frappe.throw(
+            _("You do not have permission to delete this lesson."),
+            frappe.PermissionError,
+        )
+
+    lessons = frappe.get_all(
+        "Lesson Reference",
+        {"parent": chapter},
+        pluck="lesson",
+        order_by="idx",
+    )
+
+    lessons.remove(lesson)
+
+    frappe.db.delete(
+        "Lesson Reference",
+        {"parent": chapter, "lesson": lesson},
+    )
+
+    update_index(lessons, chapter)
+
+    frappe.db.delete("LMS Course Progress", {"lesson": lesson})
+    frappe.db.delete("LMS Video Watch Duration", {"lesson": lesson})
+
+    # Remove discussion topics and replies before deleting the lesson.
+    topics = frappe.get_all(
+        "Discussion Topic",
+        {
+            "reference_doctype": "Course Lesson",
+            "reference_docname": lesson,
+        },
+        pluck="name",
+    )
+
+    for topic in topics:
+        frappe.db.delete("Discussion Reply", {"topic": topic})
+        frappe.db.delete("Discussion Topic", topic)
+
+    frappe.delete_doc("Course Lesson", lesson)
+
 
 
 @frappe.whitelist()
@@ -1043,31 +1099,115 @@ def _new_lesson_title_max_length() -> int:
 
 
 @frappe.whitelist()
-def update_lesson_index(lesson: str, sourceChapter: str, targetChapter: str, idx: int):
-	source_course = frappe.db.get_value("Course Chapter", sourceChapter, "course")
-	if not can_modify_course(source_course):
-		frappe.throw(_("You do not have permission to modify this lesson."), frappe.PermissionError)
+def update_lesson_index(
+    lesson: str,
+    sourceChapter: str,
+    targetChapter: str,
+    idx: int,
+):
+    if not all(
+        isinstance(value, str) and value
+        for value in (lesson, sourceChapter, targetChapter)
+    ):
+        frappe.throw(_("Invalid lesson or chapter."))
 
-	if sourceChapter != targetChapter:
-		target_course = frappe.db.get_value("Course Chapter", targetChapter, "course")
-		if not target_course:
-			frappe.throw(_("Chapter {0} does not exist.").format(targetChapter), frappe.DoesNotExistError)
-		if not can_modify_course(target_course):
-			frappe.throw(_("You do not have permission to modify this lesson."), frappe.PermissionError)
+    # Verify that the lesson exists and belongs to the supplied source.
+    stored_chapter = frappe.db.get_value(
+        "Course Lesson",
+        lesson,
+        "chapter",
+    )
 
-	hasMoved = sourceChapter == targetChapter
-	target_course = source_course
-	if not hasMoved:
-		target_course = frappe.db.get_value("Course Chapter", targetChapter, "course")
-		if not can_modify_course(target_course):
-			frappe.throw(_("You do not have permission to modify this lesson."), frappe.PermissionError)
+    if not stored_chapter:
+        frappe.throw(
+            _("Lesson does not exist."),
+            frappe.DoesNotExistError,
+        )
 
-	update_source_chapter(lesson, sourceChapter, idx, hasMoved)
-	if not hasMoved:
-		update_target_chapter(lesson, targetChapter, idx)
-		# The lesson's own chapter/course must follow it, or progress checks
-		# that read Course Lesson directly keep using the old course.
-		frappe.db.set_value("Course Lesson", lesson, {"chapter": targetChapter, "course": target_course})
+    if stored_chapter != sourceChapter:
+        frappe.throw(
+            _("The lesson does not belong to the specified source chapter."),
+            frappe.PermissionError,
+        )
+
+    # Verify the source reference before modifying either chapter.
+    source_reference_exists = frappe.db.exists(
+        "Lesson Reference",
+        {
+            "parent": sourceChapter,
+            "parenttype": "Course Chapter",
+            "lesson": lesson,
+        },
+    )
+
+    if not source_reference_exists:
+        frappe.throw(
+            _("The lesson is not referenced by the source chapter."),
+            frappe.PermissionError,
+        )
+
+    source_course = frappe.db.get_value(
+        "Course Chapter",
+        sourceChapter,
+        "course",
+    )
+
+    if not source_course:
+        frappe.throw(
+            _("Source chapter does not exist."),
+            frappe.DoesNotExistError,
+        )
+
+    if not can_modify_course(source_course):
+        frappe.throw(
+            _("You do not have permission to modify this lesson."),
+            frappe.PermissionError,
+        )
+
+    target_course = frappe.db.get_value(
+        "Course Chapter",
+        targetChapter,
+        "course",
+    )
+
+    if not target_course:
+        frappe.throw(
+            _("Target chapter does not exist."),
+            frappe.DoesNotExistError,
+        )
+
+    if not can_modify_course(target_course):
+        frappe.throw(
+            _("You do not have permission to modify this lesson."),
+            frappe.PermissionError,
+        )
+
+    hasMoved = sourceChapter == targetChapter
+
+    update_source_chapter(
+        lesson,
+        sourceChapter,
+        idx,
+        hasMoved,
+    )
+
+    if not hasMoved:
+        update_target_chapter(
+            lesson,
+            targetChapter,
+            idx,
+        )
+
+        # Keep the lesson's stored chapter and course synchronized.
+        frappe.db.set_value(
+            "Course Lesson",
+            lesson,
+            {
+                "chapter": targetChapter,
+                "course": target_course,
+            },
+        )
+
 
 
 def update_source_chapter(lesson: str, chapter: str, idx: int, hasMoved: bool = False):

@@ -15,6 +15,25 @@ class LMSPayment(Document):
 	pass
 
 
+
+def has_permission(doc, ptype="read", user=None):
+        """Prevent Moderator from using generic LMS Payment document permissions."""
+        user = user or frappe.session.user
+
+        if user == "Administrator":
+                return None
+
+        roles = set(frappe.get_roles(user))
+
+        if "System Manager" in roles:
+                return None
+
+        if "Moderator" in roles:
+                return False
+
+        return None
+
+
 UNIQUE_PAYMENT_ID = "unique_payment_id"
 
 

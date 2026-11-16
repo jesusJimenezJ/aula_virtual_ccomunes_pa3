@@ -124,19 +124,53 @@ def cleanup_lesson_backreferences(lesson: str):
 
 
 def has_permission(doc, ptype="read", user=None):
-	user = user or frappe.session.user
-	if ptype not in ("read", "select", "print"):
-		# Authoring (create/write/delete): mirror sibling LMS hooks. Moderators
-		# and Course Creators manage lessons; otherwise fall back to per-course
-		# instructor/moderator via the rule.
-		roles = frappe.get_roles(user)
-		if "Moderator" in roles or "Course Creator" in roles:
-			return True
-		return can_access_lesson(doc.name, instructor_only=True, user=user)
-	# Read/select/print: the security gate. Enrollment / preview / instructor only.
-	# Deliberately NOT widened to all Course Creators, to preserve the media-access
-	# boundary (matches the original get_lesson gate).
-	return can_access_lesson(doc.name, user=user)
+        from lms.lms.permissions import (
+                can_access_lesson,
+                can_author_course,
+                resolve_lesson_course,
+        )
+
+        user = user or frappe.session.user
+
+        # Mantener las reglas actuales de lectura.
+        if ptype in ("read", "select", "print"):
+                return can_access_lesson(doc.name, user=user)
+
+        # Validar que el capítulo de creación pertenezca
+        # a un curso que el usuario pueda administrar.
+        if doc.is_new():
+                course = frappe.db.get_value(
+                        "Course Chapter",
+                        doc.chapter,
+                        "course",
+                )
+                return can_author_course(course, user=user)
+
+        # Resolver el curso real desde el capítulo almacenado.
+        # No confiar en doc.course porque puede estar desactualizado.
+        stored_course = resolve_lesson_course(doc.name)
+
+        if not stored_course:
+                return False
+
+        if not can_author_course(stored_course, user=user):
+                return False
+
+        # Comprobar también el curso del capítulo de destino.
+        proposed_course = frappe.db.get_value(
+                "Course Chapter",
+                doc.chapter,
+                "course",
+        )
+
+        if not proposed_course:
+                return False
+
+        if not can_author_course(proposed_course, user=user):
+                return False
+
+        return True
+
 
 
 def get_permission_query_conditions(user=None):

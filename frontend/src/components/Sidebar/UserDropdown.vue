@@ -147,6 +147,31 @@ const userDropdownOptions = computed(() => {
 					},
 				},
 				{
+    icon: 'lucide-clipboard-check',
+    label: __('Control de asistencia'),
+    onClick: () => {
+        router.push({ name: 'Attendance' })
+    },
+    condition: () => Boolean(
+        userResource.data?.is_instructor ||
+        userResource.data?.is_moderator ||
+        userResource.data?.is_system_manager ||
+        userResource.data?.is_administrator
+    ),
+},
+{
+					icon: 'lucide-receipt',
+					label: __('Revisión de pagos Yape'),
+					onClick: () => {
+						router.push({ name: 'YapeApprovals' })
+					},
+					condition: () => Boolean(
+						userResource.data?.is_moderator ||
+						userResource.data?.is_system_manager ||
+						userResource.data?.is_administrator
+					),
+				},
+				{
 					icon: 'lucide-wrench',
 					label: __('Configuration'),
 					submenu: [

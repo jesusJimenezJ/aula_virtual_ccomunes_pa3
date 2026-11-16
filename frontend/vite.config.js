@@ -139,6 +139,7 @@ export default defineConfig(async ({ mode }) => {
 			// apps/frappe/ui that has no node_modules beside it.
 			preserveSymlinks: true,
 			alias: {
+			        '../../../../sites/common_site_config.json': path.resolve(__dirname, '../frappe-bench/sites/common_site_config.json'),
 				'@': path.resolve(__dirname, 'src'),
 			},
 			// Force one copy of prosemirror; duplicate copies break tiptap's

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { createResource } from 'frappe-ui'
 import { useRoute } from 'vue-router'
 import Uploader from '@/components/Controls/Uploader.vue'
+import { safeUrl } from '@/utils/safeUrl'
 
 const route = useRoute()
 
@@ -43,10 +44,25 @@ const amount = computed(() => {
 
 const status = computed(() => payment.data?.payment_status || 'Cargando')
 
+const canSubmitReceipt = computed(() => {
+    const data = payment.data
+    return Boolean(
+        data &&
+        data.payment_method === 'Yape' &&
+        data.payment_status === 'Pending' &&
+        !data.payment_received
+    )
+})
+
 
 async function submitReceipt() {
     error.value = ''
     success.value = ''
+
+    if (!canSubmitReceipt.value) {
+        error.value = 'Este pago no está disponible para enviar un comprobante.'
+        return
+    }
 
     if (!operationNumber.value.trim()) {
         error.value = 'Ingresa el número de operación de Yape.'
@@ -77,13 +93,15 @@ async function submitReceipt() {
         sending.value = false
     }
 }
+
+
 </script>
 
 <template>
     <div class="mx-auto max-w-3xl px-4 py-10">
-        <div class="rounded-xl border bg-white p-6 shadow-sm">
+        <div class="rounded-7 border bg-surface-base p-6 shadow-sm">
             <h1 class="text-2xl font-semibold">Pago mediante Yape</h1>
-            <p class="mt-2 text-gray-600">
+            <p class="mt-2 text-ink-gray-6">
                 Realiza el pago y adjunta el comprobante para que sea verificado.
             </p>
 
@@ -92,36 +110,36 @@ async function submitReceipt() {
             </div>
 
             <div v-else-if="payment.data" class="mt-6 space-y-6">
-                <div class="rounded-lg bg-gray-50 p-4">
-                    <p class="text-sm text-gray-500">Código de pago</p>
+                <div class="rounded-6 bg-surface-gray-2 p-4">
+                    <p class="text-sm text-ink-gray-6">Código de pago</p>
                     <p class="font-semibold">{{ paymentName }}</p>
-                    <p class="mt-3 text-sm text-gray-500">Importe</p>
+                    <p class="mt-3 text-sm text-ink-gray-6">Importe</p>
                     <p class="text-2xl font-bold">{{ amount }}</p>
-                    <p class="mt-3 text-sm text-gray-500">Estado</p>
+                    <p class="mt-3 text-sm text-ink-gray-6">Estado</p>
                     <p class="font-medium">{{ status }}</p>
                 </div>
 
                 <div class="text-center">
                     <h2 class="text-lg font-semibold">Escanea el QR de Yape</h2>
                     <img
-                        :src="`/assets/lms/images/PayYapeQR.jpeg`"
+                        :src="safeUrl('/assets/lms/images/PayYapeQR.jpeg')"
                         alt="Código QR para realizar el pago mediante Yape"
                         class="mx-auto mt-4 max-h-80 w-auto object-contain"
                     />
-                    <p class="mt-3 text-sm text-gray-600">
+                    <p class="mt-3 text-sm text-ink-gray-6">
                         Verifica el importe antes de confirmar la operación.
                     </p>
                 </div>
 
-                <div v-if="status === 'Pending'" class="space-y-4">
-                    <div>
+                <div v-if="canSubmitReceipt" class="space-y-4">
+<div>
                         <label class="mb-2 block text-sm font-medium">
                             Número de operación
                         </label>
                         <input
                             v-model="operationNumber"
                             type="text"
-                            class="w-full rounded-lg border px-3 py-2"
+                            class="w-full rounded-6 border px-3 py-2"
                             placeholder="Ingresa el número de operación"
                         />
                     </div>
@@ -134,7 +152,7 @@ async function submitReceipt() {
                     </div>
 
                     <button
-                        class="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white disabled:opacity-50"
+                        class="w-full rounded-6 bg-surface-blue-2 px-4 py-3 font-semibold text-ink-blue-5 disabled:opacity-50"
                         :disabled="sending || !receiptUrl"
                         @click="submitReceipt"
                     >
@@ -142,15 +160,15 @@ async function submitReceipt() {
                     </button>
                 </div>
 
-                <div v-else-if="status === 'Submitted'" class="rounded-lg bg-amber-50 p-4 text-amber-800">
+                <div v-else-if="status === 'Submitted'" class="rounded-6 bg-surface-amber-1 p-4 text-ink-amber-5">
                     Tu comprobante fue enviado y está pendiente de verificación.
                 </div>
 
-                <div v-else-if="status === 'Approved'" class="rounded-lg bg-green-50 p-4 text-green-800">
+                <div v-else-if="status === 'Approved'" class="rounded-6 bg-surface-green-1 p-4 text-ink-green-7">
                     Tu pago fue aprobado.
                 </div>
 
-                <div v-else-if="status === 'Rejected'" class="rounded-lg bg-red-50 p-4 text-red-800">
+                <div v-else-if="status === 'Rejected'" class="rounded-6 bg-surface-red-1 p-4 text-ink-red-7">
                     Tu pago fue rechazado. Contacta con el administrador.
                     <p v-if="payment.data.payment_admin_notes" class="mt-2">
                         Motivo: {{ payment.data.payment_admin_notes }}
@@ -160,15 +178,15 @@ async function submitReceipt() {
 
             <div
                 v-if="!payment.loading && !payment.data && !error"
-                class="mt-4 rounded-lg bg-amber-50 p-3 text-amber-800"
+                class="mt-4 rounded-6 bg-surface-amber-1 p-3 text-ink-amber-5"
             >
                 No se recibió información del pago. Verifica el registro y vuelve a cargar la página.
             </div>
 
-            <div v-if="error" class="mt-4 rounded-lg bg-red-50 p-3 text-red-700">
+            <div v-if="error" class="mt-4 rounded-6 bg-surface-red-1 p-3 text-ink-red-7">
                 {{ error }}
             </div>
-            <div v-if="success" class="mt-4 rounded-lg bg-green-50 p-3 text-green-700">
+            <div v-if="success" class="mt-4 rounded-6 bg-surface-green-1 p-3 text-ink-green-7">
                 {{ success }}
             </div>
         </div>
