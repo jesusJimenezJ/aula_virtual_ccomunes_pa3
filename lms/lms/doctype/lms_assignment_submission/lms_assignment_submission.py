@@ -16,6 +16,7 @@ from lms.lms.utils import get_attachable_files, get_lms_route, validate_attachab
 class LMSAssignmentSubmission(Document):
 	def validate(self):
 		self.enforce_member_ownership()
+		self.prevent_editing_graded_submission()
 		self.enforce_grading_permission()
 		self.validate_grade()
 		self.sanitize_rich_text_fields()
@@ -94,25 +95,51 @@ class LMSAssignmentSubmission(Document):
 		}
 		for field, default in defaults.items():
 			setattr(self, field, previous.get(field) if previous else default)
+	def prevent_editing_graded_submission(self):
+		if self.is_new() or self.is_site_moderator():
+			return
+
+		previous = self.get_doc_before_save()
+		if not previous or previous.member != frappe.session.user:
+			return
+
+		content_changed = (
+			previous.answer != self.answer
+			or previous.assignment_attachment != self.assignment_attachment
+		)
+		if content_changed and previous.status != "Not Graded":
+			frappe.throw(
+				_("You cannot modify a submission that has already been graded."),
+				frappe.PermissionError,
+			)
 
 	def validate_grade(self):
-	    """Validate assignment grade on the 0-20 scale."""
-	    import math
+		"""Validate the 0-20 grade and derive its status automatically."""
+		import math
 
-	    if self.grade in (None, ""):
-	        if self.grade_is_set:
-	            frappe.throw(
-	                _("A numeric grade is required when the grade is marked as recorded.")
-	            )
-	        return
+		grade_is_set = bool(self.grade_is_set)
 
-	    try:
-	        grade = float(self.grade)
-	    except (TypeError, ValueError):
-	        frappe.throw(_("The grade must be a valid number."))
+		if self.grade in (None, ""):
+			if grade_is_set:
+				frappe.throw(
+					_("A numeric grade is required when the grade is marked as recorded.")
+				)
+			self.status = "Not Graded"
+			return
 
-	    if not math.isfinite(grade) or not 0 <= grade <= 20:
-	        frappe.throw(_("The grade must be between 0 and 20."))
+		try:
+			grade = float(self.grade)
+		except (TypeError, ValueError):
+			frappe.throw(_("The grade must be a valid number."))
+
+		if not math.isfinite(grade) or not 0 <= grade <= 20:
+			frappe.throw(_("The grade must be between 0 and 20."))
+
+		if not grade_is_set:
+			self.status = "Not Graded"
+			return
+
+		self.status = "Pass" if grade >= 11 else "Fail"
 
 	def enforce_member_ownership(self):
 		"""New submissions belong to their creator; existing ownership is immutable."""

@@ -52,7 +52,7 @@
 				:maxAttempts="details.doc.max_attempts || null"
 			/>
 			<div class="flex justify-end">
-				<Button variant="solid" disabled>{{ __('Start Quiz') }}</Button>
+				<Button variant="solid" disabled class="!bg-[#0878D1] hover:!bg-[#0878D1] active:!bg-[#0878D1] !border !border-[#0878D1] !text-white hover:!text-white disabled:!opacity-100 disabled:!cursor-not-allowed !shadow-none">{{ __('Start Quiz') }}</Button>
 			</div>
 		</div>
 	</AssessmentCard>
@@ -76,33 +76,20 @@
 			</div>
 			<div class="flex min-w-0 flex-col">
 				<div
-					class="flex h-11 shrink-0 items-center border-b border-outline-gray-1 bg-surface-gray-1 px-3.5"
+					class="flex h-11 shrink-0 items-center border-b border-outline-gray-1 bg-[#EAF3FF] px-3.5"
 				>
 					<span class="text-sm text-ink-gray-7">{{ __('Submission') }}</span>
 				</div>
 				<div class="p-3.5">
-					<AssignmentUploadPrompt
-						v-if="uploadTypes.includes(details.doc.type)"
-						:type="details.doc.type"
-					>
-						<Button variant="outline" size="sm" disabled>
-							{{ __('Upload File') }}
-						</Button>
-					</AssignmentUploadPrompt>
-					<FormControl
-						v-else-if="details.doc.type == 'URL'"
-						type="text"
-						placeholder="https://"
-						:label="__('Enter a URL')"
-						disabled
-					/>
-					<FormControl
-						v-else
-						type="textarea"
-						:rows="5"
-						:label="__('Write your answer here')"
-						disabled
-					/>
+					<div class="flex min-h-[8rem] flex-col items-center justify-center gap-2 rounded-6 border border-dashed border-[#93C5FD] bg-[#F1F7FF] px-4 py-5 text-center">
+        <span class="lucide-info size-5 text-ink-gray-6" />
+        <div class="text-sm font-medium text-ink-gray-8">
+                {{ __('Área de respuesta del estudiante') }}
+        </div>
+        <p class="max-w-xs text-sm text-ink-gray-6">
+                {{ __('Aquí los estudiantes podrán escribir o entregar sus respuestas.') }}
+        </p>
+</div>
 				</div>
 			</div>
 		</div>

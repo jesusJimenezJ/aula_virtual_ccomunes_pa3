@@ -1,5 +1,5 @@
 <template>
-	<div class="grid grid-cols-1 md:grid-cols-[70%,30%] flex-1 min-h-0">
+	<div class="course-editor-page grid grid-cols-1 md:grid-cols-[70%,30%] flex-1 min-h-0">
 		<div class="flex flex-col overflow-hidden">
 			<div class="overflow-y-auto h-full">
 				<SkeletonLoader
@@ -435,3 +435,141 @@ defineExpose({
 	openChapters,
 })
 </script>
+
+
+<style scoped>
+/* COURSE EDITOR — BLUE VISUAL REFINEMENT */
+
+.course-editor-page {
+        background: #F8FBFF;
+}
+
+/* Main editing area and module sidebar */
+.course-editor-page > div:first-child {
+        background: #F8FBFF;
+}
+
+.course-editor-page > aside {
+        background: #F8FBFF;
+        border-inline-start: 1px solid #DCE6F1;
+}
+
+/* Instructor notes card */
+.course-editor-page :deep(.instructor-notes) {
+        background: #FFFFFF;
+        border-color: #DCE6F1;
+        border-radius: 12px;
+        box-shadow: none;
+        transition: none;
+    }
+
+.course-editor-page :deep(.instructor-notes > summary) {
+        border-radius: 12px;
+        transition: none;
+    }
+
+
+
+.course-editor-page :deep(.instructor-notes[open]) {
+        border-color: #DCE6F1;
+        box-shadow: none;
+    }
+
+.course-editor-page :deep(.instructor-notes-editor) {
+        border-color: #DCE6F1;
+}
+
+/* EditorJS writing surfaces */
+.course-editor-page :deep(.bn-editor) {
+        background: #FFFFFF;
+        border: 1px solid #DCE6F1;
+        border-radius: 12px;
+        padding: 16px;
+}
+
+/* Selected content block */
+.course-editor-page :deep(.bn-editor .ce-block--selected .ce-block__content) {
+        background: #FFFFFF !important;
+        outline: none !important;
+        border-radius: 6px;
+        box-shadow: none !important;
+}
+
+/* EditorJS block controls: sin efectos hover */
+.course-editor-page :deep(.bn-editor .ce-toolbar__plus),
+.course-editor-page :deep(.bn-editor .ce-toolbar__settings-btn) {
+        background-color: transparent;
+        box-shadow: none;
+        transition: none;
+}
+
+/* EditorJS tables */
+.course-editor-page :deep(.bn-editor .tc-wrap) {
+        --color-background: #F1F7FF;
+        --color-border: #DCE6F1;
+}
+
+.course-editor-page :deep(.bn-editor .tc-popover) {
+        --color-background: #FFFFFF;
+        --color-border: #DCE6F1;
+}
+
+/* EditorJS popovers and tool menus */
+.course-editor-page :deep(.bn-editor .ce-popover) {
+        --color-background: #FFFFFF;
+        --color-border: #DCE6F1;
+        --color-background-item-hover: #FFFFFF;
+        --color-background-item-focus: #FFFFFF;
+}
+
+/* Code block controls */
+.course-editor-page :deep(.bn-editor .codeBoxSelectPreview) {
+        background: #FFFFFF;
+        border: 1px solid #DCE6F1;
+        border-radius: 8px;
+}
+
+.course-editor-page :deep(.bn-editor .codeBoxSelectedItem) {
+        background-color: #EAF3FF !important;
+}
+
+/* Mobile lesson details control */
+
+/* NO-HOVER-VISUAL-EFFECTS */
+.course-editor-page :deep(*:hover) {
+        transition: none !important;
+}
+.course-editor-page :deep(.instructor-notes:hover),
+.course-editor-page :deep(.bn-editor *:hover) {
+        box-shadow: none !important;
+}
+
+/* =========================================
+   AJUSTES AZUL EDITOR (sin efectos hover)
+========================================= */
+
+/* Capítulos de la columna Módulos */
+.course-editor-page :deep(.chapter-item) {
+        border: 1px solid #BFDBFE !important;
+        border-radius: 12px !important;
+        box-shadow: 0 2px 8px rgba(8, 120, 209, 0.06) !important;
+}
+
+/* Notas del instructor */
+.course-editor-page :deep(.instructor-notes),
+.course-editor-page :deep(.instructor-notes[open]),
+.course-editor-page :deep(.instructor-notes-editor) {
+        border-color: #BFDBFE !important;
+}
+.course-editor-page :deep(.instructor-notes-chevron) {
+        color: #0878D1 !important;
+}
+
+/* Interruptor "Incluir en la vista previa": de negro a azul */
+.course-editor-page :deep([role="switch"][aria-checked="true"]) {
+        background-color: #0878D1 !important;
+}
+.course-editor-page :deep([role="switch"][data-state="checked"]) {
+        background-color: #0878D1 !important;
+}
+</style>

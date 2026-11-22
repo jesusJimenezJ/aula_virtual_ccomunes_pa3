@@ -7,7 +7,7 @@
 			<div v-else-if="refusal" class="p-4 text-base text-ink-gray-6">
 				{{ refusal }}
 			</div>
-			<div v-else data-testid="course-enrollment-fields" class="space-y-4">
+			<div v-else data-testid="course-enrollment-fields" class="space-y-4 enrollment-form-fields">
 				<FormControl
 					type="checkbox"
 					:label="__('Purchased Certificate')"
@@ -40,6 +40,7 @@
 					data-testid="course-enrollment-save"
 					:label="__('Save')"
 					variant="solid"
+                                        class="enroll-save-btn"
 					:loading="enrollment.loading"
 					@click="enrollStudent()"
 				/>
@@ -204,3 +205,40 @@ const enrollStudent = () => {
 	)
 }
 </script>
+
+<style>
+/* Guardar en azul */
+.enroll-save-btn,
+button.enroll-save-btn {
+        background-color: #0878D1 !important;
+        border: 1px solid #0878D1 !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 4px 10px rgba(8, 120, 209, 0.25) !important;
+}
+.enroll-save-btn:hover:not(:disabled) {
+        background-color: #0563B2 !important;
+        border-color: #0563B2 !important;
+}
+
+/* Grises a azul tenue en los campos del formulario */
+.enrollment-form-fields input:not([type="checkbox"]),
+.enrollment-form-fields select,
+.enrollment-form-fields textarea,
+.enrollment-form-fields [class*="bg-surface-gray"] {
+        background-color: #EAF3FF !important;
+}
+.enrollment-form-fields input:not([type="checkbox"]):hover,
+.enrollment-form-fields select:hover,
+.enrollment-form-fields [class*="bg-surface-gray"]:hover {
+        background-color: #DCEBFE !important;
+}
+.enrollment-form-fields input:focus,
+.enrollment-form-fields select:focus,
+.enrollment-form-fields textarea:focus {
+        border-color: #0878D1 !important;
+        box-shadow: 0 0 0 2px rgba(8, 120, 209, 0.15) !important;
+}
+.enrollment-form-fields input[type="checkbox"] {
+        accent-color: #0878D1;
+}
+</style>

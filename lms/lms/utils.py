@@ -2277,7 +2277,17 @@ def get_assignment(name: str) -> dict:
 	doc = frappe.get_doc("LMS Assignment", name)
 	doc.check_permission("read")
 	doc.apply_fieldlevel_read_permissions()
-	return enrich_schedule_payload(doc.as_dict())
+	payload = enrich_schedule_payload(doc.as_dict())
+
+	# HU-06.2: ocultar el enunciado fuera de la ventana
+	# únicamente a usuarios que no administran la evaluación.
+	if payload.get("schedule_block_reason"):
+		from lms.lms.permissions import can_administer_assessment
+
+		if not can_administer_assessment("LMS Assignment", name):
+			payload["question"] = ""
+
+	return payload
 
 
 @frappe.whitelist(allow_guest=True)
@@ -2610,6 +2620,10 @@ def get_batch_gradebook(batch: str) -> dict:
                         "assignment_average": assignment_average,
                         "programming_status": programming_status[member],
                         "average": final_average,
+                        "status": (
+                                "Aprobado" if final_average >= 11
+                                else "Desaprobado"
+                        ) if final_average is not None else None,
                         "graded_count": len(member_quizzes) + len(member_assignments),
                 })
 

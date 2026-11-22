@@ -174,3 +174,52 @@ class TestLMSAssignmentSubmission(MemberOwnershipTestMixin, BaseTestUtils):
 			link,
 			f"/lms/assignment-submission/{submission.assignment}/{submission.name}",
 		)
+
+	# HU-06: protects graded submissions and instructor feedback.
+	def test_student_cannot_modify_an_already_graded_submission(self):
+		frappe.set_user(self.student_a.name)
+		submission = self._new_submission(member=self.student_a.name)
+		submission.insert()
+
+		frappe.set_user(self.moderator.name)
+		submission.status = "Pass"
+		submission.grade = 18
+		submission.grade_is_set = 1
+		submission.evaluator = self.moderator.name
+		submission.save()
+
+		frappe.set_user(self.student_a.name)
+		submission.reload()
+		submission.answer = "Attempt to modify a graded submission"
+
+		with self.assertRaises(frappe.PermissionError):
+			submission.save()
+
+	def test_student_cannot_change_grade_or_instructor_feedback(self):
+		frappe.set_user(self.student_a.name)
+		submission = self._new_submission(member=self.student_a.name)
+		submission.insert()
+
+		frappe.set_user(self.moderator.name)
+		submission.grade = 18
+		submission.grade_is_set = 1
+		submission.status = "Pass"
+		submission.comments = "Good work"
+		submission.evaluator = self.moderator.name
+		submission.save()
+
+		frappe.set_user(self.student_a.name)
+		submission.reload()
+		submission.grade = 5
+		submission.status = "Fail"
+		submission.comments = "Modified feedback"
+		submission.evaluator = self.student_a.name
+		with self.assertRaises(frappe.PermissionError):
+			submission.save()
+
+		submission.reload()
+		self.assertEqual(submission.grade, 18)
+		self.assertEqual(submission.grade_is_set, 1)
+		self.assertEqual(submission.status, "Pass")
+		self.assertEqual(submission.comments, "Good work")
+		self.assertEqual(submission.evaluator, self.moderator.name)

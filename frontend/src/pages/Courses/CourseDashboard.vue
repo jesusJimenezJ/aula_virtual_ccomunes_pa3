@@ -1,5 +1,5 @@
 <template>
-	<div class="p-5">
+	<div class="course-dashboard p-5">
 		<div
 			class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-5 text-ink-gray-9"
 		>
@@ -132,7 +132,7 @@
 								></div>
 								<Tooltip :text="row.name.split('(')[1].replace(')', '')">
 									<div class="ms-2">
-										{{ row.name.split('(')[0] }}
+										{{ progressLabel(row.name) }}
 									</div>
 								</Tooltip>
 								<Tooltip :text="String(row.value)">
@@ -363,6 +363,15 @@ const progressColor = (name: string) => {
 	return chartTokens.value.categorical[slot]
 }
 
+const progressLabel = (name: string) => {
+        const base = name.split('(')[0].trim()
+        if (base.startsWith('Just')) return 'Recién iniciado'
+        if (base.startsWith('In')) return 'En progreso'
+        if (base.startsWith('Adv')) return 'Avanzado'
+        if (base.startsWith('Comp')) return 'Completado'
+        return base
+}
+
 const progressSlices = computed<ProgressSlice[]>(() => {
 	const rows = (chartDetails.data?.progress_distribution || []) as ProgressRow[]
 	return rows.map((row) => ({
@@ -443,3 +452,57 @@ const lessonProgressSortingOptions = [
 	},
 ]
 </script>
+
+<style scoped>
+/* Tarjetas de resumen: acento azul a la izquierda */
+.course-dashboard > .grid:first-child > * {
+        border: 1px solid #BFDBFE;
+        border-left: 4px solid #0878D1;
+        border-radius: 1rem;
+        background: #FFFFFF;
+        box-shadow: 0 4px 16px rgb(8 120 209 / 7%);
+}
+
+/* Paneles (Estudiantes, Resumen del progreso, Finalización de lecciones) */
+.course-dashboard .border.rounded-6 {
+        border: 1px solid #BFDBFE;
+        border-radius: 1rem;
+        background: #FFFFFF;
+        box-shadow: 0 4px 16px rgb(8 120 209 / 7%);
+}
+
+/* Títulos de panel */
+.course-dashboard .text-lg-semibold {
+        color: #0F2744;
+        font-weight: 800;
+}
+
+/* Finalización de lecciones: filas con hover azul suave */
+.course-dashboard ul.divide-y > li {
+        border-radius: 0.5rem;
+        padding-inline: 0.5rem;
+        transition: background 0.2s ease;
+}
+.course-dashboard ul.divide-y > li:hover {
+        background: #EFF6FF;
+}
+
+/* AZUL TENUE: reemplaza los grises por azul suave */
+.course-dashboard :deep(.bg-surface-gray-2),
+.course-dashboard :deep(.bg-surface-gray-3) {
+        background-color: #EAF3FF;
+}
+.course-dashboard :deep(.bg-surface-gray-2:hover),
+.course-dashboard :deep(.bg-surface-gray-3:hover) {
+        background-color: #DCEBFE;
+}
+.course-dashboard :deep(input),
+.course-dashboard :deep(select) {
+        background-color: #EAF3FF;
+}
+.course-dashboard :deep(input:focus),
+.course-dashboard :deep(select:focus) {
+        border-color: #0878D1;
+        box-shadow: 0 0 0 2px rgb(8 120 209 / 15%);
+}
+</style>

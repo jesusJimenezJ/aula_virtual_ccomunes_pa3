@@ -45,7 +45,7 @@
 					v-if="!chapter.is_scorm_package && chapter.lessons?.length"
 					class="ms-3 shrink-0 text-sm text-ink-gray-6"
 					:class="{
-						'group-hover:hidden group-focus-within:hidden [@media(hover:none)]:hidden':
+						'':
 							allowEdit,
 					}"
 				>
@@ -82,7 +82,7 @@
 					<Button
 						variant="ghost"
 						:label="__('Editar módulo')"
-						class="invisible group-hover:visible group-focus-within:visible [@media(hover:none)]:visible"
+						class="invisible visible [@media(hover:none)]:visible"
 						@click="emit('edit-chapter', chapter)"
 					>
 						<template #icon>
@@ -94,7 +94,7 @@
 					<Button
 						variant="ghost"
 						:label="__('Eliminar módulo')"
-						class="me-2 hidden group-hover:inline-flex group-focus-within:inline-flex [@media(hover:none)]:inline-flex"
+						class="me-2 hidden inline-flex [@media(hover:none)]:inline-flex"
 						@click="emit('delete-chapter', chapter.name)"
 					>
 						<template #icon>
@@ -118,7 +118,7 @@
 						class="ps-8 py-2 pe-4 text-ink-gray-9 flex items-center group"
 						data-testid="outline-lesson"
 						:class="
-							isActiveLesson(lesson.number) ? 'bg-surface-gray-3 rounded-5' : ''
+							isActiveLesson(lesson.number) ? 'bg-[#EAF3FF] rounded-5 border-l-4 border-l-[#0878D1]' : ''
 						"
 					>
 						<component
@@ -185,7 +185,7 @@
 								variant="ghost"
 								size="xs"
 								:label="__('Eliminar lección')"
-								class="-my-0.5 invisible group-hover:visible group-focus-within:visible [@media(hover:none)]:visible"
+								class="-my-0.5 invisible visible [@media(hover:none)]:visible"
 								@click="
 									emit('delete-lesson', {
 										lesson: lesson.name,
@@ -203,13 +203,13 @@
 			</Draggable>
 			<div
 				v-if="isDraftInChapter"
-				class="ps-8 py-2 pe-4 bg-surface-gray-3 rounded-5 text-sm leading-5 text-ink-gray-6"
+				class="ps-8 py-2 pe-4 bg-[#EAF3FF] border border-[#BFDBFE] border-l-4 border-l-[#0878D1] rounded-5 text-sm leading-5 text-[#0B5CAD]"
 				data-testid="outline-draft-lesson"
 			>
 				{{ __('Nueva lección') }}
 			</div>
 			<div v-if="allowEdit" class="flex mt-2 mb-4 ps-8">
-				<Button @click="addLesson">
+				<Button class="!bg-[#EAF3FF] hover:!bg-[#EAF3FF] active:!bg-[#EAF3FF] !border !border-[#0878D1] !text-[#0B5CAD] hover:!text-[#0B5CAD] !shadow-none" @click="addLesson">
 					<template #prefix>
 						<span class="lucide-plus size-4" />
 					</template>

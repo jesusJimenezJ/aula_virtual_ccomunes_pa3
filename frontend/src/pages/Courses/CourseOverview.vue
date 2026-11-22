@@ -530,4 +530,82 @@ const hasCourseContent = computed(() => {
 		font-size: 1.2rem;
 	}
 }
+
+/* =========================================
+   MEJORAS VISUALES AZUL
+========================================= */
+
+/* Portada: degradado con el azul principal */
+.course-overview__hero {
+        background: linear-gradient(120deg, #0B2A4F, #0A5DA8 60%, #0878D1);
+        box-shadow: 0 16px 40px rgb(8 120 209 / 18%);
+}
+
+/* Datos de la portada como chips legibles */
+.course-overview__meta-item,
+.course-overview__instructors {
+        padding: 0.4rem 0.85rem;
+        border: 1px solid rgb(255 255 255 / 25%);
+        border-radius: 999px;
+        background: rgb(255 255 255 / 12%);
+        backdrop-filter: blur(6px);
+}
+
+.course-overview__meta-item:hover {
+        background: rgb(255 255 255 / 22%);
+        text-decoration: none;
+}
+
+/* Nombre del instructor: antes casi invisible sobre el azul */
+.course-overview__instructors > :last-child,
+.course-overview__instructors > :last-child :deep(*) {
+        color: #FFFFFF !important;
+        font-weight: 600;
+}
+
+/* Paneles: acento azul superior y sombra suave */
+.course-overview__panel {
+        border: 1px solid #E2E8F0;
+        border-top: 4px solid #0878D1;
+        border-radius: 1rem;
+        box-shadow: 0 4px 16px rgb(15 23 42 / 6%);
+}
+
+.course-overview__panel h2 {
+        color: #0F2744;
+        font-weight: 800;
+}
+
+/* Contador "2 secciones · 2 lecciones" como píldora azul */
+.course-overview__panel > .flex > div:last-child {
+        padding: 0.3rem 0.8rem;
+        border: 1px solid #BFDBFE;
+        border-radius: 999px;
+        background: #EFF6FF;
+        color: #0B5CAD;
+        font-size: 0.82rem;
+        font-weight: 600;
+}
+
+/* Contenido del curso: quitar la caja extra (caja dentro de caja) */
+.course-overview__outline {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+}
+
+/* Panel lateral y bloque de documentos con mismo radio */
+.course-overview__sidebar :deep(> div) {
+        border-radius: 1rem;
+}
+
+/* =========================================
+   AJUSTES VISUALES 3
+========================================= */
+
+/* Quitar el conteo repetido de arriba a la derecha del título */
+.course-overview__panel > .flex > div:last-child {
+        display: none;
+}
 </style>

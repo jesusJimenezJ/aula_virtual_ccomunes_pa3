@@ -1,5 +1,5 @@
 <template>
-	<div class="flex h-dvh w-screen">
+	<div class="flex h-dvh w-full overflow-hidden">
 		<a
 			href="#main-content"
 			@click.prevent="skipToContent('main-content')"
@@ -13,13 +13,25 @@
 		<main
 			id="main-content"
 			tabindex="-1"
-			class="flex-1 flex flex-col h-full overflow-auto bg-surface-base focus:outline-none"
+			class="flex-1 flex flex-col h-full overflow-auto focus:outline-none"
+                        :class="$route.name === 'YapePayment' ? 'bg-[#F8FBFF]' : 'bg-surface-base'"
 		>
 			<slot />
 		</main>
 	</div>
 </template>
 <script setup>
+import { onMounted, onBeforeUnmount } from 'vue'
 import { skipToContent } from '@/utils/a11y'
 import AppSidebar from '@/components/Sidebar/AppSidebar.vue'
+
+// El scroll lo maneja <main>; evita el scroll extra del documento.
+onMounted(() => {
+        document.documentElement.style.overflow = 'hidden'
+        document.body.style.overflow = 'hidden'
+})
+onBeforeUnmount(() => {
+        document.documentElement.style.overflow = ''
+        document.body.style.overflow = ''
+})
 </script>

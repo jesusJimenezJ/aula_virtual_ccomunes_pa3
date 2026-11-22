@@ -48,7 +48,7 @@ const quizButtonNames = {
 	saveQuestion: /^(Save question|Guardar pregunta)$/i,
 	newQuestion: /^(New question|Nueva pregunta)$/i,
 	start: /^(Start Quiz|Comenzar cuestionario|Iniciar cuestionario|Empezar cuestionario)$/i,
-	check: /check|comprobar|verificar|revisar respuesta/i,
+	check: /check|marcar|comprobar|verificar|revisar respuesta/i,
 	submit:
 		/submit|enviar|finish|complete|terminar|finalizar/i,
 };
@@ -94,6 +94,16 @@ test.describe("Quiz", () => {
 				timeout: 15000,
 			});
 			await passingPercentage.fill("60");
+
+			// Activar explícitamente la comprobación de respuestas.
+			const showAnswersSwitch = page.getByRole("switch", {
+			        name: /^(Show Answers|Mostrar respuestas)$/i,
+			});
+			await expect(showAnswersSwitch).toBeVisible({ timeout: 10000 });
+			if ((await showAnswersSwitch.getAttribute("aria-checked")) !== "true") {
+			        await showAnswersSwitch.click();
+			}
+			await expect(showAnswersSwitch).toHaveAttribute("aria-checked", "true");
 
 			const toolbar = page.getByTestId("question-toolbar");
 
@@ -159,17 +169,20 @@ test.describe("Quiz", () => {
 				/Quiz updated successfully|Cuestionario actualizado correctamente|Cuestionario actualizado/i
 			);
 
-			try {
-				await saveToast.waitFor({
-					state: "visible",
-					timeout: 10000,
-				});
-				console.log("[QUIZ DEBUG] Cuestionario guardado");
-			} catch {
-				console.log(
-					"[QUIZ DEBUG] No se encontró el mensaje de confirmación."
-				);
-			}
+			await expect(saveToast).toBeVisible({ timeout: 15000 });
+
+			console.log("[QUIZ DEBUG] Cuestionario guardado");
+
+			await page.reload();
+
+			const savedShowAnswers = page.getByRole("switch", {
+			    name: /^(Show Answers|Mostrar respuestas)$/i,
+			});
+
+			await expect(savedShowAnswers).toBeVisible({ timeout: 10000 });
+			await expect(savedShowAnswers).toHaveAttribute("aria-checked", "true");
+
+			console.log("[QUIZ DEBUG] show_answers persistido correctamente");
 		});
 	});
 
@@ -232,30 +245,9 @@ test.describe("Quiz", () => {
 
 			console.log("[QUIZ CLEANUP] Cuestionario eliminado");
 
-			// Eliminar la pregunta del banco.
-			await page.goto("/lms/quizzes/questions");
-			await closeOnboardingModal(page);
-
-			const search = page.getByRole("textbox", {
-				name: /^(Search|Buscar)$/i,
-			});
-
-			await search.fill(questionText);
-
-			const questionResult = page.getByText(questionText, {
-				exact: true,
-			});
-
-			if (await questionResult.isVisible().catch(() => false)) {
-				await page.locator('input[type="checkbox"]').first().click();
-				await deleteButton().click();
-
-				await expect(questionResult).toHaveCount(0, {
-					timeout: 10000,
-				});
-			}
-
-			console.log("[QUIZ CLEANUP] Limpieza finalizada");
+// Conservar la pregunta única de prueba en el banco.
+// No seleccionar checkboxes globales: podrían pertenecer a otras preguntas.
+			console.log("[QUIZ CLEANUP] Cuestionario eliminado; pregunta de prueba conservada.");
 		});
 	});
 
@@ -284,7 +276,7 @@ test.describe("Quiz", () => {
 
 			await expect(
 				stat(
-					/^(Pass mark|Passing score|Nota mínima|Porcentaje de aprobación)$/i
+					/^(Pass mark|Passing score|Nota mínima|Nota mínima para aprobar|Porcentaje de aprobación)$/i
 				)
 			).toHaveText("60%");
 		});
@@ -316,6 +308,25 @@ test.describe("Quiz", () => {
 		test("submits the quiz and shows the result", async ({ page }) => {
 			test.skip(!quizName, "No se pudo crear el cuestionario.");
 
+			page.on("console", (msg) => {
+				const message = msg.text()
+				if (message.includes("QUIZ COMPONENT DEBUG")) {
+					console.log("[BROWSER QUIZ DEBUG]", message)
+				}
+			})
+
+			page.on("response", async (response) => {
+			    if (response.url().includes("get_quiz_with_questions")) {
+			        const body = await response.json().catch(() => null);
+			        console.log("[QUIZ API DEBUG]", JSON.stringify({
+			            status: response.status(),
+			            quiz: body?.message?.quiz?.name,
+			            show_answers: body?.message?.quiz?.show_answers,
+			            schedule_block_reason: body?.message?.quiz?.schedule_block_reason,
+			        }));
+			    }
+			});
+
 			await page.goto(`/lms/quiz/${quizName}`);
 			await closeOnboardingModal(page);
 
@@ -337,58 +348,39 @@ test.describe("Quiz", () => {
 			const answerCount = await answers.count();
 			await answers.nth(answerCount > 1 ? 1 : 0).click();
 
-			console.log("[QUIZ DEBUG] Respuesta seleccionada");
+// Comprobar la respuesta únicamente si el botón está disponible.
+                        const checkButton = page.getByRole("button", {
+                                name: quizButtonNames.check,
+                        }).first();
 
+                        if (await checkButton.isVisible().catch(() => false)) {
+                                await checkButton.click();
+                        }
 
-console.log("[QUIZ DEBUG] Estado del cuestionario:", {
-    url: page.url(),
-    radios: await page.getByRole("radio").count(),
-    botones: await page.locator("button:visible").allTextContents(),
-    texto: (await page.locator("body").innerText()).slice(0, 2500),
-});
+                        // Enviar el cuestionario.
+                        const submitButton = page.getByRole("button", {
+                                name: quizButtonNames.submit,
+                        }).first();
 
+                        await expect(submitButton).toBeVisible({ timeout: 15000 });
+                        await submitButton.click();
 
-			// Algunas versiones comprueban la respuesta antes de permitir enviar.
-			const checkButton = page.getByRole("button", {
-				name: quizButtonNames.check,
-			}).first();
+                        // Confirmar el envío si aparece el diálogo de confirmación.
+                        const confirmationDialog = page.getByRole("dialog").last();
 
-			if (await checkButton.isVisible().catch(() => false)) {
-				await checkButton.click();
-				console.log("[QUIZ DEBUG] Respuesta comprobada");
-			}
+                        if (await confirmationDialog.isVisible().catch(() => false)) {
+                                const confirmButton = confirmationDialog.getByRole("button", {
+                                        name: quizButtonNames.submit,
+                                });
 
-			// Buscar el botón de envío con variantes habituales en inglés/español.
-			const submitButton = page.getByRole("button", {
-				name: quizButtonNames.submit,
-			}).first();
+                                await expect(confirmButton).toBeVisible({ timeout: 10000 });
+                                await confirmButton.click();
+                        }
 
-                        await submitButton.waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
-			if (!(await submitButton.isVisible().catch(() => false))) {
-				console.log(
-					"[QUIZ DEBUG] Botones visibles:",
-					JSON.stringify(
-						(await page.locator("button:visible").allTextContents())
-							.map((value) => value.trim())
-							.filter(Boolean)
-					)
-				);
-				console.log(
-					"[QUIZ DEBUG] Texto visible de la página:",
-					(await page.locator("body").innerText()).slice(0, 5000)
-				);
-				throw new Error(
-					"No se encontró el botón de envío. Revisa los controles y el texto visible registrados arriba."
-				);
-			}
-
-			await submitButton.click();
-
-			// Esperar el resultado visible, sin asumir una ruta API específica.
-			await expect(
-				page.getByText(
-					/score|correct|result|puntuación|resultado|puntaje|passed|aprobado/i
-				).first()
+                        await expect(
+			        page.getByText(
+			                /score|correct|result|puntuación|resultado|puntaje|passed|aprobado/i
+			        ).first()
 			).toBeVisible({ timeout: 20000 });
 
 			console.log("[QUIZ DEBUG] Resultado del cuestionario visible");

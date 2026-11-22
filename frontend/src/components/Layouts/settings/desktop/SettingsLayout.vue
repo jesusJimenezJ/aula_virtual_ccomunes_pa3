@@ -26,7 +26,7 @@
 						<Button
 							v-if="saveLabel"
 							:data-testid="saveTestid"
-							variant="solid"
+							variant="solid" class="!bg-[#0B74D0] !text-white hover:!bg-[#095FA9] disabled:!opacity-70"
 							:label="saveLabel"
 							:loading="saving"
 							:disabled="!canSave"

@@ -1,7 +1,7 @@
 <template>
 	<div
 		data-testid="assessment-card-header"
-		class="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-outline-gray-1 bg-surface-gray-1 px-3 py-2"
+		class="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[#DCE6F1] bg-[#F1F7FF] px-3 py-2"
 	>
 		<div
 			data-testid="header-heading"
@@ -27,15 +27,6 @@
 			data-testid="header-actions"
 			class="ms-auto flex shrink-0 items-center gap-x-2"
 		>
-			<Badge
-				v-if="preview"
-				class="whitespace-nowrap"
-				theme="gray"
-				variant="solid"
-				size="sm"
-			>
-				{{ __('Preview only') }}
-			</Badge>
 			<slot />
 		</div>
 	</div>

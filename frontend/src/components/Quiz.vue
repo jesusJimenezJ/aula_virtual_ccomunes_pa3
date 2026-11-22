@@ -183,7 +183,7 @@
 								__('Resume Video')
 							}}</Button>
 							<Button
-								variant="solid"
+								variant="solid" class="!bg-white hover:!bg-white active:!bg-white !border-2 !border-[#0D8CF0] !text-[#0D8CF0] hover:!text-[#0D8CF0] !shadow-none"
 								:disabled="!!quiz.data.enable_proctoring && !cameraReady"
 								@click="startQuiz"
 							>
@@ -989,6 +989,11 @@ const quiz = createResource<QuizDetails>({
 	auto: true,
 	transform(data: QuizWithQuestions) {
 		const quizDoc = data?.quiz || ({} as QuizDetails)
+		console.log("[QUIZ COMPONENT DEBUG] transform:", {
+		    show_answers: quizDoc.show_answers,
+		    type: typeof quizDoc.show_answers,
+		    quiz: quizDoc.name,
+		})
 		quizDoc.duration = parseInt(String(quizDoc.duration))
 		questionsByName.value = data?.questions_by_name || {}
 		return quizDoc
@@ -998,6 +1003,19 @@ const quiz = createResource<QuizDetails>({
 		setupTimer()
 	},
 })
+
+watch(
+        () => quiz.data?.show_answers,
+        (value, previous) => {
+                console.log("[QUIZ STATE DEBUG] show_answers:", {
+                        value,
+                        previous,
+                        quiz: quiz.data?.name,
+                        activeQuestion: activeQuestion.value,
+                })
+        },
+        { immediate: true }
+)
 
 const populateQuestions = () => {
 	const data = quiz.data

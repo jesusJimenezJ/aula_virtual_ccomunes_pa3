@@ -52,7 +52,7 @@
 				<Tooltip v-if="isMobile" :text="__('Vista del estudiante')">
 					<Button
 						variant="outline"
-						class="!size-9"
+						class="!size-9 !bg-[#EAF3FF] hover:!bg-[#EAF3FF] active:!bg-[#EAF3FF] !border !border-[#0878D1] !text-[#0B5CAD] hover:!text-[#0B5CAD] !shadow-none"
 						:label="__('Vista del estudiante')"
 						:route="studentViewRoute"
 					>
@@ -61,7 +61,7 @@
 						</template>
 					</Button>
 				</Tooltip>
-				<Button v-else variant="outline" :route="studentViewRoute">
+				<Button v-else variant="outline" class="!bg-[#EAF3FF] hover:!bg-[#EAF3FF] active:!bg-[#EAF3FF] !border !border-[#0878D1] !text-[#0B5CAD] hover:!text-[#0B5CAD] !shadow-none" :route="studentViewRoute">
 					<template #prefix>
 						<span class="lucide-eye size-4" />
 					</template>
@@ -70,8 +70,8 @@
 			</template>
 			<Button
 				v-if="tab?.key === 'dashboard' && course.data && isMobile"
-				variant="outline"
-				class="!size-9"
+				variant="solid"
+				class="!size-9 !bg-[#0878D1] !text-white !border-[#0878D1] hover:!bg-[#0563B2] hover:!border-[#0563B2] !shadow-none"
 				:label="__('Matricular')"
 				:tooltip="__('Matricular')"
 				@click="openEnrollForm()"
@@ -82,12 +82,10 @@
 			</Button>
 			<Button
 				v-else-if="tab?.key === 'dashboard' && course.data"
-				variant="outline"
+				variant="solid"
+                            class="!bg-[#0878D1] !text-white !border-[#0878D1] hover:!bg-[#0563B2] hover:!border-[#0563B2] !shadow-none"
 				@click="openEnrollForm()"
 			>
-				<template #prefix>
-					<span class="lucide-plus size-4" />
-				</template>
 				{{ __('Matricular') }}
 			</Button>
 		</template>
@@ -167,7 +165,7 @@
 					<div class="text-p-base-medium text-ink-gray-9">
 						{{ __('Módulos') }}
 					</div>
-					<Button size="sm" @click="courseEditorRef?.openAddChapter()">
+					<Button size="sm" class="!bg-[#0D8CF0] hover:!bg-[#0D8CF0] active:!bg-[#0D8CF0] !border !border-[#0D8CF0] !text-white hover:!text-white !shadow-none" @click="courseEditorRef?.openAddChapter()">
 						<template #prefix>
 							<span class="lucide-plus size-4" />
 						</template>
@@ -451,12 +449,12 @@ usePageMeta(() => {
 }
 
 .course-management :deep([role='tablist']) {
-	border-bottom: 1px solid var(--outline-gray-2);
+	border-bottom: 1px solid #DCE6F1;
 	background: var(--surface-base);
 }
 
 .course-management :deep([role='tab'][aria-selected='true']) {
-	color: var(--ink-green-7);
+	color: #235B91;
 }
 
 /* COURSE-FORM-CENTERING-V1 */

@@ -142,8 +142,13 @@ defineExpose({
 	focus: () => editorRef.value?.editor?.commands.focus('end'),
 })
 
+const translatedHeadingGroup = {
+        ...HeadingGroup,
+        label: __('Heading'),
+}
+
 const toolbar = [
-	HeadingGroup,
+        translatedHeadingGroup,
 	Separator,
 	Bold,
 	Italic,

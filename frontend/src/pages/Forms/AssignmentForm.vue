@@ -4,13 +4,15 @@
 			<div v-if="!canManageAssignments" class="p-4 text-base text-ink-gray-6">
 				{{ __('You are not permitted to manage assignments.') }}
 			</div>
-			<div v-else data-testid="assignment-fields" class="space-y-4 text-base">
+			<div v-else data-testid="assignment-fields" class="assignment-form-blue space-y-4 text-base">
 				<FormControl
+	class="assignment-title-control"
 					v-model="assignment.title"
 					:label="__('Title')"
 					:required="true"
 				/>
 				<FormControl
+	class="assignment-type-control"
 					v-model="assignment.type"
 					type="select"
 					:options="assignmentOptions"
@@ -18,12 +20,14 @@
 					:required="true"
 				/>
 				<Link
+	class="assignment-course-control"
 					v-model="assignment.course"
 					:label="__('Course')"
 					doctype="LMS Course"
 					placeholder=" "
 				/>
 				<BooleanSwitch
+	class="assignment-scheduling-control"
 					v-model="assignment.enable_scheduling"
 					size="sm"
 					:label="__('Enable Scheduling')"
@@ -32,6 +36,7 @@
 					"
 				/>
 				<FormControl
+	class="assignment-start-date-control"
 					v-if="assignment.enable_scheduling"
 					type="datetime-local"
 					:model-value="toDatetimeLocal(assignment.schedule_start)"
@@ -42,6 +47,7 @@
 					:required="true"
 				/>
 				<FormControl
+	class="assignment-end-date-control"
 					v-if="assignment.enable_scheduling"
 					type="datetime-local"
 					:model-value="toDatetimeLocal(assignment.schedule_end)"
@@ -67,6 +73,7 @@
 						:required="true"
 					/>
 					<RichTextEditor
+	class="assignment-question-editor"
 						:ariaLabelledby="questionLabelId"
 						:ariaRequired="true"
 						:content="assignment.question"
@@ -85,6 +92,7 @@
 				class="flex items-center justify-end gap-2"
 			>
 				<HeaderButton
+                                        class="assignment-review-button"
 					v-if="assignmentID !== 'new'"
 					:route="{
 						name: 'AssignmentSubmissions',
@@ -94,7 +102,9 @@
 					icon="lucide-clipboard-list"
 				/>
 				<HeaderButton
-					data-testid="assignment-save"
+					class="assignment-save-button"
+                                    theme="blue"
+                                        data-testid="assignment-save"
 					:label="__('Save')"
 					variant="solid"
 					:loading="saving"
@@ -309,3 +319,146 @@ const assignmentOptions = computed(() => {
 	]
 })
 </script>
+
+
+<style scoped>
+/* ASSIGNMENT-FORM-BLUE-UI-V2 */
+
+/* Conservar los textos en negro */
+.assignment-form-blue {
+    color: #171717;
+}
+
+.assignment-form-blue :deep(label),
+.assignment-form-blue :deep(p),
+.assignment-form-blue :deep(span),
+.assignment-form-blue :deep(input),
+.assignment-form-blue :deep(select),
+.assignment-form-blue :deep(textarea),
+.assignment-form-blue :deep([role="combobox"]),
+.assignment-form-blue :deep([role="option"]),
+.assignment-question-editor :deep(.ProseMirror) {
+    color: #171717 !important;
+}
+
+/* Campos blancos con bordes azul claro */
+.assignment-form-blue :deep(input),
+.assignment-form-blue :deep(select),
+.assignment-form-blue :deep(textarea),
+.assignment-form-blue :deep([role="combobox"]) {
+    background-color: #FFFFFF !important;
+    border-color: #D5E5F7 !important;
+    border-radius: 9px;
+}
+
+.assignment-form-blue :deep(input::placeholder),
+.assignment-form-blue :deep(textarea::placeholder) {
+    color: #8996A5 !important;
+}
+
+/* Sombras y foco azul claro */
+.assignment-form-blue :deep(input:focus),
+.assignment-form-blue :deep(select:focus),
+.assignment-form-blue :deep(textarea:focus),
+.assignment-form-blue :deep([role="combobox"]:focus) {
+    border-color: #79A9DC !important;
+    box-shadow: 0 0 0 3px rgba(121, 169, 220, 0.20) !important;
+    outline: none !important;
+}
+
+/* Selector de curso: eliminar superficies grises */
+.assignment-course-control :deep([class*="bg-surface-gray"]),
+.assignment-course-control :deep([class*="bg-gray"]),
+.assignment-course-control :deep([class*="surface-elevation"]) {
+    background-color: #FFFFFF !important;
+    border-color: #D5E5F7 !important;
+    box-shadow: 0 3px 12px rgba(89, 145, 205, 0.13) !important;
+}
+
+.assignment-course-control :deep(button),
+.assignment-course-control :deep(input),
+.assignment-course-control :deep([role="combobox"]) {
+    background-color: #FFFFFF !important;
+    border-color: #D5E5F7 !important;
+    color: #171717 !important;
+}
+
+.assignment-course-control :deep(button:hover) {
+    background-color: #EAF3FF !important;
+}
+
+/* Opciones desplegables */
+.assignment-form-blue :deep([role="option"]:hover),
+.assignment-form-blue :deep([role="option"][aria-selected="true"]) {
+    background-color: #EAF3FF !important;
+    color: #171717 !important;
+}
+
+/* Interruptor de programación */
+.assignment-scheduling-control :deep([role="switch"]) {
+    border-color: #B8CCE1 !important;
+}
+
+.assignment-scheduling-control :deep([role="switch"][aria-checked="true"]) {
+    background-color: #2876BC !important;
+    border-color: #2876BC !important;
+}
+
+/* Editor de la pregunta */
+.assignment-question-editor {
+    border-radius: 9px;
+}
+
+.assignment-question-editor :deep(.border-outline-gray-2),
+.assignment-question-editor :deep(.border-outline-gray-1) {
+    border-color: #D5E5F7 !important;
+}
+
+.assignment-question-editor :deep([data-testid="rich-text-editor"]) {
+    border-color: #D5E5F7 !important;
+    border-radius: 9px;
+    background-color: #FFFFFF !important;
+    box-shadow: 0 3px 12px rgba(89, 145, 205, 0.10);
+    overflow: hidden;
+}
+
+.assignment-question-editor :deep(button:hover) {
+    background-color: #EAF3FF !important;
+    color: #171717 !important;
+}
+
+/* Botón Revisar entregas: azul tenue */
+:deep(.assignment-review-button) {
+    background-color: #EAF3FF !important;
+    border: 1px solid #CFE2F7 !important;
+    color: #24547D !important;
+    border-radius: 9px !important;
+    box-shadow: 0 2px 7px rgba(89, 145, 205, 0.10) !important;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+:deep(.assignment-review-button:hover) {
+    background-color: #DCEBFC !important;
+    border-color: #B8D3F1 !important;
+    color: #1456A8 !important;
+    box-shadow: 0 3px 9px rgba(89, 145, 205, 0.16) !important;
+}
+
+/* Botón Guardar */
+:deep(.assignment-save-button) {
+    background-color: #2876BC !important;
+    border-color: #2876BC !important;
+    color: #FFFFFF !important;
+    border-radius: 9px !important;
+    box-shadow: 0 3px 10px rgba(40, 118, 188, 0.25) !important;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+:deep(.assignment-save-button:hover) {
+    background-color: #1456A8 !important;
+    border-color: #1456A8 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 13px rgba(40, 118, 188, 0.30) !important;
+}
+
+</style>

@@ -1103,7 +1103,7 @@ def assessment_submission_has_permission(doc, ptype: str | None = None, user: st
 	if not stored:
 		return False
 	if stored.member == user and doc.get("member") == user:
-		return True
+		return ptype in ASSESSMENT_READ_PTYPES
 	name = stored.get(field)
 	moved_to = doc.get(field) if doc.get(field) != name else None
 	if name and all(

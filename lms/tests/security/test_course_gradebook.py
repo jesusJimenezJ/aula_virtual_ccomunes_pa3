@@ -81,15 +81,85 @@ class TestCourseGradebook(BaseTestUtils):
                 )
 
         def _create_quiz_submission(self, percentage, member=None):
+                quiz = frappe.get_doc("LMS Quiz", self.quiz.name)
+
+                # Distribución de puntos que permite representar exactamente el 60 %.
+                marks_distribution = [5, 4, 6]
+                if len(quiz.questions) != len(marks_distribution):
+                        frappe.throw("Unexpected number of quiz questions in gradebook test.")
+
+                for quiz_question, marks in zip(quiz.questions, marks_distribution):
+                        quiz_question.marks = marks
+
+                quiz.total_marks = sum(marks_distribution)
+                quiz.save(ignore_permissions=True)
+
+                target_score = round(quiz.total_marks * percentage / 100)
+
+                # Seleccionar las preguntas correctas hasta alcanzar el puntaje objetivo.
+                correct_indexes = set()
+                accumulated_score = 0
+
+                for index, marks in enumerate(marks_distribution):
+                        if accumulated_score + marks <= target_score:
+                                correct_indexes.add(index)
+                                accumulated_score += marks
+
+                if accumulated_score != target_score:
+                        frappe.throw(
+                                f"Cannot represent {percentage}% with the configured quiz marks."
+                        )
+
                 submission = frappe.get_doc({
                         "doctype": "LMS Quiz Submission",
                         "quiz": self.quiz.name,
                         "member": member or self.student.name,
-                        "score": percentage,
-                        "score_out_of": 100,
-                        "percentage": percentage,
-                        "passing_percentage": 70,
                 })
+
+                for index, quiz_question in enumerate(quiz.questions):
+                        question = frappe.get_doc(
+                                "LMS Question",
+                                quiz_question.question,
+                        )
+
+                        correct_option = next(
+                                (
+                                        question.get(f"option_{option_index}")
+                                        for option_index in range(1, 9)
+                                        if question.get(f"is_correct_{option_index}")
+                                ),
+                                None,
+                        )
+
+                        incorrect_option = next(
+                                (
+                                        question.get(f"option_{option_index}")
+                                        for option_index in range(1, 9)
+                                        if question.get(f"option_{option_index}")
+                                        and not question.get(f"is_correct_{option_index}")
+                                ),
+                                None,
+                        )
+
+                        answer = (
+                                correct_option
+                                if index in correct_indexes
+                                else incorrect_option
+                        )
+
+                        if answer is None:
+                                frappe.throw(
+                                        f"Test question {question.name} has no valid answer."
+                                )
+
+                        submission.append(
+                                "result",
+                                {
+                                        "question_name": question.name,
+                                        "answer": answer,
+                                },
+                        )
+
                 submission.insert(ignore_permissions=True)
                 return submission
 

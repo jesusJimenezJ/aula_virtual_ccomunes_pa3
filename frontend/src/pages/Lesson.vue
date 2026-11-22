@@ -50,7 +50,7 @@
 		</div>
 
 		<div
-			class="lesson-experience__layout grid md:grid-cols-[70%,30%] sm:h-[94vh]"
+			class="lesson-experience__layout grid md:grid-cols-[70%,30%] sm:min-h-[94vh]"
 		>
 			<div v-if="lesson.data.no_preview" class="sm:border-e">
 				<div class="shadow rounded-5 w-3/4 mt-10 mx-auto text-center p-4">

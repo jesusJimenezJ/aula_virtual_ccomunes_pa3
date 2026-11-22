@@ -1,5 +1,6 @@
 <template>
-	<ListPage
+	<div class="assignments-blue-view">
+        <ListPage
 		:breadcrumbs="breadcrumbs"
 		:title="__('{0} Assignments').format(totalAssignments.data || 0)"
 		layout="list"
@@ -19,10 +20,12 @@
 				:route="{ name: 'AssignmentSubmissions' }"
 				:label="__('Submissions')"
 				icon="lucide-clipboard-list"
+                                class="assignments-submissions-button"
 			/>
 			<Button
 				v-if="!readOnlyMode"
 				variant="solid"
+                                class="assignments-create-button"
 				@click="openAssignmentForm('new')"
 			>
 				<template #prefix>
@@ -58,18 +61,28 @@
 			<div v-else>{{ value }}</div>
 		</template>
 
-		<template #selection-actions="{ unselectAll, selections }">
-			<Button
-				variant="ghost"
-				:label="__('Delete')"
-				@click="deleteAssignment(selections, unselectAll)"
-			>
-				<template #icon>
-					<span class="lucide-trash-2 size-4" aria-hidden="true" />
-				</template>
-			</Button>
-		</template>
+		<template #selection-actions="{ unselectAll, selectAll, allRowsSelected, selections }">
+                        <Button
+                                variant="ghost"
+                                class="assignments-select-all-button"
+                                :disabled="allRowsSelected"
+                                @click="selectAll"
+                        >
+                                Seleccionar todo
+                        </Button>
+                        <Button
+                                variant="ghost"
+                                class="assignments-delete-button"
+                                :label="__('Delete')"
+                                @click="deleteAssignment(selections, unselectAll)"
+                        >
+                                <template #icon>
+                                        <span class="lucide-trash-2 size-4" aria-hidden="true" />
+                                </template>
+                        </Button>
+                </template>
 	</ListPage>
+        </div>
 
 	<router-view @created="onAssignmentCreated" />
 </template>
@@ -190,6 +203,11 @@ const pageLength = computed({
 })
 
 const listOptions = computed(() => ({
+        selectionText: (count) =>
+                count === 1
+                        ? '1 fila seleccionada'
+                        : `${count} filas seleccionadas`,
+
 	showTooltip: false,
 	selectable: true,
 	onRowClick: (row) => {
@@ -269,3 +287,158 @@ usePageMeta(() => {
 	}
 })
 </script>
+
+
+
+
+<style>
+/* ASSIGNMENTS-BLUE-UI-V2 */
+
+/* Fondo de la zona de trabajo */
+.assignments-blue-view {
+    background: #F8FBFF;
+}
+
+/* Encabezado de columnas */
+.assignments-blue-view .mb-2.grid.items-center.gap-4.rounded-4.bg-surface-gray-2 {
+    background: #4B86C8 !important;
+    border: 1px solid #3E78BA !important;
+    border-radius: 9px !important;
+    box-shadow: 0 3px 7px rgba(36, 84, 125, .13);
+    min-height: 42px;
+}
+
+.assignments-blue-view .mb-2.grid.items-center.gap-4.rounded-4.bg-surface-gray-2,
+.assignments-blue-view .mb-2.grid.items-center.gap-4.rounded-4.bg-surface-gray-2 * {
+    color: #FFFFFF !important;
+}
+
+/* Superficie de las filas */
+.assignments-blue-view .h-full.overflow-y-auto {
+    background: #FFFFFF !important;
+    border: 1px solid #DCE6F1;
+    border-radius: 9px;
+    box-shadow: 0 3px 8px rgba(36, 84, 125, .08);
+}
+
+.assignments-blue-view .h-full.overflow-y-auto .grid.items-center {
+    background-color: #FFFFFF;
+}
+
+.assignments-blue-view .h-full.overflow-y-auto .grid.items-center:hover {
+    background-color: #F1F7FF !important;
+}
+
+/* Separadores */
+.assignments-blue-view .border-outline-gray-1,
+.assignments-blue-view .border-outline-gray-2 {
+    border-color: #DCE6F1 !important;
+}
+
+/* Buscador y filtros */
+.assignments-blue-view input:not([type="checkbox"]),
+.assignments-blue-view [role="combobox"] {
+    background-color: #EAF3FF !important;
+    border: 1px solid #B8D2EF !important;
+    border-radius: 9px !important;
+    color: #24547D !important;
+}
+
+.assignments-blue-view input::placeholder {
+    color: #6485A5 !important;
+}
+
+/* Fondos secundarios grises */
+.assignments-blue-view .bg-surface-gray-2 {
+    background-color: #EAF3FF !important;
+}
+
+.assignments-blue-view .hover\:bg-surface-gray-2:hover,
+.assignments-blue-view .hover\:bg-surface-gray-3:hover {
+    background-color: #D6E9FF !important;
+}
+
+/* Textos e iconos */
+.assignments-blue-view .text-ink-gray-5,
+.assignments-blue-view .text-ink-gray-6,
+.assignments-blue-view .text-ink-gray-7 {
+    color: #426B91 !important;
+}
+
+/* Checkboxes */
+.assignments-blue-view input[type="checkbox"] {
+    accent-color: #347CC1;
+}
+
+/* Botón Crear */
+.assignments-blue-view button.bg-surface-gray-9,
+.assignments-blue-view button[class*="bg-ink-gray"] {
+    background-color: #1456A8 !important;
+    border-color: #1456A8 !important;
+    color: #FFFFFF !important;
+}
+
+/* Paginación */
+.assignments-blue-view .border-t.px-5.py-2 {
+    background: #FFFFFF !important;
+    border-color: #DCE6F1 !important;
+}
+
+.assignments-blue-view .border-t.px-5.py-2 button {
+    background: #EAF3FF !important;
+    border: 1px solid #DCE6F1 !important;
+    border-radius: 7px !important;
+    color: #24547D !important;
+}
+
+.assignments-blue-view .border-t.px-5.py-2 button:hover {
+    background: #D6E9FF !important;
+}
+</style>
+
+
+<style scoped>
+/* ASSIGNMENTS-BLUE-UI-V3 */
+
+.assignments-blue-view :deep(.assignments-submissions-button) {
+        background: #EAF3FF !important;
+        color: #24547D !important;
+        border: 1px solid #B8D2EF !important;
+        border-radius: 8px !important;
+}
+
+.assignments-blue-view :deep(.assignments-submissions-button:hover) {
+        background: #D6E9FF !important;
+}
+
+.assignments-blue-view :deep(.assignments-create-button) {
+        background: #1456A8 !important;
+        color: #FFFFFF !important;
+        border: 1px solid #1456A8 !important;
+        border-radius: 8px !important;
+}
+
+.assignments-blue-view :deep(.assignments-create-button:hover) {
+        background: #0F478E !important;
+}
+
+.assignments-blue-view :deep(.assignments-select-all-button) {
+        background: #EAF3FF !important;
+        color: #24547D !important;
+        border: 1px solid #B8D2EF !important;
+        border-radius: 7px !important;
+}
+
+/* Oculta solo el botón inglés predeterminado de este banner */
+.assignments-blue-view :deep(.absolute.inset-x-0.bottom-6 button:not(.assignments-select-all-button):not(.assignments-delete-button)) {
+        display: none !important;
+}
+
+.assignments-blue-view :deep(.assignments-delete-button) {
+        background: #FFF0F0 !important;
+        color: #C74747 !important;
+        border: 1px solid #F5CACA !important;
+        border-radius: 7px !important;
+    margin-inline-start: 8px !important;
+    }
+</style>

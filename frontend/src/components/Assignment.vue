@@ -14,15 +14,12 @@
 				:title="__('Assignment')"
 				:subtitle="assignment.data.title"
 			>
-				<ShortcutTooltip
+				<Button
 					v-if="
 						(canModifyAssignment || canGradeSubmission) &&
 						(!scheduleBlocked || canGradeSubmission)
 					"
-					:label="saveLabel"
-					combo="Mod+S"
-				>
-					<Button
+					theme="blue"
 						variant="solid"
 						size="sm"
 						:loading="isSubmitting"
@@ -31,27 +28,26 @@
 					>
 						{{ saveLabel }}
 					</Button>
-				</ShortcutTooltip>
 			</AssessmentCardHeader>
 
 			<div
-				class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]"
+				class="grid grid-cols-1 overflow-hidden rounded-xl bg-[#F8FBFF] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
 			>
 				<div
-					class="min-w-0 space-y-2 border-b border-outline-gray-1 p-3.5 md:border-b-0 md:border-e"
+					class="min-w-0 space-y-4 border-b border-[#D8E7F5] bg-[#F1F7FF] p-5 md:sticky md:top-4 md:max-h-[calc(100vh-5rem)] md:self-start md:overflow-y-auto md:border-b-0 md:border-e md:p-6"
 				>
-					<div class="text-sm text-ink-gray-6">{{ __('Brief') }}</div>
+					<div class="text-base font-bold text-[var(--ink-blue-9)]">{{ __('Brief') }}</div>
 					<div
 						v-safe-html:rich="assignment.data.question"
-						class="ProseMirror prose prose-table:table-fixed prose-td:p-2 prose-th:p-2 prose-td:border prose-th:border prose-td:border-outline-gray-2 prose-th:border-outline-gray-2 prose-td:relative prose-th:relative prose-th:bg-surface-gray-2 prose-sm max-w-none !whitespace-normal"
+						class="ProseMirror prose prose-table:table-fixed prose-td:p-2 prose-th:p-2 prose-td:border prose-th:border prose-td:border-[#D8E7F5] prose-th:border-[#D8E7F5] prose-td:relative prose-th:relative prose-th:bg-[#EAF3FC] prose-sm max-w-none !whitespace-normal"
 					></div>
 				</div>
 
-				<div class="flex min-w-0 flex-col">
+				<div class="flex min-w-0 flex-col bg-white">
 					<div
-						class="flex h-11 shrink-0 items-center justify-between gap-x-2 border-b border-outline-gray-1 bg-surface-gray-1 px-3.5"
+						class="flex h-14 shrink-0 items-center justify-between gap-x-2 border-b border-[#D8E7F5] bg-[#EAF3FC] px-5"
 					>
-						<span class="text-sm text-ink-gray-7">{{ __('Submission') }}</span>
+						<span class="text-base font-bold text-[var(--ink-blue-9)]">{{ __('Submission') }}</span>
 						<Badge v-if="isDirty" theme="amber" size="sm">
 							{{ __('Not Saved') }}
 						</Badge>
@@ -60,11 +56,11 @@
 							:theme="statusTheme"
 							size="sm"
 						>
-							{{ submissionDoc?.status }}
+							{{ submissionDoc?.status ? __(submissionDoc.status) : '' }}
 						</Badge>
 					</div>
 
-					<div class="space-y-3 p-3.5">
+					<div class="space-y-6 bg-white p-5 md:p-6">
 						<Alert
 							v-if="scheduleBlocked"
 							theme="amber"
@@ -137,24 +133,33 @@
 						</div>
 						<div v-else-if="assignment.data.type == 'URL' && !scheduleBlocked">
 							<FormControl
-								v-model="answer"
+								:model-value="answer"
 								type="text"
 								placeholder="https://"
 								:label="__('Enter a URL')"
 								:disabled="!canModifyAssignment"
+                                                            class="assignment-blue-control"
+    @update:modelValue="(value) => {
+        answer = value
+        isDirty = true
+    }"
+
 							/>
 						</div>
 						<div v-else-if="!showUploader() && !scheduleBlocked">
 							<InputLabel
 								:id="answerLabelId"
-								:label="__('Write your answer here')"
+								:label="canGradeSubmission ? 'Respuesta del estudiante' : __('Write your answer here')"
 								class="mb-1.5"
 							/>
 							<RichTextEditor
 								:ariaLabelledby="answerLabelId"
 								:content="answer"
-								@change="(val) => (answer = val)"
-								:editable="canModifyAssignment"
+								@change="(val) => {
+        answer = val
+        isDirty = true
+    }"
+								:editable="canModifyAssignment && !canGradeSubmission"
 								:fixedMenu="true"
 								:uploadArgs="{
 									private: true,
@@ -219,29 +224,26 @@
 							</div>
 						</div>
 
-						<div v-if="canGradeSubmission" class="space-y-4 pt-2">
-							<div class="text-sm-semibold text-ink-gray-9">
+						<div v-if="canGradeSubmission" class="space-y-5 rounded-xl border border-[#D8E7F5] bg-[#F8FBFF] p-4 md:p-5">
+							<div class="text-base font-bold text-[var(--ink-blue-9)]">
 								{{ __('Grading') }}
 							</div>
 							<FormControl
 								v-if="submissionDoc"
-								v-model="submissionDoc.status"
-								:label="__('Grade')"
-								type="select"
-								:options="submissionStatusOptions"
-							/>
-							<FormControl
-								v-if="submissionDoc"
-								v-model.number="submissionDoc.grade"
+								:model-value="gradeDraft"
 								:label="__('Numeric grade (0-20)')"
-								type="number"
-								:min="0"
-								:max="20"
-								:step="0.01"
-								@update:modelValue="isDirty = true"
+								type="text"
+								inputmode="decimal"
+								autocomplete="off"
+								:maxlength="5"
+								class="assignment-blue-control"
+								@beforeinput="handleGradeBeforeInput"
+								@update:modelValue="handleGradeChange"
+								@blur="finalizeGradeInput"
 							/>
 							<Checkbox
 							        v-if="submissionDoc"
+                                                            class="assignment-blue-checkbox"
 							        :model-value="Boolean(submissionDoc.grade_is_set)"
 							        :label="__('Mark grade as recorded')"
 							        @update:model-value="(checked) => {
@@ -252,7 +254,7 @@
 							<div>
 								<InputLabel
 									:id="commentsLabelId"
-									:label="__('Comments')"
+									:label="'Retroalimentación del docente'"
 									class="mb-1.5"
 								/>
 								<RichTextEditor
@@ -271,7 +273,8 @@
 									}"
 									minHeight="7rem"
 								/>
-							</div>
+
+</div>
 						</div>
 					</div>
 				</div>
@@ -286,7 +289,7 @@
 		<AssessmentCardHeader icon="lucide-notebook-pen" :title="__('Assignment')">
 			<Skeleton class="h-7 w-16 rounded-4" />
 		</AssessmentCardHeader>
-		<div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+		<div class="grid grid-cols-1 overflow-hidden rounded-xl bg-[#F8FBFF] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
 			<div
 				class="space-y-2.5 border-b border-outline-gray-1 p-3.5 md:border-b-0 md:border-e"
 			>
@@ -329,7 +332,6 @@ import { computed, inject, ref, shallowRef, useId, watch } from 'vue'
 import AssessmentCard from '@/components/Assessment/AssessmentCard.vue'
 import AssessmentCardHeader from '@/components/Assessment/AssessmentCardHeader.vue'
 import AssignmentUploadPrompt from '@/components/Assessment/AssignmentUploadPrompt.vue'
-import ShortcutTooltip from '@/components/ShortcutTooltip.vue'
 import {
 	sameBlock,
 	saveShortcut,
@@ -375,6 +377,7 @@ interface NewSubmission {
 const answer = ref<string | null>(null)
 const attachment = ref<string | null>(null)
 const comments = ref<string | null>(null)
+const gradeDraft = ref<string>('')
 const answerLabelId = useId()
 const commentsLabelId = useId()
 const user = inject<SessionUser>('$user')!
@@ -434,7 +437,7 @@ const submissionFor = (name: string) =>
 		name,
 		auto: false,
 		onError(err: FrappeResourceError) {
-			toast.error(err.messages?.[0] || err.message)
+			showAssignmentError(err.messages?.[0] || err.message)
 		},
 	})
 
@@ -452,18 +455,43 @@ watch(
 		if (doc.answer) answer.value = doc.answer
 		if (doc.assignment_attachment) attachment.value = doc.assignment_attachment
 		if (doc.comments) comments.value = doc.comments
+		gradeDraft.value = doc.grade == null ? '' : String(doc.grade)
 	},
 	{ deep: true }
 )
 
 const isSubmitting = ref(false)
 
+// Notificaciones de error con la identidad visual de CComunes.
+const showAssignmentError = (message: string) => {
+    toast.error(message, {
+        duration: 4500,
+        classes: {
+            toast: '!w-[420px] !max-w-[calc(100vw-2rem)] !rounded-xl !border !border-blue-200 !bg-blue-50 !px-4 !py-3',
+            title: '!text-sm !font-semibold !leading-5 !text-blue-950',
+            description: '!text-sm !leading-5 !text-blue-800',
+            icon: '!text-red-500',
+        },
+        style: {
+            boxShadow: '0 6px 18px rgba(30, 64, 175, 0.10)',
+        },
+    })
+}
+
+
 const submitAssignment = () => {
 	if (isSubmitting.value) return
 	if (scheduleBlocked.value && !canGradeSubmission.value) {
-		toast.error(scheduleMessage.value)
+		showAssignmentError(scheduleMessage.value)
 		return
 	}
+
+	// No guardar una entrega existente si no hay cambios.
+	// Las entregas nuevas conservan su flujo normal.
+	if (currentSubmission.value != 'new' && !isDirty.value) {
+		return
+	}
+
 	isSubmitting.value = true
 
 	if (currentSubmission.value != 'new') {
@@ -490,7 +518,7 @@ const prepareSubmissionDoc = (): NewSubmission => {
 const addNewSubmission = () => {
 	const doc = prepareSubmissionDoc()
 	if (!doc.assignment_attachment && !doc.answer) {
-		toast.error(
+		showAssignmentError(
 			__('Please provide an answer or upload a file before submitting.')
 		)
 		isSubmitting.value = false
@@ -518,7 +546,7 @@ const addNewSubmission = () => {
 			submissionResource.value.reload()
 		})
 		.catch((err: FrappeResourceError) => {
-			toast.error(err.messages?.[0] || err.message)
+			showAssignmentError(err.messages?.[0] || err.message)
 			console.error(err)
 		})
 		.finally(() => {
@@ -544,11 +572,23 @@ const updateSubmission = () => {
 			onSuccess() {
 				isDirty.value = false
 				isSubmitting.value = false
-				toast.success(__('Changes saved successfully'))
+				toast.success(__('Changes saved!'), {
+        description: __('The grade and comments were saved successfully'),
+        duration: 3500,
+        classes: {
+            toast: '!w-[360px] !max-w-[calc(100vw-2rem)] !rounded-xl !border !border-blue-200 !bg-blue-50 !px-4 !py-3',
+            title: '!text-sm !font-semibold !text-blue-950',
+            description: '!text-sm !leading-5 !text-blue-800',
+            icon: '!text-blue-600',
+        },
+        style: {
+            boxShadow: '0 6px 18px rgba(30, 64, 175, 0.10)',
+        },
+    })
 			},
 			onError(err: FrappeResourceError) {
 				isSubmitting.value = false
-				toast.error(err.messages?.[0] || err.message)
+				showAssignmentError(err.messages?.[0] || err.message)
 				console.error(err)
 			},
 		}
@@ -604,7 +644,9 @@ const canModifyAssignment = computed(() => {
 		return true
 	} else if (
 		submissionDoc.value?.owner == user.data?.name &&
-		submissionDoc.value?.status == 'Not Graded'
+		['Not Graded'].includes(
+			submissionDoc.value?.status ?? ''
+		)
 	) {
 		return true
 	}
@@ -623,13 +665,108 @@ const saveLabel = computed(() =>
 	currentSubmission.value == 'new' ? __('Submit') : __('Save')
 )
 
-const submissionStatusOptions = computed(() => {
-	return [
-		{ label: 'Not Graded', value: 'Not Graded' },
-		{ label: 'Pass', value: 'Pass' },
-		{ label: 'Fail', value: 'Fail' },
-	]
-})
+
+const handleGradeBeforeInput = (event: InputEvent) => {
+	if (event.isComposing || !event.inputType.startsWith('insert')) {
+		return
+	}
+
+	const input = event.target as HTMLInputElement
+	const insertedText =
+		event.data ?? event.dataTransfer?.getData('text/plain')
+
+	// Some input methods do not expose inserted text during beforeinput.
+	// handleGradeChange performs a second validation for those cases.
+	if (insertedText === null || insertedText === undefined) {
+		return
+	}
+
+	const start = input.selectionStart ?? input.value.length
+	const end = input.selectionEnd ?? start
+	const nextValue =
+		input.value.slice(0, start) +
+		insertedText +
+		input.value.slice(end)
+
+	const validFormat =
+		/^\d{0,2}(\.\d{0,2})?$/.test(nextValue) ||
+		/^\.\d{1,2}$/.test(nextValue)
+	const validRange =
+		nextValue === '' ||
+		nextValue === '.' ||
+		Number(nextValue) <= 20
+
+	if (!validFormat || !validRange) {
+		event.preventDefault()
+	}
+}
+
+const handleGradeChange = (value: string | number | null) => {
+	const draft = value == null ? '' : String(value)
+	gradeDraft.value = draft
+
+	if (draft === '') {
+		if (submissionDoc.value) {
+			submissionDoc.value.grade = null
+			isDirty.value = true
+		}
+		return
+	}
+
+	// Keep intermediate decimal input (for example, "12.") editable.
+	if (draft === '.') {
+		return
+	}
+
+	const validFormat =
+		/^\d{1,2}(\.\d{0,2})?$/.test(draft) ||
+		/^\.\d{1,2}$/.test(draft)
+	const grade = Number(draft)
+
+	if (
+		!validFormat ||
+		!Number.isFinite(grade) ||
+		grade < 0 ||
+		grade > 20
+	) {
+		gradeDraft.value = submissionDoc.value?.grade == null
+			? ''
+			: String(submissionDoc.value.grade)
+
+		if (!validFormat || !Number.isFinite(grade)) {
+			showAssignmentError(__('The grade must be a valid number.'))
+		} else {
+			showAssignmentError(__('The grade must be between 0 and 20.'))
+		}
+		return
+	}
+
+	// A trailing decimal point is a valid editing state, not a saved grade yet.
+	if (draft.endsWith('.')) {
+		return
+	}
+
+	if (submissionDoc.value) {
+		submissionDoc.value.grade = grade
+		isDirty.value = true
+	}
+}
+
+const finalizeGradeInput = () => {
+	const currentDraft = gradeDraft.value.trim()
+
+	if (currentDraft === '.') {
+		gradeDraft.value = submissionDoc.value?.grade == null
+			? ''
+			: String(submissionDoc.value.grade)
+		showAssignmentError(__('The grade must be a valid number.'))
+		return
+	}
+
+	const normalized = currentDraft.replace(/\.$/, '')
+	gradeDraft.value = normalized
+	handleGradeChange(normalized)
+}
 
 const statusTheme = computed(() => {
 	if (!submissionDoc.value) {
@@ -647,3 +784,29 @@ const showUploader = (): boolean => {
 	return ['PDF', 'Image', 'Document'].includes(assignment.data?.type ?? '')
 }
 </script>
+
+<style scoped>
+.assignment-blue-control :deep(input:not([type="checkbox"])),
+.assignment-blue-control :deep(textarea),
+.assignment-blue-control :deep([data-slot="trigger"]) {
+    color: #0A1D33 !important;
+    background-color: #F1F7FF !important;
+    border-color: #B8D5EF !important;
+}
+
+.assignment-blue-control :deep(input:focus),
+.assignment-blue-control :deep(textarea:focus),
+.assignment-blue-control :deep([data-slot="trigger"]:focus-visible) {
+    border-color: #1769AA !important;
+    outline-color: #1769AA !important;
+}
+
+.assignment-blue-checkbox :deep(input[type="checkbox"]) {
+    appearance: auto !important;
+    accent-color: #1769AA !important;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+</style>

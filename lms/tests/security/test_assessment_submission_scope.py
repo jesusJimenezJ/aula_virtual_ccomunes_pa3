@@ -72,6 +72,38 @@ class TestAssessmentSubmissionScope(BaseTestUtils):
 			)
 		)
 
+	def test_member_reads_submission_when_owner_is_administrator(self):
+		frappe.db.set_value(
+			"LMS Assignment Submission",
+			self.submission.name,
+			"owner",
+			"Administrator",
+		)
+		self.submission.reload()
+
+		self.assertEqual(self.submission.owner, "Administrator")
+		self.assertEqual(self.submission.member, self.member.name)
+
+		self.assertTrue(
+			frappe.has_permission(
+				"LMS Assignment Submission",
+				"read",
+				self.submission,
+				user=self.member.name,
+			)
+		)
+
+		self.assertFalse(
+			frappe.has_permission(
+				"LMS Assignment Submission",
+				"read",
+				self.submission,
+				user=self.outsider.name,
+			)
+		)
+
+
+
 	def test_the_query_condition_narrows_get_list_the_same_way(self):
 		frappe.set_user(self.member.name)
 		try:

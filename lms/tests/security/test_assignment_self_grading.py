@@ -91,7 +91,8 @@ class TestAssignmentSelfGrading(BaseTestUtils):
             doc.comments = "grading myself"
             doc.grade = 18
             doc.grade_is_set = 1
-            doc.save()
+            with self.assertRaises(frappe.PermissionError):
+                doc.save()
         finally:
             frappe.session.user = "Administrator"
         self.assertEqual(frappe.db.get_value("LMS Assignment Submission", name, "status"), "Not Graded")
@@ -151,18 +152,24 @@ class TestAssignmentSelfGrading(BaseTestUtils):
         frappe.session.user = self.evaluator.email
         try:
             doc = frappe.get_doc("LMS Assignment Submission", name)
-            doc.status = "Pass"
+            doc.grade = 18
+            doc.grade_is_set = 1
             doc.save()
         finally:
             frappe.session.user = "Administrator"
         self.assertEqual(frappe.db.get_value("LMS Assignment Submission", name, "status"), "Pass")
+        self.assertEqual(
+            float(frappe.db.get_value("LMS Assignment Submission", name, "grade")),
+            18.0,
+        )
     def test_assigned_course_instructor_can_grade_submission(self):
             name = self._make_submission(self.student.email)
 
             frappe.set_user(self.instructor.email)
             try:
                 doc = frappe.get_doc("LMS Assignment Submission", name)
-                doc.status = "Pass"
+                doc.grade = 18
+                doc.grade_is_set = 1
                 doc.comments = "Evaluación realizada por el instructor."
                 doc.save()
             finally:

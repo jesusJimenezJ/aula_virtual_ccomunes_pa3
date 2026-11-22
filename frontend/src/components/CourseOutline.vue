@@ -356,24 +356,38 @@ function updateChapterOrder(e: DraggableEvent) {
 
 <style scoped>
 .course-outline {
-	background: var(--surface-base);
+        background: #F8FBFF;
 }
 
 .course-outline :deep(.chapter-item) {
-	margin-bottom: 0.35rem;
-	border: 1px solid var(--outline-gray-2);
-	border-radius: 0.75rem;
-	background: var(--surface-base);
-	transition: border-color 150ms ease, box-shadow 150ms ease;
+        margin-bottom: 0.5rem;
+        border: 1px solid #DCE6F1;
+        border-radius: 0.75rem;
+        background: #FFFFFF;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .course-outline :deep(.chapter-item:hover) {
-	border-color: var(--outline-green-3);
-	box-shadow: 0 4px 14px color-mix(in srgb, var(--ink-base) 5%, transparent);
+        border-color: #AFCBE8;
+        box-shadow: 0 4px 14px rgba(35, 91, 145, 0.07);
 }
 
 .course-outline :deep([data-testid='outline-lesson']) {
-	border-radius: 0.6rem;
-	transition: background-color 150ms ease;
+        border-radius: 0.6rem;
+        transition: background-color 150ms ease;
 }
+
+.course-outline :deep([data-testid='outline-lesson']:hover) {
+        background-color: #F3F8FF;
+}
+
+/* COURSE-OUTLINE-NO-HOVER */
+.course-outline,
+.course-outline :deep(*) {
+        transition: none !important;
+}
+.course-outline :deep(*:hover) {
+        box-shadow: none !important;
+}
+
 </style>

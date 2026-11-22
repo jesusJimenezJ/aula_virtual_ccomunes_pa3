@@ -140,7 +140,7 @@ msgstr ""
 
 #: lms/lms/doctype/lms_assignment_submission/lms_assignment_submission.py:105
 msgid "A numeric grade is required when the grade is marked as recorded."
-msgstr ""
+msgstr "Debes ingresar una calificación numérica entre 0 y 20 antes de marcarla como registrada."
 
 #: frontend/src/components/Quiz/QuestionEditor.vue:178
 msgid "A quiz cannot mix Open Ended questions with other question types."
@@ -506,7 +506,7 @@ msgstr "La dirección se creó correctamente"
 
 #: frontend/src/components/Settings/Services/Services.vue:25
 msgid "Address of the LiveCode server that runs the code learners write in programming exercises. Leave it blank to use Frappe's hosted server, or see https://docs.frappe.io/learning/falcon-self-hosting-guide to host your own."
-msgstr 'Dirección del servidor LiveCode que ejecuta el código que los estudiantes escriben en los ejercicios de programación. Déjalo en blanco para utilizar el servidor alojado por Frappe o consulta https://docs.frappe.io/learning/falcon-self-hosting-guide para alojar uno propio.'
+msgstr "Dirección del servidor LiveCode que ejecuta el código que los estudiantes escriben en los ejercicios de programación. Déjalo en blanco para utilizar el servidor alojado por Frappe o consulta https://docs.frappe.io/learning/falcon-self-hosting-guide para alojar uno propio."
 
 #. Option for the 'Role' (Select) field in DocType 'LMS Enrollment'
 #: lms/lms/doctype/lms_enrollment/lms_enrollment.json:53
@@ -623,12 +623,12 @@ msgstr "Todos los tipos"
 #. Label of the allow_guest_access (Check) field in DocType 'LMS Settings'
 #: lms/lms/doctype/lms_settings/lms_settings.json
 msgid "Allow Guest Access"
-msgstr ""
+msgstr "Permitir acceso de invitados"
 
 #. Label of the allow_job_posting (Check) field in DocType 'LMS Settings'
 #: lms/lms/doctype/lms_settings/lms_settings.json
 msgid "Allow Job Posting"
-msgstr ""
+msgstr "Permitir publicar ofertas laborales"
 
 #. Label of the allow_self_enrollment (Check) field in DocType 'LMS Batch'
 #: frontend/src/pages/Batches/BatchForm.vue:85
@@ -651,7 +651,7 @@ msgstr "Permitir que los usuarios vean sus intentos anteriores del cuestionario.
 
 #: frontend/src/components/Settings/Services/Services.vue:45
 msgid "Allows users to pick a profile cover image from Unsplash. https://unsplash.com/documentation#getting-started."
-msgstr 'Permite a los usuarios elegir una imagen de portada para su perfil desde Unsplash. https://unsplash.com/documentation#getting-started.'
+msgstr "Permite a los usuarios elegir una imagen de portada para su perfil desde Unsplash. https://unsplash.com/documentation#getting-started."
 
 #: lms/lms/user.py:73 lms/lms/user.py:112 lms/templates/signup-form.html:246
 msgid "Already Registered"
@@ -999,7 +999,7 @@ msgstr "La tarea aparecerá al final de la lección."
 #: frontend/src/pages/Assignments.vue:260
 #: frontend/src/pages/Assignments.vue:267 lms/www/_lms.py:305
 msgid "Assignments"
-msgstr "Asignaciones"
+msgstr "Tareas"
 
 #: frontend/src/pages/Assignments.vue:255
 msgid "Assignments deleted successfully"
@@ -1166,7 +1166,7 @@ msgstr ""
 
 #: frontend/src/components/Courses/CourseDocuments.vue:58
 msgid "Aún no se ha agregado este documento."
-msgstr ""
+msgstr "Aún no se ha agregado este documento."
 
 #: frontend/src/components/FormShell.vue:47
 #: frontend/src/components/Layouts/pages/PageHeader.vue:10
@@ -1314,7 +1314,7 @@ msgstr "Confirmación de matrícula al lote"
 #. Label of a Workspace Sidebar Item
 #: lms/workspace_sidebar/learning.json:62
 msgid "Batch Enrollments"
-msgstr ""
+msgstr "Inscripciones al grupo"
 
 #. Name of a role
 #: lms/lms/doctype/course_evaluator/course_evaluator.json:123
@@ -1345,7 +1345,7 @@ msgstr "Evaluador de lote"
 #. Label of a Workspace Sidebar Item
 #: lms/workspace_sidebar/learning.json:74
 msgid "Batch Feedback"
-msgstr ""
+msgstr "Opiniones del grupo"
 
 #. Label of the batch_name (Link) field in DocType 'LMS Certificate Evaluation'
 #: lms/lms/doctype/lms_certificate_evaluation/lms_certificate_evaluation.json:108
@@ -1392,11 +1392,11 @@ msgstr "La fecha de fin del lote no puede ser anterior a su fecha de inicio"
 
 #: lms/lms/api.py:290
 msgid "Batch has already started."
-msgstr ""
+msgstr "El grupo ya comenzó."
 
 #: lms/lms/api.py:285
 msgid "Batch is sold out."
-msgstr ""
+msgstr "No quedan cupos en el grupo."
 
 #: frontend/src/pages/Batches/BatchDetail.vue:21
 msgid "Batch options"
@@ -1668,7 +1668,7 @@ msgstr ""
 
 #: frontend/src/pages/Forms/PersonaForm.vue:114
 msgid "Canvas"
-msgstr ""
+msgstr "Canvas"
 
 #. Label of the carrer_preference_details (Section Break) field in DocType
 #. 'User'
@@ -1723,7 +1723,7 @@ msgstr "La categoría se eliminó correctamente."
 
 #: lms/lms/api.py:3617
 msgid "Category is required."
-msgstr ""
+msgstr "La categoría es obligatoria."
 
 #: frontend/src/components/Settings/Categories.vue:40
 msgid "Category name"
@@ -1890,6 +1890,10 @@ msgstr "¿Cambiar quiénes son miembros?"
 msgid "Changes saved successfully"
 msgstr "Cambios guardados correctamente"
 
+#: frontend/src/components/Assignment.vue:542
+msgid "Changes saved!"
+msgstr "¡Cambios guardados!"
+
 #: frontend/src/components/Settings/Raven/WorkspaceChannels.vue:114
 msgid "Channel"
 msgstr "Canal"
@@ -1979,11 +1983,11 @@ msgstr "Ver cursos"
 
 #: lms/templates/emails/published_batch_notification.html:52
 msgid "Checkout the batch"
-msgstr ""
+msgstr "Inscribirse al grupo"
 
 #: lms/templates/emails/published_course_notification.html:36
 msgid "Checkout the course"
-msgstr ""
+msgstr "Inscribirse al curso"
 
 #. Option for the 'Type' (Select) field in DocType 'LMS Question'
 #. Option for the 'Type' (Select) field in DocType 'LMS Quiz Question'
@@ -2074,11 +2078,11 @@ msgstr "Id del cliente"
 
 #: frontend/src/components/Settings/Services/Services.vue:186
 msgid "Client ID and Client Secret are required to enable Google API"
-msgstr 'Se requieren el Client ID y el Client Secret para habilitar Google API.'
+msgstr "Se requieren el Client ID y el Client Secret para habilitar Google API."
 
 #: frontend/src/components/Settings/Services/Services.vue:162
 msgid "Client ID is required to enable Google API"
-msgstr 'Se requiere el Client ID para habilitar Google API.'
+msgstr "Se requiere el Client ID para habilitar Google API."
 
 #. Label of the client_secret (Password) field in DocType 'LMS Zoom Settings'
 #. Label of the client_secret (Password) field in DocType 'Zoom Settings'
@@ -2092,7 +2096,7 @@ msgstr "Secreto del cliente"
 
 #: frontend/src/components/Settings/Services/Services.vue:167
 msgid "Client Secret is required to enable Google API"
-msgstr 'Se requiere el Client Secret para habilitar Google API.'
+msgstr "Se requiere el Client Secret para habilitar Google API."
 
 #: frontend/src/components/InstallPrompt.vue:37
 #: frontend/src/components/Notifications/NotificationPanel.vue:40
@@ -2306,7 +2310,7 @@ msgstr "Completar registro"
 
 #: lms/templates/emails/payment_reminder.html:15
 msgid "Complete Your Enrollment"
-msgstr ""
+msgstr "Completa tu inscripción"
 
 #: lms/lms/doctype/lms_payment/lms_payment.py:163
 msgid "Complete Your Enrollment - Don't miss out!"
@@ -2314,7 +2318,7 @@ msgstr ""
 
 #: lms/lms/doctype/course_lesson/course_lesson.py:494
 msgid "Complete the previous lesson before marking this one as done."
-msgstr ""
+msgstr "Completa la lección anterior antes de marcar esta como terminada."
 
 #: frontend/src/components/Quiz.vue:1101
 msgid "Complete the quiz to continue the video."
@@ -2383,7 +2387,7 @@ msgstr "No se pudieron cargar los tipos de condiciones. Recarga la página para 
 
 #: lms/lms/doctype/lms_certificate_request/lms_certificate_request.js:7
 msgid "Conduct Evaluation"
-msgstr ""
+msgstr "Realizar evaluación"
 
 #: frontend/src/pages/Batches/BatchForm.vue:214
 msgid "Conferencing"
@@ -2879,7 +2883,7 @@ msgstr "Resumen del progreso del curso"
 #. Label of a Workspace Sidebar Item
 #: lms/workspace_sidebar/learning.json:38
 msgid "Course Reviews"
-msgstr ""
+msgstr "Reseñas de cursos"
 
 #. Label of the section_break_7 (Section Break) field in DocType 'LMS Course'
 #: lms/lms/doctype/lms_course/lms_course.json:140
@@ -3635,7 +3639,7 @@ msgstr "Tipo de documento"
 
 #: frontend/src/components/Courses/CourseDocuments.vue:33
 msgid "Documento PDF"
-msgstr ""
+msgstr "Documento PDF"
 
 #: lms/templates/emails/payment_reminder.html:11
 msgid "Don’t miss this opportunity to enhance your skills. Click below to complete your enrollment"
@@ -3748,7 +3752,7 @@ msgstr "Editar usuario"
 
 #: frontend/src/pages/Courses/CourseDetail.vue:377
 msgid "Editor"
-msgstr ""
+msgstr "Editor"
 
 #: frontend/src/pages/Courses/CourseDetail.vue:376
 msgid "Editor del curso"
@@ -3950,7 +3954,7 @@ msgstr "Habilitar"
 
 #: frontend/src/components/Settings/Services/Services.vue:70
 msgid "Enable Google API"
-msgstr 'Habilitar Google API'
+msgstr "Habilitar Google API"
 
 #: lms/lms/doctype/lms_settings/lms_settings.py:30
 msgid "Enable Google API in Google Settings to send calendar invites for evaluations."
@@ -4090,7 +4094,7 @@ msgstr "Obligar a seguir el orden de los cursos"
 #. Label of the enforce_lesson_completion (Check) field in DocType 'LMS Course'
 #: lms/lms/doctype/lms_course/lms_course.json:104
 msgid "Enforce Lesson Completion"
-msgstr ""
+msgstr "Exigir completar las lecciones"
 
 #. Label of the enforce_quiz_completion (Check) field in DocType 'LMS Settings'
 #: lms/lms/doctype/lms_settings/lms_settings.json
@@ -4175,7 +4179,7 @@ msgstr ""
 
 #: lms/lms/doctype/lms_batch_enrollment/lms_batch_enrollment.py:75
 msgid "Enrollment in this batch is restricted. Please contact the Administrator."
-msgstr ""
+msgstr "La inscripción a este grupo está restringida. Ponte en contacto con el administrador."
 
 #. Label of the enrollments (Int) field in DocType 'LMS Course'
 #. Label of a chart in the Learning Workspace
@@ -4313,7 +4317,7 @@ msgstr "Error al eliminar la asignación del espacio de trabajo"
 
 #: lms/lms/course_import_export.py:337
 msgid "Error downloading file"
-msgstr ""
+msgstr "Error al descargar el archivo"
 
 #: frontend/src/pages/Forms/CourseImportForm.vue:225
 msgid "Error importing course"
@@ -4488,7 +4492,7 @@ msgstr "Evaluación guardada correctamente"
 #. Label of a Workspace Sidebar Item
 #: lms/workspace_sidebar/learning.json:98
 msgid "Evaluations"
-msgstr ""
+msgstr "Evaluaciones"
 
 #. Label of the evaluator (Link) field in DocType 'Batch Course'
 #. Label of the evaluator (Link) field in DocType 'Course Evaluator'
@@ -4601,7 +4605,7 @@ msgstr "Esperado"
 #: lms/lms/doctype/lms_test_case/lms_test_case.json:29
 #: lms/lms/doctype/lms_test_case_submission/lms_test_case_submission.json:26
 msgid "Expected Output"
-msgstr ""
+msgstr "Resultado esperado"
 
 #: lms/lms/api.py:2674
 #, python-brace-format
@@ -4629,7 +4633,7 @@ msgstr "Fecha de caducidad"
 
 #: lms/lms/doctype/lms_coupon/lms_coupon.py:26
 msgid "Expiry date cannot be in the past"
-msgstr ""
+msgstr "La fecha de vencimiento no puede ser anterior a hoy"
 
 #. Label of the explanation_1 (Small Text) field in DocType 'LMS Question'
 #. Label of the explanation_3 (Small Text) field in DocType 'LMS Question'
@@ -4698,7 +4702,7 @@ msgstr "Rostro no visible"
 #: lms/lms/doctype/lms_assignment_submission/lms_assignment_submission.json:84
 #: lms/lms/doctype/lms_certificate_evaluation/lms_certificate_evaluation.json:92
 msgid "Fail"
-msgstr "Falla"
+msgstr "Desaprobado"
 
 #. Option for the 'Status' (Select) field in DocType 'LMS Programming Exercise
 #. Submission'
@@ -5122,7 +5126,7 @@ msgstr "Ir ahora"
 
 #: frontend/src/components/Settings/Services/Services.vue:55
 msgid "Google API"
-msgstr 'Google API'
+msgstr "Google API"
 
 #. Label of the google_calendar (Link) field in DocType 'LMS Google Meet
 #. Settings'
@@ -5678,7 +5682,7 @@ msgstr "Notas del instructor"
 #. Assessment'
 #: lms/lms/doctype/lms_lesson_assessment/lms_lesson_assessment.json:36
 msgid "Instructor Only"
-msgstr ""
+msgstr "Solo para instructores"
 
 #: frontend/src/pages/LessonForm.vue:92
 msgid "Instructor notes"
@@ -5997,7 +6001,7 @@ msgstr "URL para unirse"
 #. Participant'
 #: lms/lms/doctype/lms_live_class_participant/lms_live_class_participant.json:59
 msgid "Joined At"
-msgstr ""
+msgstr "Se unió el"
 
 #: frontend/src/components/Modals/LiveClassAttendance.vue:16
 msgid "Joined at"
@@ -6373,7 +6377,7 @@ msgstr "Apellido"
 #. Label of the launch_file (Code) field in DocType 'Course Chapter'
 #: lms/lms/doctype/course_chapter/course_chapter.json:73
 msgid "Launch File"
-msgstr ""
+msgstr "Abrir archivo"
 
 #: frontend/src/pages/Forms/PersonaForm.vue:166
 msgid "Launch a paid course"
@@ -6608,7 +6612,7 @@ msgstr "URL de LiveCode"
 #: frontend/src/components/Settings/Services/Services.vue:14
 #: frontend/src/components/Settings/Services/Services.vue:20
 msgid "Livecode URL"
-msgstr 'URL de LiveCode'
+msgstr "URL de LiveCode"
 
 #: frontend/src/components/Layouts/pages/ListPage.vue:86
 #: frontend/src/components/Layouts/settings/desktop/SettingsTable.vue:124
@@ -10312,7 +10316,7 @@ msgstr "Se guardó, pero el resultado es diferente al de esta ejecución. Se mue
 #: frontend/src/components/Layouts/settings/desktop/SettingsFields.vue:119
 #: frontend/src/components/Settings/Services/Services.vue:99
 msgid "Saved, leave blank to keep it"
-msgstr 'Guardado. Déjalo en blanco para conservar el valor actual.'
+msgstr "Guardado. Déjalo en blanco para conservar el valor actual."
 
 #: frontend/src/components/Controls/VideoPreviewField.vue:36
 msgid "Saved. This format can't be previewed here."
@@ -10675,7 +10679,7 @@ msgstr "Servicios"
 
 #: frontend/src/components/Settings/Services/Services.vue:212
 msgid "Services settings saved"
-msgstr 'La configuración de los servicios se ha guardado.'
+msgstr "La configuración de los servicios se ha guardado."
 
 #: frontend/src/pages/Batches/BatchForm.vue:53
 #: frontend/src/utils/batchForm.ts:40
@@ -11485,7 +11489,7 @@ msgstr ""
 
 #: frontend/src/components/Courses/CourseDocuments.vue:6
 msgid "Sílabo y cronograma"
-msgstr ""
+msgstr "Sílabo y cronograma"
 
 #: frontend/src/components/Quiz.vue:1388
 msgid "Tab switch"
@@ -11762,13 +11766,17 @@ msgstr "Ha pasado el plazo para programar evaluaciones. Comunícate con el instr
 msgid "The evaluator of this course is unavailable from {0} to {1}. Please select a date after {1}"
 msgstr "El evaluador de este curso no está disponible desde el {0} hasta el {1}. Selecciona una fecha posterior al {1}"
 
+#: frontend/src/components/Assignment.vue:543
+msgid "The grade and comments were saved successfully"
+msgstr "La calificación y los comentarios se guardaron correctamente"
+
 #: lms/lms/doctype/lms_assignment_submission/lms_assignment_submission.py:112
 msgid "The grade must be a valid number."
-msgstr ""
+msgstr "La calificación debe ser un número válido."
 
 #: lms/lms/doctype/lms_assignment_submission/lms_assignment_submission.py:115
 msgid "The grade must be between 0 and 20."
-msgstr ""
+msgstr "La calificación debe estar entre 0 y 20."
 
 #: lms/lms/doctype/lms_assignment_submission/lms_assignment_submission.py:205
 #, python-brace-format
@@ -12457,7 +12465,7 @@ msgstr "Desactívalo para recibir el correo mediante POP3."
 
 #: frontend/src/components/Settings/Services/Services.vue:64
 msgid "Turns on Google API access for this site."
-msgstr 'Activa el acceso a Google API para este sitio.'
+msgstr "Activa el acceso a Google API para este sitio."
 
 #: frontend/src/components/Profile/ProfileSocialLinks.vue:7
 #: frontend/src/pages/ProfileAbout.vue:91
@@ -12719,7 +12727,7 @@ msgstr "Próximas evaluaciones"
 #. Option for the 'Action' (Select) field in DocType 'CCOMUNES Audit Log'
 #: lms/lms/doctype/ccomunes_audit_log/ccomunes_audit_log.json:29
 msgid "Update"
-msgstr ""
+msgstr "Actualizar"
 
 #: lms/templates/emails/community_course_membership.html:11
 msgid "Update Password"
@@ -14697,3 +14705,5 @@ msgid "¿Olvidaste tu contraseña?"
 msgstr ""
 
 
+msgid "No changes to save"
+msgstr "No hay cambios que guardar"

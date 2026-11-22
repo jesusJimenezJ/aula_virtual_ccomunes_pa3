@@ -160,7 +160,7 @@ Assignment,Tarea
 Assignment Attachment,Adjunto de la tarea
 Assignment Title,Título de la tarea
 Assignment will appear at the bottom of the lesson.,La tarea aparecerá al final de la lección.
-Assignments,Asignaciones
+Assignments,Tareas
 At least one option must be correct for this question.,Al menos una opción debe ser correcta para esta pregunta.
 Attendees,Asistentes
 Attire Preference,Preferencia de vestimenta
@@ -391,7 +391,7 @@ Explanation ,Explicación
 Explore More,Explorar más
 Export,Exportar
 External,Externo
-Fail,Falla
+Fail,Desaprobado
 Failed,Falló
 "Failed to create email account, Invalid credentials","Falló al crear cuenta de correo, credenciales inválidas"
 Failed to refresh session,No se pudo actualizar la sesión.
@@ -623,7 +623,7 @@ No Notifications,No hay notificaciones
 No Recording,Sin grabación
 No Upcoming Evaluations,No hay próximas evaluaciones
 No certificates,No hay certificados
-No changes to save,No hay cambios que guardar
+"No changes to save","No hay cambios que guardar"
 No courses created,No hay cursos creados
 No courses under review,No hay cursos en revisión
 No file attached,No hay archivos adjuntos
@@ -1733,3 +1733,8 @@ Syllabus,Sí­labo,
 Sílabo y cronograma,Sílabo y cronograma,
 Documento PDF,Documento PDF,
 Aún no se ha agregado este documento.,Aún no se ha agregado este documento.,
+Heading,Encabezado
+Changes saved!,¡Cambios guardados!,
+The grade and comments were saved successfully,La calificación y los comentarios se guardaron correctamente,
+"The grade must be a valid number.","La calificación debe ser un número válido."
+"The grade must be between 0 and 20.","La calificación debe estar entre 0 y 20."

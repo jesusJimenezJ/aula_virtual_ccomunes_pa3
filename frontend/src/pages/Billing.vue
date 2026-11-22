@@ -2,9 +2,9 @@
 	<PageHeader :breadcrumbs="breadcrumbs" />
 	<PageBody :title="__('Billing Details')">
 		<div v-if="access.data?.access && orderSummary.data" class="px-5 pb-10">
-			<div class="flex flex-col lg:flex-row justify-between">
-				<div class="flex flex-col lg:order-last mb-10 lg:mt-10 lg:w-1/4">
-					<div class="h-fit bg-surface-gray-2 rounded-5 p-5 space-y-4">
+			<div class="flex flex-col lg:flex-row lg:items-start gap-8">
+				<div class="flex flex-col lg:order-last lg:w-[26%] lg:shrink-0 gap-1">
+					<div class="h-fit bg-white border border-[#8FB5E3] rounded-xl p-5 space-y-4 shadow-sm">
 						<div class="space-y-1">
 							<div class="text-ink-gray-6 uppercase text-xs">
 								{{ __('Payment for ') }} {{ type }}:
@@ -49,7 +49,7 @@
 						</div>
 					</div>
 
-					<div class="bg-surface-gray-2 rounded-5 p-4 space-y-2 my-5">
+					<div class="bg-white border border-[#8FB5E3] rounded-xl p-4 space-y-3 my-5 shadow-sm">
 						<span class="text-ink-gray-6 uppercase text-xs">
 							{{ __('Enter a Coupon Code') }}:
 						</span>
@@ -61,13 +61,13 @@
 								@keydown.enter="applyCouponCode"
 								placeholder="COUPON2025"
 								autocomplete="off"
-								class="flex-1 [&_input]:bg-surface-base [&_input]:uppercase"
+								class="flex-1 [&_input]:!bg-[#EAF3FF] [&_input]:!border-[#8FB5E3] [&_input]:focus:!border-[#0D8CF0] [&_input]:uppercase"
 							/>
 							<Button
 								v-if="!orderSummary.data.discount_amount"
 								@click="applyCouponCode"
 								variant="outline"
-							>
+							 class="!bg-[#EAF3FF] hover:!bg-[#EAF3FF] !border-[#8FB5E3] !text-[#17324D]">
 								{{ __('Apply') }}
 							</Button>
 							<Button
@@ -94,13 +94,13 @@
 					</p>
 				</div>
 
-				<div class="flex-1 lg:me-10">
+				<div class="flex-1 min-w-0">
 					<div class="mb-5">
 						<h2 class="text-lg-semibold text-ink-gray-9">
 							{{ __('Address') }}
 						</h2>
 					</div>
-					<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5 [&_input:not([type=checkbox])]:!bg-[#EAF3FF] [&_input:not([type=checkbox])]:!border-[#8FB5E3] [&_input:not([type=checkbox])]:focus:!border-[#0D8CF0] [&_select]:!bg-[#EAF3FF] [&_select]:!border-[#8FB5E3] [&_button]:!bg-[#EAF3FF] [&_button]:!border-[#8FB5E3] [&_button]:focus:!border-[#0D8CF0]">
 						<div class="space-y-4">
 							<FormControl
 								:label="__('Billing Name')"
@@ -146,6 +146,7 @@
 						<div class="space-y-4">
 							<Link
 								doctype="Country"
+                                                            class="billing-country-link"
 								:value="billingDetails.country"
 								@change="(option) => changeCurrency(option)"
 								:label="__('Country')"
@@ -166,6 +167,7 @@
 							/>
 							<Link
 								doctype="LMS Source"
+                                                            class="billing-source-link"
 								:value="billingDetails.source"
 								@change="(option) => (billingDetails.source = option)"
 								:label="__('Where did you hear about us?')"
@@ -186,7 +188,7 @@
 						</div>
 					</div>
 					<div
-						class="flex flex-col lg:flex-row items-start lg:items-center justify-between border-t pt-4 mt-8 space-y-4 lg:space-y-0"
+						class="flex flex-col lg:flex-row items-start lg:items-center justify-between border-t border-[#8FB5E3] pt-5 mt-8 gap-4"
 					>
 						<div>
 							<FormControl
@@ -210,7 +212,7 @@
 						<Button
 							variant="solid"
 							size="md"
-							class="ms-auto text-p-base-medium"
+							class="ms-auto text-p-base-medium !bg-[#0D8CF0] hover:!bg-[#0D8CF0] active:!bg-[#0D8CF0] !border !border-[#0D8CF0] !text-white hover:!text-white !shadow-none"
 							@click="generatePaymentLink()"
 						>
 							{{
@@ -478,3 +480,21 @@ usePageMeta(() => {
 	}
 })
 </script>
+
+<style scoped>
+/* Selectores exclusivos de Facturación */
+:deep(.billing-country-link [data-slot="trigger"]),
+:deep(.billing-source-link [data-slot="trigger"]) {
+    border: 1px solid #8FB5E3 !important;
+    background-color: #FFFFFF !important;
+    box-shadow: none !important;
+    transition: none !important;
+}
+
+:deep(.billing-country-link [data-slot="trigger"]:hover),
+:deep(.billing-source-link [data-slot="trigger"]:hover) {
+    border-color: #8FB5E3 !important;
+    background-color: #FFFFFF !important;
+    box-shadow: none !important;
+}
+</style>

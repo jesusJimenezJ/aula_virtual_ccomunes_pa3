@@ -27,7 +27,7 @@
 								v-if="type === 'image'"
 								:src="safeUrl(modelValue)"
 								:alt="label ? __(label) : __('Uploaded image preview')"
-								class="size-full object-cover"
+                                                                :class="contain ? 'absolute inset-0 size-full object-contain bg-white' : 'size-full object-cover'"
 							/>
 							<video v-else controls class="size-full object-cover">
 								<source :src="safeUrl(modelValue)" />
@@ -45,6 +45,7 @@
 							:id="inputId"
 							@click="openFileSelector"
 							:loading="uploading"
+                                                        :class="buttonClass"
 						>
 							{{
 								uploading
@@ -58,6 +59,7 @@
 							v-if="modelValue && !uploading"
 							variant="ghost"
 							theme="red"
+                                                        :class="removeButtonClass"
 							@click="removeImage()"
 						>
 							{{ __('Remove') }}
@@ -102,13 +104,17 @@ const props = withDefaults(
 		shape?: 'square' | 'circle'
 		description?: string
 		error?: string
-	}>(),
+                buttonClass?: string
+                removeButtonClass?: string
+	contain?: boolean
+        }>(),
 	{
 		type: 'image',
 		required: true,
                 private: false,
 		shape: 'square',
-	}
+	contain: false,
+        }
 )
 
 const {

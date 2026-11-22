@@ -20,16 +20,16 @@ svg.lucide {
 }
 
 :root {
-	--header-frame-h: 3rem;
+        --header-frame-h: 3rem;
 
-	/* Identidad visual CComunes */
-	--ccomunes-background: var(--surface-blue-2);
-	--ccomunes-sidebar: var(--surface-base);
-	--ccomunes-primary: var(--ink-blue-5);
-	--ccomunes-secondary: var(--surface-blue-2);
-	--ccomunes-border: var(--outline-gray-2);
-	--ccomunes-text: var(--ink-blue-9);
-	--ccomunes-muted: var(--ink-gray-6);
+        /* Identidad visual CComunes */
+        --ccomunes-background: #F8FBFF;
+        --ccomunes-sidebar: var(--surface-base);
+        --ccomunes-primary: var(--ink-blue-5);
+        --ccomunes-secondary: #F8FBFF;
+        --ccomunes-border: var(--outline-gray-2);
+        --ccomunes-text: var(--ink-blue-9);
+        --ccomunes-muted: var(--ink-gray-6);
 }
 
 /* =========================================================
@@ -37,15 +37,15 @@ svg.lucide {
 ========================================================= */
 
 .lms-app {
-	--lms-forest: var(--ink-blue-9);
-	--lms-teal: var(--ink-blue-5);
-	--lms-teal-soft: var(--surface-blue-2);
-	--lms-sand: var(--surface-blue-2);
-	--lms-coral: var(--ink-cyan-5);
-	--lms-ink: var(--ink-blue-9);
-	--lms-canvas: var(--surface-blue-2);
+        --lms-forest: var(--ink-blue-9);
+        --lms-teal: var(--ink-blue-5);
+        --lms-teal-soft: #F1F7FF;
+        --lms-sand: #F8FBFF;
+        --lms-coral: var(--ink-cyan-5);
+        --lms-ink: var(--ink-blue-9);
+        --lms-canvas: #F8FBFF;
 
-	color: var(--lms-ink);
+        color: var(--lms-ink);
 }
 
 .lms-app main#main-content {
@@ -325,4 +325,161 @@ html[data-theme='dark'] .lms-app main#main-content .prose {
 	--tw-prose-headings: var(--surface-gray-2);
 	--tw-prose-bold: var(--surface-gray-2);
 	--tw-prose-links: var(--ink-blue-7);
+}
+/* ===== Grises -> azules (solo modo claro, solo estilo) ===== */
+:root:not([data-theme="dark"]):not(.dark) {
+  --surface-gray-1: #F1F7FF;
+  --surface-gray-2: #E6F0FC;
+  --surface-gray-3: #D6E6FA;
+  --surface-gray-4: #BFD6F3;
+  --outline-gray-1: #DCE8F7;
+  --outline-gray-2: #C7DBF3;
+}
+
+/* ===== Configuración del curso: azules tenues (solo estilo) ===== */
+:root:not([data-theme="dark"]):not(.dark) {
+  /* textos secundarios con un tinte azul en lugar de gris neutro */
+}
+
+/* Placeholders en azul grisáceo */
+
+/* Campos: foco azul consistente */
+:root:not([data-theme="dark"]):not(.dark) input:focus,
+:root:not([data-theme="dark"]):not(.dark) textarea:focus,
+:root:not([data-theme="dark"]):not(.dark) select:focus {
+  border-color: #0D8CF0;
+  box-shadow: 0 0 0 3px rgba(13, 140, 240, 0.15);
+}
+
+/* Interruptores apagados en azul tenue (encendidos ya son azules) */
+:root:not([data-theme="dark"]):not(.dark) button[role="switch"][aria-checked="false"] {
+  background-color: #C9DCF4;
+}
+
+/* Línea divisoria entre columnas y bajo las pestañas */
+:root:not([data-theme="dark"]):not(.dark) .border-l,
+:root:not([data-theme="dark"]):not(.dark) .border-b {
+  border-color: #D3E3F7;
+}
+
+/* Botones secundarios (Reemplazar, etc.) con fondo azul suave */
+:root:not([data-theme="dark"]):not(.dark) button.bg-surface-gray-2 {
+  background-color: #E6F0FC;
+  color: #0F3B75;
+}
+:root:not([data-theme="dark"]):not(.dark) button.bg-surface-gray-2:hover {
+  background-color: #D6E6FA;
+}
+
+/* ===== Iconos grises -> azul (solo estilo) ===== */
+:root:not([data-theme="dark"]):not(.dark) [class*="lucide-"][class*="text-ink-gray"]:not([class*="text-ink-gray-4"]) {
+  color: #0B74D0;
+}
+
+/* ===== Botón Guardar azul (solo estilo) ===== */
+:root:not([data-theme="dark"]):not(.dark) header button[class*="bg-surface-gray-7"]:not([disabled]),
+:root:not([data-theme="dark"]):not(.dark) header button.bg-surface-gray-7:not([disabled]) {
+  background-color: #0B74D0;
+  color: #fff;
+}
+
+/* ===== Pestañas del curso (solo estilo) ===== */
+:root:not([data-theme="dark"]):not(.dark) [role="tablist"] {
+  border-bottom: 1px solid #D3E3F7;
+}
+:root:not([data-theme="dark"]):not(.dark) [role="tab"] {
+  border-radius: 8px 8px 0 0;
+  padding-inline: 12px;
+  transition: background-color .2s, color .2s;
+}
+:root:not([data-theme="dark"]):not(.dark) [role="tab"]:hover {
+  background-color: #EAF3FD;
+}
+:root:not([data-theme="dark"]):not(.dark) [role="tab"][data-state="active"],
+:root:not([data-theme="dark"]):not(.dark) [role="tab"][aria-selected="true"] {
+  color: #0B74D0;
+  font-weight: 600;
+  background-color: #F1F7FF;
+  border-bottom: 3px solid #0B74D0;
+}
+/* Iconos de las pestañas: azul tenue, azul fuerte en la activa */
+:root:not([data-theme="dark"]):not(.dark) [role="tab"] [class*="lucide-"] {
+  color: #5F9BD6;
+}
+:root:not([data-theme="dark"]):not(.dark) [role="tab"][data-state="active"] [class*="lucide-"],
+:root:not([data-theme="dark"]):not(.dark) [role="tab"][aria-selected="true"] [class*="lucide-"] {
+  color: #0B74D0;
+}
+/* Quita el recuadro negro de foco al hacer clic, deja uno azul al usar teclado */
+:root:not([data-theme="dark"]):not(.dark) [role="tab"]:focus { outline: none; box-shadow: none; }
+:root:not([data-theme="dark"]):not(.dark) [role="tab"]:focus-visible {
+  box-shadow: 0 0 0 2px rgba(11, 116, 208, .35);
+}
+
+/* ===== Franja de pestañas v2 (solo estilo) ===== */
+:root:not([data-theme="dark"]):not(.dark) [role="tablist"] {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F3F8FF 100%);
+  border-bottom: 1px solid #CFE0F4;
+  box-shadow: 0 4px 12px rgba(11, 116, 208, 0.06);
+  padding-top: 6px;
+  gap: 4px;
+}
+:root:not([data-theme="dark"]):not(.dark) [role="tab"] {
+  border-radius: 10px 10px 0 0;
+  padding: 10px 14px;
+  border-bottom: 3px solid transparent;
+  transition: background-color .2s, border-color .2s;
+}
+:root:not([data-theme="dark"]):not(.dark) [role="tab"]:hover {
+  background-color: #E6F0FC;
+}
+:root:not([data-theme="dark"]):not(.dark) [role="tab"][aria-selected="true"],
+:root:not([data-theme="dark"]):not(.dark) [role="tab"][data-state="active"] {
+  background-color: #E6F0FC;
+  border-bottom: 3px solid #0B74D0;
+  font-weight: 600;
+}
+:root:not([data-theme="dark"]):not(.dark) [role="tab"] [class*="lucide-"] {
+  color: #6FA6DC;
+}
+:root:not([data-theme="dark"]):not(.dark) [role="tab"][aria-selected="true"] [class*="lucide-"],
+:root:not([data-theme="dark"]):not(.dark) [role="tab"][data-state="active"] [class*="lucide-"] {
+  color: #0B74D0;
+}
+:root:not([data-theme="dark"]):not(.dark) [role="tab"]:focus { outline: none; box-shadow: none; }
+:root:not([data-theme="dark"]):not(.dark) [role="tab"]:focus-visible {
+  box-shadow: 0 0 0 2px rgba(11, 116, 208, .35);
+}
+
+/* ===== Tarjetas de cursos v2 (solo estilo) ===== */
+:root:not([data-theme="dark"]):not(.dark) .course-card {
+  --cc-blue: #0B74D0;
+  --cc-blue-line: #CFE0F4;
+  border: 1px solid var(--cc-blue-line);
+  border-top: 4px solid var(--cc-blue);
+  box-shadow: 0 6px 18px rgb(15 59 117 / 8%);
+}
+:root:not([data-theme="dark"]):not(.dark) .course-card:hover {
+  border-color: #9CC4EE;
+  border-top-color: var(--cc-blue);
+  box-shadow: 0 18px 40px rgb(11 116 208 / 18%);
+}
+/* Insignia de categoría */
+:root:not([data-theme="dark"]):not(.dark) .course-card__category {
+  border-color: var(--cc-blue-line);
+  box-shadow: 0 2px 8px rgb(11 116 208 / 15%);
+}
+/* Franja de estadísticas con fondo azul tenue */
+:root:not([data-theme="dark"]):not(.dark) .course-card__stats {
+  background: #F3F8FF;
+  border-radius: 10px;
+  padding: 0.35rem 0.7rem;
+}
+/* Iconos en azul (los textos no cambian) */
+:root:not([data-theme="dark"]):not(.dark) .course-card__stat [class*="lucide-"] {
+  color: var(--cc-blue);
+}
+/* Separador del pie */
+:root:not([data-theme="dark"]):not(.dark) .course-card__footer {
+  border-top-color: #D3E3F7;
 }

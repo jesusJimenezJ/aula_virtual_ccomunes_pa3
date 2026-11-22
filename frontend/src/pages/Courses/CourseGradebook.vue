@@ -1,5 +1,5 @@
 <template>
-	<div class="space-y-5">
+	<div class="gradebook-page space-y-5">
 		<div class="flex flex-wrap items-start justify-between gap-3">
 			<div>
 				<h2 class="text-xl font-semibold text-ink-gray-9">
@@ -51,52 +51,58 @@
 		</div>
 
 		<template v-else>
-			<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-				<div class="rounded-5 border p-4">
-					<div class="text-sm text-ink-gray-6">
-						{{ __('Estudiantes') }}
-					</div>
-					<div class="mt-1 text-2xl font-semibold text-ink-gray-9">
-						{{ gradebook.data.students.length }}
-					</div>
-				</div>
+			<div class="gb-overview">
+                                <div class="gb-metrics">
+                                        <div class="gb-metric">
+                                                <span class="gb-metric-icon">♙</span>
+                                                <div>
+                                                        <div class="gb-metric-label">{{ __('Estudiantes') }}</div>
+                                                        <div class="gb-metric-value">{{ gradebook.data.students.length }}</div>
+                                                </div>
+                                        </div>
 
-				<div class="rounded-5 border p-4">
-					<div class="text-sm text-ink-gray-6">
-						{{ __('Cuestionarios') }}
-					</div>
-					<div class="mt-1 text-2xl font-semibold text-ink-gray-9">
-						{{ assessmentCount('LMS Quiz') }}
-					</div>
-				</div>
+                                        <div class="gb-metric">
+                                                <span class="gb-metric-icon">▤</span>
+                                                <div>
+                                                        <div class="gb-metric-label">{{ __('Cuestionarios') }}</div>
+                                                        <div class="gb-metric-value">{{ assessmentCount('LMS Quiz') }}</div>
+                                                </div>
+                                        </div>
 
-				<div class="rounded-5 border p-4">
-					<div class="text-sm text-ink-gray-6">
-						{{ __('Tareas calificables') }}
-					</div>
-					<div class="mt-1 text-2xl font-semibold text-ink-gray-9">
-						{{ assessmentCount('LMS Assignment') }}
-					</div>
-				</div>
-			</div>
+                                        <div class="gb-metric">
+                                                <span class="gb-metric-icon">▣</span>
+                                                <div>
+                                                        <div class="gb-metric-label">{{ __('Tareas') }}</div>
+                                                        <div class="gb-metric-value">{{ assessmentCount('LMS Assignment') }}</div>
+                                                </div>
+                                        </div>
+                                </div>
 
-			<div class="flex flex-wrap gap-3 text-xs text-ink-gray-6">
-				<span>
-					{{ __('Cuestionarios: 50%') }}
-				</span>
-				<span>
-					{{ __('Tareas: 50%') }}
-				</span>
-				<span>
-					{{ __('Escala: 0 a 20') }}
-				</span>
-				<span>
-					{{ __('Ejercicios de programación: no afectan el promedio') }}
-				</span>
-			</div>
+                                <section class="gb-settings">
+                                        <div class="gb-settings-heading">
+                                                {{ __('Evaluación del curso') }}
+                                        </div>
 
-			<div
-				v-if="!gradebook.data.assessments?.length"
+                                        <div class="gb-settings-content">
+                                                <span class="gb-settings-title">
+                                                        {{ __('Ponderación') }}
+                                                </span>
+
+                                                <div class="gb-settings-badges">
+                                                        <span class="gb-settings-badge">{{ __('Cuestionarios: 50%') }}</span>
+                                                        <span class="gb-settings-badge">{{ __('Tareas: 50%') }}</span>
+                                                        <span class="gb-settings-badge">{{ __('Escala: 0 a 20') }}</span>
+                                                </div>
+                                        </div>
+
+                                        <div class="gb-settings-note">
+                                                {{ __('Las actividades sin calificación no se consideran en los promedios. Una nota de cero sí se considera una calificación válida.') }}
+                                        </div>
+                                </section>
+                        </div>
+
+                        <div
+				v-if="!gradebook.data.assessments?.some(a => a.type === 'LMS Quiz' || a.type === 'LMS Assignment')"
 				class="rounded-5 border p-5 text-center text-sm text-ink-gray-6"
 			>
 				{{ __('Este curso todavía no tiene evaluaciones registradas en sus lecciones.') }}
@@ -106,43 +112,75 @@
 				<div class="overflow-x-auto">
 					<table class="w-max min-w-full border-separate border-spacing-0 text-sm">
 						<thead>
-							<tr class="bg-surface-gray-1">
-								<th
-									class="sticky left-0 z-20 w-64 min-w-[16rem] max-w-[16rem] border-b bg-surface-gray-1 px-4 py-3 text-left font-semibold text-ink-gray-8"
-								>
-									{{ __('Estudiante') }}
-								</th>
+												<tr class="bg-surface-gray-1">
+													<th
+														rowspan="2"
+														class="sticky left-0 z-20 w-64 min-w-[16rem] max-w-[16rem] border-b bg-surface-gray-1 px-4 py-3 text-left font-semibold text-ink-gray-8"
+													>
+														{{ __('Estudiante') }}
+													</th>
 
-								<th
-									v-for="assessment in gradebook.data.assessments"
-									:key="assessment.id"
-									class="w-36 min-w-[9rem] max-w-[9rem] border-b px-3 py-3 text-center font-semibold text-ink-gray-8 break-words"
-								>
-									<div>{{ assessment.title }}</div>
-									<div class="mt-1 text-xs font-normal text-ink-gray-6">
-										{{ assessmentTypeLabel(assessment.type) }}
-									</div>
-								</th>
+													<th
+														v-if="gradebook.data.assessments.some(a => a.type === 'LMS Quiz')"
+														:colspan="gradebook.data.assessments.filter(a => a.type === 'LMS Quiz').length"
+														class="border-b border-r px-3 py-3 text-center font-semibold text-ink-gray-8"
+													>
+														{{ __('Cuestionarios') }}
+													</th>
 
-								<th
-									class="w-36 min-w-[9rem] max-w-[9rem] border-b px-3 py-3 text-center font-semibold text-ink-gray-8 break-words"
-								>
-									{{ __('Prom. cuestionarios') }}
-								</th>
+													<th
+														v-if="gradebook.data.assessments.some(a => a.type === 'LMS Assignment')"
+														:colspan="gradebook.data.assessments.filter(a => a.type === 'LMS Assignment').length"
+														class="border-b border-r px-3 py-3 text-center font-semibold text-ink-gray-8"
+													>
+														{{ __('Tareas') }}
+													</th>
 
-								<th
-									class="w-36 min-w-[9rem] max-w-[9rem] border-b px-3 py-3 text-center font-semibold text-ink-gray-8 break-words"
-								>
-									{{ __('Prom. tareas') }}
-								</th>
+													<th
+														colspan="2"
+														class="border-b border-r px-3 py-3 text-center font-semibold text-ink-gray-8 gb-average-group"
+													>
+														{{ __('Promedios') }}
+													</th>
 
-								<th
-									class="w-36 min-w-[9rem] max-w-[9rem] border-b bg-surface-gray-1 px-3 py-3 text-center font-semibold text-ink-gray-8 break-words"
-								>
-									{{ __('Promedio final') }}
-								</th>
-							</tr>
-						</thead>
+													<th
+														rowspan="2"
+														class="w-36 min-w-[9rem] max-w-[9rem] border-b bg-surface-gray-1 px-3 py-3 text-center font-semibold text-ink-gray-8 gb-total-head"
+													>
+														{{ __('Total') }}
+													</th>
+                                                                                                    <th
+                                                                                                            rowspan="2"
+                                                                                                            class="w-36 min-w-[9rem] border-b bg-surface-gray-1 px-3 py-3 text-center font-semibold text-ink-gray-8"
+                                                                                                    >
+                                                                                                            {{ __('Estado') }}
+                                                                                                    </th>
+												</tr>
+
+												<tr class="bg-surface-gray-1">
+													<th
+														v-for="assessment in [
+															...gradebook.data.assessments.filter(a => a.type === 'LMS Quiz'),
+															...gradebook.data.assessments.filter(a => a.type === 'LMS Assignment')
+														]"
+														:key="assessment.id"
+														class="w-36 min-w-[9rem] max-w-[9rem] border-b px-3 py-3 text-center font-semibold text-ink-gray-8 break-words gb-individual-head"
+													>
+														<div>{{ assessment.title }}</div>
+														<div class="mt-1 text-xs font-normal text-ink-gray-6">
+															{{ assessmentTypeLabel(assessment.type) }}
+														</div>
+													</th>
+
+													<th class="w-36 min-w-[9rem] max-w-[9rem] border-b px-3 py-3 text-center font-semibold text-ink-gray-8 gb-average-head">
+														{{ __('Cuestionarios 50%') }}
+													</th>
+
+													<th class="w-36 min-w-[9rem] max-w-[9rem] border-b px-3 py-3 text-center font-semibold text-ink-gray-8 gb-average-head">
+														{{ __('Tareas 50%') }}
+														</th>
+												</tr>
+											</thead>
 
 						<tbody>
 							<tr
@@ -179,27 +217,14 @@
 								</td>
 
 								<td
-									v-for="assessment in gradebook.data.assessments"
+									v-for="assessment in [
+													...gradebook.data.assessments.filter(a => a.type === 'LMS Quiz'),
+													...gradebook.data.assessments.filter(a => a.type === 'LMS Assignment')
+											]"
 									:key="assessment.id"
-									class="w-36 min-w-[9rem] max-w-[9rem] border-b px-3 py-3 text-center whitespace-nowrap"
+									class="w-36 min-w-[9rem] max-w-[9rem] border-b px-3 py-3 text-center whitespace-nowrap gb-individual-cell"
 								>
-									<template
-										v-if="assessment.type === 'LMS Programming Exercise'"
-									>
-										<span
-											class="font-medium"
-											:class="programmingStatusClass(
-												getGrade(student, assessment.id)?.status
-											)"
-										>
-											{{ programmingStatusLabel(
-												getGrade(student, assessment.id)?.status
-											) }}
-										</span>
-									</template>
-
-									<template v-else>
-        <button
+									<button
                 v-if="
                         assessment.type === 'LMS Assignment' &&
                         getGrade(student, assessment.id)?.submission
@@ -216,12 +241,12 @@
                         "
                         class="font-semibold text-ink-gray-9"
                 >
-                        {{ formatGrade(getGrade(student, assessment.id)?.grade) }}/20
+                        <span class="gb-grade-number">{{ formatGrade(getGrade(student, assessment.id)?.grade) }}</span><span class="gb-grade-scale">/20</span>
                 </span>
 
                 <span
                         v-else
-                        class="text-xs font-medium text-ink-gray-6 underline decoration-dotted underline-offset-4"
+                        class="gb-grade-pending"
                 >
                         {{ gradeStatusLabel(getGrade(student, assessment.id)) }}
                 </span>
@@ -235,51 +260,50 @@
                         "
                         class="font-semibold text-ink-gray-9"
                 >
-                        {{ formatGrade(getGrade(student, assessment.id)?.grade) }}/20
+                        <span class="gb-grade-number">{{ formatGrade(getGrade(student, assessment.id)?.grade) }}</span><span class="gb-grade-scale">/20</span>
                 </div>
 
-                <div v-else class="text-xs text-ink-gray-6">
+                <div v-else class="gb-grade-pending">
                         {{ gradeStatusLabel(getGrade(student, assessment.id)) }}
                 </div>
         </template>
-</template>
 								</td>
 
-								<td class="w-36 min-w-[9rem] max-w-[9rem] border-b px-3 py-3 text-center whitespace-nowrap">
+								<td class="w-36 min-w-[9rem] max-w-[9rem] border-b px-3 py-3 text-center whitespace-nowrap gb-average-cell">
 									<span
 										v-if="student.quiz_average !== null &&
 											student.quiz_average !== undefined"
 										class="font-medium text-ink-gray-9"
 									>
-										{{ formatGrade(student.quiz_average) }}/20
+										<span class="gb-grade-number">{{ formatGrade(student.quiz_average) }}</span><span class="gb-grade-scale">/20</span>
 									</span>
-									<span v-else class="text-xs text-ink-gray-6">
+									<span v-else class="gb-grade-pending">
 										{{ __('Pendiente') }}
 									</span>
 								</td>
 
-								<td class="w-36 min-w-[9rem] max-w-[9rem] border-b px-3 py-3 text-center whitespace-nowrap">
+								<td class="w-36 min-w-[9rem] max-w-[9rem] border-b px-3 py-3 text-center whitespace-nowrap gb-average-cell">
 									<span
 										v-if="student.assignment_average !== null &&
 											student.assignment_average !== undefined"
 										class="font-medium text-ink-gray-9"
 									>
-										{{ formatGrade(student.assignment_average) }}/20
+										<span class="gb-grade-number">{{ formatGrade(student.assignment_average) }}</span><span class="gb-grade-scale">/20</span>
 									</span>
-									<span v-else class="text-xs text-ink-gray-6">
+									<span v-else class="gb-grade-pending">
 										{{ __('Pendiente') }}
 									</span>
 								</td>
 
 								<td
-									class="w-36 min-w-[9rem] max-w-[9rem] border-b bg-surface-base px-3 py-3 text-center whitespace-nowrap"
+									class="w-36 min-w-[9rem] max-w-[9rem] border-b bg-surface-base px-3 py-3 text-center whitespace-nowrap gb-total-cell"
 								>
 									<span
 										v-if="student.average !== null &&
 											student.average !== undefined"
 										class="font-bold text-ink-gray-9"
 									>
-										{{ formatGrade(student.average) }}/20
+										<span class="gb-grade-number">{{ formatGrade(student.average) }}</span><span class="gb-grade-scale">/20</span>
 									</span>
 									<span
 										v-else
@@ -288,14 +312,27 @@
 										{{ __('Pendiente') }}
 									</span>
 								</td>
+                                                            <td class="w-36 min-w-[9rem] border-b bg-surface-base px-3 py-3 text-center whitespace-nowrap">
+                                                                    <span
+                                                                            v-if="student.status === 'Aprobado'"
+                                                                            class="font-semibold text-ink-green-7"
+                                                                    >
+                                                                            {{ __('Aprobado') }}
+                                                                    </span>
+                                                                    <span
+                                                                            v-else-if="student.status === 'Desaprobado'"
+                                                                            class="font-semibold text-ink-red-7"
+                                                                    >
+                                                                            {{ __('Desaprobado') }}
+                                                                    </span>
+                                                                    <span v-else class="text-xs font-medium text-ink-gray-6">
+                                                                            {{ __('Pendiente') }}
+                                                                    </span>
+                                                            </td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
-			</div>
-
-			<div class="text-xs text-ink-gray-6">
-				{{ __('Las actividades sin calificación no se consideran en los promedios. Una nota de cero sí se considera una calificación válida.') }}
 			</div>
 		</template>
 	</div>
@@ -339,6 +376,7 @@ interface Student {
 		status: string
 	}[]
 	average: number | null
+	status: 'Aprobado' | 'Desaprobado' | null
 	graded_count: number
 }
 
@@ -476,3 +514,760 @@ function initials(name?: string): string {
 		.join('')
 }
 </script>
+
+
+<style scoped>
+/* =========================================
+   COURSE GRADEBOOK - DISEÑO COMPACTO
+   Referencia académica azul y blanco
+   Solo presentación visual
+========================================= */
+
+.gradebook-page {
+    --gb-primary: #176B9A;
+    --gb-dark: #104D70;
+    --gb-soft: #EAF3FC;
+    --gb-soft-2: #F2F7FC;
+    --gb-border: #DCE6F1;
+    --gb-text: #33485C;
+    --gb-muted: #7B8998;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    color: var(--gb-text);
+}
+
+/* Eliminar los espacios verticales heredados de Tailwind */
+.gradebook-page > * + * {
+    margin-top: 0 !important;
+}
+
+/* =========================================
+   ENCABEZADO
+========================================= */
+
+.gradebook-page > .flex:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 0 10px;
+    border-bottom: 1px solid var(--gb-border);
+}
+
+.gradebook-page h2 {
+    margin: 0;
+    color: var(--gb-dark);
+    font-size: 21px;
+    font-weight: 750;
+    letter-spacing: -0.5px;
+    line-height: 1.25;
+}
+
+.gradebook-page > .flex:first-child p {
+    margin-top: 3px;
+    color: var(--gb-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.gradebook-page > .flex:first-child :deep(button) {
+    min-height: 36px;
+    padding: 0 16px;
+    border: 1px solid var(--gb-primary);
+    border-radius: 8px;
+    background: var(--gb-primary) !important;
+    color: #FFFFFF !important;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: none !important;
+}
+
+.gradebook-page > .flex:first-child :deep(button span),
+.gradebook-page > .flex:first-child :deep(button svg) {
+    color: #FFFFFF !important;
+}
+
+.gradebook-page > .flex:first-child :deep(button:hover),
+.gradebook-page > .flex:first-child :deep(button:focus) {
+    background: var(--gb-primary) !important;
+    color: #FFFFFF !important;
+}
+
+/* =========================================
+   RESUMEN DE ESTADÍSTICAS
+========================================= */
+
+.gradebook-page .gb-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.gradebook-page .gb-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    overflow: hidden;
+    min-width: 0;
+    background: #FFFFFF;
+    border: 1px solid var(--gb-border);
+    border-radius: 10px;
+}
+
+.gradebook-page .gb-metric {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    min-height: 68px;
+    padding: 10px 16px;
+    background: #FFFFFF;
+}
+
+.gradebook-page .gb-metric + .gb-metric {
+    border-left: 1px solid var(--gb-border);
+}
+
+.gradebook-page .gb-metric-icon {
+    display: flex;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #EDF5FC;
+    color: var(--gb-primary);
+    font-size: 19px;
+}
+
+.gradebook-page .gb-metric-label {
+    color: var(--gb-muted);
+    font-size: 13px;
+    line-height: 1.3;
+}
+
+.gradebook-page .gb-metric-value {
+    margin-top: 2px;
+    color: var(--gb-dark);
+    font-size: 22px;
+    font-weight: 750;
+    line-height: 1.15;
+}
+
+/* =========================================
+   PANEL DE EVALUACIÓN Y PONDERACIÓN
+========================================= */
+
+.gradebook-page .gb-settings {
+    overflow: hidden;
+    background: #F8FBFF;
+    border: 1px solid var(--gb-border);
+    border-radius: 10px;
+}
+
+.gradebook-page .gb-settings-heading {
+    padding: 9px 13px;
+    background: #EDF5FD;
+    border-bottom: 1px solid var(--gb-border);
+    color: var(--gb-dark);
+    font-size: 13px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.25px;
+}
+
+.gradebook-page .gb-settings-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 9px 13px 5px;
+}
+
+.gradebook-page .gb-settings-title {
+    color: #526B82;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.gradebook-page .gb-settings-badges {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.gradebook-page .gb-settings-badge {
+    padding: 5px 10px;
+    border: 1px solid #C9DCEC;
+    border-radius: 7px;
+    background: #EDF5FC;
+    color: #365B78;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.gradebook-page .gb-settings-note {
+    padding: 2px 13px 9px;
+    color: var(--gb-muted);
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+/* =========================================
+   CONTENEDOR Y DESPLAZAMIENTO DE TABLA
+========================================= */
+
+.gradebook-page .overflow-hidden:has(table) {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    background: #FFFFFF;
+    border: 1px solid var(--gb-border);
+    border-radius: 10px;
+    box-shadow: 0 2px 7px rgba(28, 66, 100, 0.035);
+}
+
+.gradebook-page .overflow-x-auto {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #9BB9D3 #EDF3F9;
+}
+
+.gradebook-page .overflow-x-auto::-webkit-scrollbar {
+    height: 8px;
+}
+
+.gradebook-page .overflow-x-auto::-webkit-scrollbar-track {
+    background: #EDF3F9;
+}
+
+.gradebook-page .overflow-x-auto::-webkit-scrollbar-thumb {
+    background: #9BB9D3;
+    border: 1px solid #EDF3F9;
+    border-radius: 20px;
+}
+
+/* =========================================
+   TABLA
+========================================= */
+
+.gradebook-page table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+}
+
+.gradebook-page table th,
+.gradebook-page table td {
+    box-sizing: border-box;
+    vertical-align: middle;
+}
+
+/* Encabezados agrupados */
+.gradebook-page table thead th {
+    position: static;
+    z-index: 2;
+    padding: 9px 8px !important;
+    background: #F1F4F7 !important;
+    border-bottom: 1px solid #DCE4EC;
+    color: var(--gb-dark) !important;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
+}
+
+.gradebook-page table thead tr:first-child th {
+    height: 38px;
+    text-transform: uppercase;
+}
+
+.gradebook-page table thead tr:nth-child(2) th {
+    height: 58px;
+    background: #F7F9FC !important;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+/* Estudiante */
+.gradebook-page table thead th:first-child,
+.gradebook-page table tbody td:first-child {
+    width: 220px !important;
+    min-width: 220px !important;
+    max-width: 220px !important;
+}
+
+.gradebook-page table thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 8;
+    background: #F1F4F7 !important;
+    text-align: left;
+}
+
+/* Evaluaciones individuales */
+.gradebook-page table thead th.gb-individual-head {
+    width: 120px !important;
+    min-width: 120px !important;
+    max-width: 120px !important;
+    background: #F7F9FC !important;
+    border-right: 1px solid #E0E8F0;
+}
+
+.gradebook-page table thead th div + div {
+    margin-top: 3px;
+    color: #718398 !important;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+/* Promedios */
+.gradebook-page table thead th.gb-average-group,
+.gradebook-page table thead th.gb-average-head {
+    background: #EAF3FC !important;
+    color: var(--gb-dark) !important;
+}
+
+.gradebook-page table thead th.gb-average-group {
+    border-left: 2px solid #B7CFE5;
+}
+
+.gradebook-page table thead th.gb-average-head {
+    width: 125px !important;
+    min-width: 125px !important;
+    max-width: 125px !important;
+}
+
+/* Total */
+.gradebook-page table thead th.gb-total-head {
+    width: 110px !important;
+    min-width: 110px !important;
+    max-width: 110px !important;
+    background: #DCEBFA !important;
+    border-left: 2px solid #AFCBE3;
+    border-right: 1px solid #D1E1F0;
+    color: var(--gb-dark) !important;
+}
+
+/* =========================================
+   FILAS Y CELDAS
+========================================= */
+
+.gradebook-page table tbody td {
+    height: 60px;
+    padding: 9px 8px !important;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E7EDF3;
+    color: var(--gb-text);
+    font-size: 12px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.gradebook-page table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Columna del estudiante */
+.gradebook-page table tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: #FFFFFF !important;
+    border-right: 1px solid var(--gb-border);
+    text-align: left;
+}
+
+.gradebook-page table tbody td:first-child .flex {
+    gap: 7px;
+}
+
+.gradebook-page table tbody td:first-child img,
+.gradebook-page table tbody td:first-child .size-8 {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+}
+
+.gradebook-page table tbody td:first-child .font-medium {
+    color: #263F56;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.gradebook-page table tbody td:first-child .text-xs {
+    color: #8795A4;
+    font-size: 10px;
+}
+
+/* Celdas de evaluaciones individuales */
+.gradebook-page table tbody td.gb-individual-cell {
+    width: 120px !important;
+    min-width: 120px !important;
+    max-width: 120px !important;
+    background: #FFFFFF;
+    border-right: 1px solid #E5EBF1;
+}
+
+/* Celdas de promedios */
+.gradebook-page table tbody td.gb-average-cell {
+    width: 125px !important;
+    min-width: 125px !important;
+    max-width: 125px !important;
+    background: #F0F6FC !important;
+    border-left: 1px solid #D7E5F1;
+    color: var(--gb-dark);
+}
+
+.gradebook-page table tbody td.gb-average-cell:nth-last-child(3) {
+    border-left: 2px solid #B7CFE5;
+}
+
+/* Total del curso */
+.gradebook-page table tbody td.gb-total-cell {
+    position: static;
+    width: 110px !important;
+    min-width: 110px !important;
+    max-width: 110px !important;
+    background: #E5F0FB !important;
+    border-left: 2px solid #AFCBE3;
+    color: var(--gb-dark);
+}
+
+/* =========================================
+   NOTAS Y ESTADOS
+========================================= */
+
+.gradebook-page .gb-grade-number {
+    color: #104D70 !important;
+    font-size: 21px !important;
+    font-weight: 800 !important;
+    line-height: 1.15;
+    letter-spacing: -0.4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.gradebook-page .gb-grade-scale {
+    margin-left: 2px;
+    color: #A5AFBA !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+}
+
+.gradebook-page .gb-grade-pending {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 9px !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: #EEF0F2 !important;
+    color: #7B8793 !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    line-height: 1.3;
+    text-decoration: none !important;
+}
+
+.gradebook-page .gb-total-cell .gb-grade-number {
+    font-size: 23px !important;
+}
+
+/* Pendiente en la celda total */
+.gradebook-page td.gb-total-cell > span.text-xs {
+    display: inline-flex;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: #EEF0F2;
+    color: #7B8793 !important;
+    font-size: 11px;
+}
+
+/* =========================================
+   BOTONES DE REVISIÓN
+========================================= */
+
+.gradebook-page table tbody button {
+    border: 1px solid transparent;
+    border-radius: 7px;
+    transition: background-color 0.15s ease;
+}
+
+.gradebook-page table tbody button:hover {
+    background: #EDF5FC;
+    border-color: #D8E6F2;
+}
+
+.gradebook-page table tbody button:focus-visible {
+    outline: 2px solid #176B9A;
+    outline-offset: 2px;
+}
+
+/* =========================================
+   ESTADOS Y MENSAJES
+========================================= */
+
+.gradebook-page > .rounded-5 {
+    border-color: var(--gb-border);
+    border-radius: 10px;
+    background: #FFFFFF;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 700px) {
+    .gradebook-page {
+        gap: 10px;
+    }
+
+    .gradebook-page h2 {
+        font-size: 19px;
+    }
+
+    .gradebook-page .gb-metric {
+        min-height: 60px;
+        padding: 8px;
+        gap: 7px;
+    }
+
+    .gradebook-page .gb-metric-icon {
+        flex-basis: 29px;
+        width: 29px;
+        height: 29px;
+        font-size: 15px;
+    }
+
+    .gradebook-page .gb-metric-label {
+        font-size: 11px;
+    }
+
+    .gradebook-page .gb-metric-value {
+        font-size: 19px;
+    }
+
+    .gradebook-page .gb-settings-content {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .gradebook-page .gb-settings-badges {
+        justify-content: flex-start;
+    }
+
+    .gradebook-page table thead th:first-child,
+    .gradebook-page table tbody td:first-child {
+        width: 190px !important;
+        min-width: 190px !important;
+        max-width: 190px !important;
+    }
+
+    .gradebook-page table thead th.gb-individual-head,
+    .gradebook-page table tbody td.gb-individual-cell {
+        width: 112px !important;
+        min-width: 112px !important;
+        max-width: 112px !important;
+    }
+
+    .gradebook-page .gb-grade-number {
+        font-size: 18px !important;
+    }
+}
+
+@media (max-width: 420px) {
+    .gradebook-page .gb-metric {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .gradebook-page .gb-metric-icon {
+        display: none;
+    }
+}
+
+/* =========================================
+   AJUSTES AZUL UNIFICADO
+========================================= */
+
+.gradebook-page {
+    --gb-primary: #0878D1;
+    --gb-dark: #0F2744;
+    --gb-border: #BFDBFE;
+    padding: 20px;
+}
+
+/* Botón Actualizar: mismo azul y hover que el resto de la app */
+.gradebook-page > .flex:first-child :deep(button) {
+    border-color: #0878D1;
+    background: #0878D1 !important;
+    box-shadow: 0 4px 10px rgba(8, 120, 209, 0.25) !important;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+.gradebook-page > .flex:first-child :deep(button:hover),
+.gradebook-page > .flex:first-child :deep(button:focus) {
+    border-color: #0563B2;
+    background: #0563B2 !important;
+    transform: translateY(-1px);
+}
+
+/* Tarjetas de resumen separadas, con acento azul */
+.gradebook-page .gb-metrics {
+    gap: 14px;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+}
+.gradebook-page .gb-metric {
+    border: 1px solid #BFDBFE;
+    border-left: 4px solid #0878D1;
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: 0 4px 16px rgba(8, 120, 209, 0.07);
+}
+.gradebook-page .gb-metric + .gb-metric {
+    border-left: 4px solid #0878D1;
+}
+.gradebook-page .gb-metric-icon {
+    background: #EAF3FF;
+    color: #0878D1;
+}
+.gradebook-page .gb-metric-value {
+    color: #0F2744;
+    font-size: 24px;
+}
+
+/* Evaluación del curso */
+.gradebook-page .gb-settings {
+    border-color: #BFDBFE;
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: 0 4px 16px rgba(8, 120, 209, 0.07);
+}
+.gradebook-page .gb-settings-heading {
+    background: #EAF3FF;
+    border-bottom-color: #BFDBFE;
+    color: #0B5CAD;
+}
+.gradebook-page .gb-settings-badge {
+    border-color: #BFDBFE;
+    background: #EAF3FF;
+    color: #0B5CAD;
+}
+.gradebook-page .gb-settings-note {
+    font-size: 11px;
+}
+
+/* Contenedor de la tabla */
+.gradebook-page .overflow-hidden:has(table) {
+    border-color: #BFDBFE;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(8, 120, 209, 0.07);
+}
+
+/* Encabezados: grises a azul tenue, un tono por grupo */
+.gradebook-page table thead tr:first-child th {
+    background: #EAF3FF !important;
+    border-bottom-color: #BFDBFE;
+    color: #0B5CAD !important;
+}
+.gradebook-page table thead th:first-child {
+    background: #EAF3FF !important;
+}
+.gradebook-page table thead tr:nth-child(2) th {
+    background: #F4F9FF !important;
+}
+.gradebook-page table thead th.gb-individual-head {
+    background: #F4F9FF !important;
+    border-right-color: #DCEBFE;
+}
+.gradebook-page table thead th.gb-average-group,
+.gradebook-page table thead th.gb-average-head {
+    background: #DCEBFE !important;
+    border-left-color: #93C5FD;
+}
+.gradebook-page table thead th.gb-total-head {
+    background: #BFDBFE !important;
+    border-left-color: #60A5FA;
+    color: #0F2744 !important;
+}
+
+/* Filas con hover azul suave */
+.gradebook-page table tbody tr:hover td.gb-individual-cell,
+.gradebook-page table tbody tr:hover td:first-child {
+    background: #F4F9FF !important;
+}
+
+/* Promedios y total en azul tenue */
+.gradebook-page table tbody td.gb-average-cell {
+    background: #EAF3FF !important;
+    border-left-color: #BFDBFE;
+}
+.gradebook-page table tbody td.gb-average-cell:nth-last-child(3) {
+    border-left-color: #93C5FD;
+}
+.gradebook-page table tbody td.gb-total-cell {
+    background: #DCEBFE !important;
+    border-left-color: #60A5FA;
+}
+
+/* Notas: número azul, "/20" tenue, "Pendiente" en azul suave */
+.gradebook-page .gb-grade-number {
+    color: #0B5CAD !important;
+}
+.gradebook-page .gb-grade-scale {
+    color: #94A3B8 !important;
+}
+.gradebook-page .gb-grade-pending,
+.gradebook-page td.gb-total-cell > span.text-xs {
+    background: #EAF3FF !important;
+    color: #0B5CAD !important;
+}
+
+/* Botón de revisar entrega */
+.gradebook-page table tbody button:hover {
+    background: #EAF3FF;
+    border-color: #BFDBFE;
+}
+.gradebook-page table tbody button:focus-visible {
+    outline-color: #0878D1;
+}
+
+/* Barra de desplazamiento */
+.gradebook-page .overflow-x-auto {
+    scrollbar-color: #60A5FA #EAF3FF;
+}
+.gradebook-page .overflow-x-auto::-webkit-scrollbar-track {
+    background: #EAF3FF;
+}
+.gradebook-page .overflow-x-auto::-webkit-scrollbar-thumb {
+    background: #60A5FA;
+    border-color: #EAF3FF;
+}
+
+@media (max-width: 700px) {
+    .gradebook-page {
+        padding: 12px;
+    }
+    .gradebook-page .gb-metrics {
+        gap: 8px;
+    }
+}
+</style>
