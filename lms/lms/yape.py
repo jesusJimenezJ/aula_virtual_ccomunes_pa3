@@ -224,6 +224,7 @@ def get_yape_qr_session(payment_name: str):
         "currency": currency,
         "qr_payload": qr_payload,
         "qr_image_url": qr_image_url,
+        "personal_qr_url": "/assets/lms/images/PayYapeQR.jpeg",
         "expires_in": 300,
         "is_sandbox": cfg["provider"] == "sandbox",
         "payment_status": payment.payment_status,
@@ -279,8 +280,8 @@ def simulate_yape_qr_scan(payment_name: str):
 
 @frappe.whitelist(allow_guest=True)
 def yape_gateway_webhook():
-    """Webhook receptor para confirmación automática al escanear QR con pasarela real."""
-    raw_body = frappe.request.get_data(as_text=True) or "{}"
+    """Webhook receptor para confirmaci?n autom?tica al escanear QR o recibir notificaci?n Yape."""
+    raw_body = frappe.request.get_data(as_text=True) or json.dumps(dict(frappe.form_dict))
     cfg = _get_yape_gateway_config()
 
     signature = frappe.get_request_header("X-Yape-Signature") or ""
@@ -291,12 +292,44 @@ def yape_gateway_webhook():
             hashlib.sha256,
         ).hexdigest()
         if not hmac.compare_digest(expected, signature):
-            frappe.throw(_("Firma de webhook inválida."), frappe.AuthenticationError)
+            frappe.throw(_("Firma de webhook inv?lida."), frappe.AuthenticationError)
 
-    payload = json.loads(raw_body)
+    try:
+        payload = json.loads(raw_body)
+    except Exception:
+        payload = dict(frappe.form_dict)
+
+    notif_text = f"{payload.get('title') or ''} {payload.get('notification_text') or payload.get('text') or ''}".strip()
     payment_name = payload.get("payment_name") or (payload.get("metadata") or {}).get("lms_payment")
     status = (payload.get("status") or payload.get("event") or "").lower()
-    operation_number = str(payload.get("operation_number") or payload.get("id") or f"WH-{int(time.time())}")
+    operation_number = str(payload.get("operation_number") or payload.get("id") or f"YAPE-{int(time.time())}")
+
+    if not payment_name and notif_text:
+        if "yape" not in notif_text.lower() and "envi?" not in notif_text.lower() and "yape?" not in notif_text.lower():
+            return {"received": True, "ignored": True, "reason": "No es notificaci?n de ingreso Yape"}
+
+        match = re.search(r"(?:S/|PEN|\$)\s*(\d+(?:[.,]\d{1,2})?)", notif_text, re.IGNORECASE)
+        if not match:
+            return {"received": True, "ignored": True, "reason": "Monto no detectado", "text": notif_text}
+
+        amount_val = round(float(match.group(1).replace(",", ".")), 2)
+        pending = frappe.get_all(
+            "LMS Payment",
+            filters={
+                "payment_method": "Yape",
+                "payment_received": 0,
+                "payment_status": ["in", ["Pending", "Submitted", ""]],
+                "amount": amount_val,
+            },
+            fields=["name"],
+            order_by="creation desc",
+            limit=1,
+        )
+        if not pending:
+            return {"received": True, "ignored": True, "reason": f"Sin orden pendiente por {amount_val}"}
+
+        payment_name = pending[0]["name"]
+        status = "paid"
 
     if not payment_name or not frappe.db.exists("LMS Payment", payment_name):
         frappe.throw(_("Orden de pago no encontrada."))
@@ -307,9 +340,9 @@ def yape_gateway_webhook():
             payment_name,
         )
         payment = frappe.get_doc("LMS Payment", payment_name)
-        _finalize_automated_yape_payment(payment, operation_number=operation_number, channel="Webhook QR Yape")
+        _finalize_automated_yape_payment(payment, operation_number=operation_number, channel="QR Personal Yape (Auto)")
 
-    return {"received": True, "payment_name": payment_name}
+    return {"received": True, "payment_name": payment_name, "status": status}
 
 
 @frappe.whitelist()

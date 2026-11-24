@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 # ============================================================
-# CONFIGURACIÓN Y VALIDACIÓN DEL ENTORNO
+# CONFIGURACIÃƒâ€œN Y VALIDACIÃƒâ€œN DEL ENTORNO
 # ============================================================
 
 : "${MARIADB_ROOT_PASSWORD:?Falta MARIADB_ROOT_PASSWORD en .env}"
@@ -19,7 +19,7 @@ echo " Sitio: $SITE_NAME"
 echo "============================================================"
 
 # ============================================================
-# CONFIGURACIÓN DE GIT Y CLIENTE MARIADB
+# CONFIGURACIÃƒâ€œN DE GIT Y CLIENTE MARIADB
 # ============================================================
 
 git config --global --add safe.directory /workspace
@@ -30,7 +30,7 @@ printf '[client]\nskip-ssl\n' > "$HOME/.my.cnf"
 chmod 600 "$HOME/.my.cnf"
 
 # ============================================================
-# INICIALIZACIÓN DE FRAPPE BENCH
+# INICIALIZACIÃƒâ€œN DE FRAPPE BENCH
 # ============================================================
 
 if [ ! -d "$BENCH_DIR" ]; then
@@ -42,7 +42,7 @@ if [ ! -d "$BENCH_DIR" ]; then
         "$BENCH_DIR"
 
 elif [ ! -d "$BENCH_DIR/apps/frappe" ]; then
-    echo "==> Se encontró un Bench existente sin Frappe."
+    echo "==> Se encontrÃƒÂ³ un Bench existente sin Frappe."
     echo "==> Recuperando Frappe sin reconstruir el Bench..."
 
     cd "$BENCH_DIR"
@@ -54,7 +54,7 @@ fi
 cd "$BENCH_DIR"
 
 # ============================================================
-# CONFIGURACIÓN DE SERVICIOS
+# CONFIGURACIÃƒâ€œN DE SERVICIOS
 # ============================================================
 
 echo "==> Configurando MariaDB y Redis..."
@@ -64,44 +64,45 @@ bench set-redis-cache-host redis://redis:6379
 bench set-redis-queue-host redis://redis:6379
 bench set-redis-socketio-host redis://redis:6379
 
-# Configuración de procesos para Docker.
+# ConfiguraciÃƒÂ³n de procesos para Docker.
 sed -i '/^redis/d' Procfile
 sed -i '/^watch/d' Procfile
 sed -i 's|^web:.*|web: bench serve --host 0.0.0.0 --port 8000|' Procfile
 
 # ============================================================
-# APLICACIÓN PAYMENTS
+# APLICACIÃƒâ€œN PAYMENTS
 # ============================================================
 
 if [ ! -d "$BENCH_DIR/apps/payments" ]; then
-    echo "==> Descargando aplicación Payments..."
+    echo "==> Descargando aplicaciÃƒÂ³n Payments..."
     bench get-app payments
 fi
 
 # ============================================================
-# APLICACIÓN LMS
+# APLICACIÃƒâ€œN LMS
 # ============================================================
 
 if [ ! -e "$BENCH_DIR/apps/lms" ]; then
-    echo "==> Registrando aplicación LMS desde /workspace..."
+    echo "==> Registrando aplicaciÃƒÂ³n LMS desde /workspace..."
+    mkdir -p /workspace/frappe-bench /workspace/frontend/node_modules/@framework && ln -sfn "$BENCH_DIR/sites" /workspace/frappe-bench/sites && ln -sfn "$BENCH_DIR/apps/frappe/ui" /workspace/frontend/node_modules/@framework/ui
     bench get-app --soft-link lms /workspace
 fi
 
 # ============================================================
-# VALIDACIÓN Y PRESERVACIÓN DEL SITIO
+# VALIDACIÃƒâ€œN Y PRESERVACIÃƒâ€œN DEL SITIO
 # ============================================================
 
 if [ -f "$SITE_DIR/site_config.json" ]; then
-    echo "==> Se encontró un sitio existente: $SITE_NAME"
+    echo "==> Se encontrÃƒÂ³ un sitio existente: $SITE_NAME"
     echo "==> Validando las aplicaciones instaladas..."
 
     # IMPORTANTE:
-    # Nunca borrar automáticamente el sitio si falla list-apps.
-    # Un error de conexión no demuestra que el sitio esté dañado.
+    # Nunca borrar automÃƒÂ¡ticamente el sitio si falla list-apps.
+    # Un error de conexiÃƒÂ³n no demuestra que el sitio estÃƒÂ© daÃƒÂ±ado.
     if ! bench --site "$SITE_NAME" list-apps; then
         echo "ERROR: No se pudo verificar el sitio existente."
-        echo "Se preservarán los archivos y las bases de datos."
-        echo "Revise la configuración y la conectividad de MariaDB."
+        echo "Se preservarÃƒÂ¡n los archivos y las bases de datos."
+        echo "Revise la configuraciÃƒÂ³n y la conectividad de MariaDB."
         exit 1
     fi
 else
@@ -115,7 +116,7 @@ else
 fi
 
 # ============================================================
-# INSTALACIÓN CONTROLADA DE APLICACIONES
+# INSTALACIÃƒâ€œN CONTROLADA DE APLICACIONES
 # ============================================================
 
 echo "==> Comprobando Payments..."
@@ -133,10 +134,10 @@ if ! bench --site "$SITE_NAME" list-apps | grep -Fxq lms; then
 fi
 
 # ============================================================
-# CONFIGURACIÓN DEL SITIO
+# CONFIGURACIÃƒâ€œN DEL SITIO
 # ============================================================
 
-echo "==> Corrigiendo permisos de la configuración del sitio..."
+echo "==> Corrigiendo permisos de la configuraciÃƒÂ³n del sitio..."
 sudo chown frappe:frappe "$SITE_DIR/site_config.json"
 sudo chmod 640 "$SITE_DIR/site_config.json"
 
@@ -147,7 +148,7 @@ bench --site "$SITE_NAME" clear-cache
 bench use "$SITE_NAME"
 
 # ============================================================
-# CONSTRUCCIÓN DE RECURSOS DEL LMS
+# CONSTRUCCIÃƒâ€œN DE RECURSOS DEL LMS
 # ============================================================
 
 if [ ! -f "$BENCH_DIR/sites/.ccomunes-assets-built" ]; then
@@ -155,7 +156,7 @@ if [ ! -f "$BENCH_DIR/sites/.ccomunes-assets-built" ]; then
 
     sudo ln -sfn "$BENCH_DIR/sites" /sites
 
-    mkdir -p /workspace/frontend/node_modules/@framework
+    mkdir -p /workspace/frappe-bench /workspace/frontend/node_modules/@framework && ln -sfn "$BENCH_DIR/sites" /workspace/frappe-bench/sites
 
     ln -sfn \
         "$BENCH_DIR/apps/frappe/ui" \

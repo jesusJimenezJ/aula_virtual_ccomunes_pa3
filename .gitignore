@@ -73,3 +73,5 @@ backups/
 
 # Dependencias locales de Windows y enlaces de directorios
 lms/public/node_modules
+
+frappe-bench/

@@ -37,25 +37,24 @@ services:
       dockerfile: docker/Dockerfile
     init: true
     restart: on-failure:3
-    command: ["bash", "-lc", "bench start"]
+    command: ["bash", "/workspace/docker/init.sh"]
     working_dir: /home/frappe/frappe-bench
     depends_on:
       mariadb:
         condition: service_healthy
       redis:
         condition: service_healthy
+    env_file:
+      - ../.env
     environment:
       SHELL: /bin/bash
     volumes:
       - ..:/workspace
-      - bench-recovery:/home/frappe/frappe-bench
+      - frappe-bench:/home/frappe/frappe-bench
     ports:
       - "127.0.0.1:${WEB_PORT:-8080}:8000"
       - "127.0.0.1:${SOCKETIO_PORT:-19000}:9000"
-      - "127.0.0.1:8080:8080"
-
+      
 volumes:
   mariadb-data:
-  bench-recovery:
-    external: true
-    name: ccomunes-pa3-bench-recovery
+  frappe-bench:

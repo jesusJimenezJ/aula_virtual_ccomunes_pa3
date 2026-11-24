@@ -7,7 +7,7 @@ const route = useRoute()
 const router = useRouter()
 
 const paymentName = computed(() => String(route.params.paymentName || ''))
-const activeTab = ref<'code' | 'qr'>('code')
+const activeTab = ref<'code' | 'personal_qr' | 'qr'>('personal_qr')
 
 const phoneNumber = ref('')
 const approvalCode = ref('')
@@ -251,10 +251,22 @@ onBeforeUnmount(() => {
                     </div>
 
                     <div v-if="isPending" class="space-y-6">
-                        <div class="grid grid-cols-2 gap-2 rounded-6 bg-surface-gray-2 p-1">
+                                                <div class="grid grid-cols-3 gap-1.5 rounded-6 bg-surface-gray-2 p-1">
                             <button
                                 type="button"
-                                class="rounded-5 py-2.5 text-sm font-semibold transition"
+                                class="rounded-5 py-2 text-xs sm:text-sm font-semibold transition"
+                                :class="
+                                    activeTab === 'personal_qr'
+                                        ? 'bg-white text-[#742284] shadow-sm'
+                                        : 'text-ink-gray-6 hover:text-ink-gray-9'
+                                "
+                                @click="activeTab = 'personal_qr'"
+                            >
+                                1. QR Personal Yape
+                            </button>
+                            <button
+                                type="button"
+                                class="rounded-5 py-2 text-xs sm:text-sm font-semibold transition"
                                 :class="
                                     activeTab === 'code'
                                         ? 'bg-white text-[#742284] shadow-sm'
@@ -262,11 +274,11 @@ onBeforeUnmount(() => {
                                 "
                                 @click="activeTab = 'code'"
                             >
-                                1. Celular + Código Yape
+                                2. Código Culqi
                             </button>
                             <button
                                 type="button"
-                                class="rounded-5 py-2.5 text-sm font-semibold transition"
+                                class="rounded-5 py-2 text-xs sm:text-sm font-semibold transition"
                                 :class="
                                     activeTab === 'qr'
                                         ? 'bg-white text-[#742284] shadow-sm'
@@ -274,87 +286,63 @@ onBeforeUnmount(() => {
                                 "
                                 @click="activeTab = 'qr'"
                             >
-                                2. Escanear Código QR
+                                3. QR Dinámico
                             </button>
                         </div>
 
-                        <div v-if="activeTab === 'code'" class="space-y-4">
-                            <div class="rounded-6 border border-purple-200 bg-purple-50/60 p-3.5 text-xs text-purple-950">
-                                <strong>¿Cómo obtener tu código?</strong> Abre tu app <strong>Yape</strong> &rarr; Menú (&equiv;) &rarr; <strong>Código de aprobación</strong> y copia los 6 dígitos.
+                        <div v-if="activeTab === 'personal_qr'" class="space-y-4 text-center">
+                            <div class="rounded-6 border border-purple-200 bg-purple-50/60 p-3 text-xs text-purple-950">
+                                Escanea este QR oficial desde tu app <strong>Yape</strong> y transfiere el monto exacto de <strong>{{ amount }}</strong>. La verificación es automática al recibir el pago.
                             </div>
 
-                            <div>
-                                <label class="mb-1.5 block text-sm font-medium">
-                                    Número de celular afiliado a Yape
-                                </label>
-                                <input
-                                    :value="phoneNumber"
-                                    type="tel"
-                                    inputmode="numeric"
-                                    maxlength="9"
-                                    class="w-full rounded-6 border px-3.5 py-2.5 text-base tracking-wide focus:border-[#742284] focus:outline-none"
-                                    placeholder="999 888 777"
-                                    @input="onPhoneInput"
-                                />
-                            </div>
-
-                            <div>
-                                <label class="mb-1.5 block text-sm font-medium">
-                                    Código de aprobación (6 dígitos)
-                                </label>
-                                <input
-                                    :value="approvalCode"
-                                    type="text"
-                                    inputmode="numeric"
-                                    maxlength="6"
-                                    class="w-full rounded-6 border px-3.5 py-2.5 text-center font-mono text-2xl font-bold tracking-[0.45em] focus:border-[#742284] focus:outline-none"
-                                    placeholder="000000"
-                                    @input="onCodeInput"
-                                />
-                            </div>
-
-                            <button
-                                type="button"
-                                class="w-full rounded-6 bg-[#742284] px-4 py-3 text-base font-semibold text-white transition hover:bg-[#5e1b6b] disabled:cursor-not-allowed disabled:opacity-50"
-                                :disabled="verifying || !isCodeFormValid"
-                                @click="verifyByApprovalCode"
-                            >
-                                {{ verifying ? 'Validando con Yape...' : `Validar y pagar ${amount}` }}
-                            </button>
-                        </div>
-
-                        <div v-else class="space-y-4 text-center">
-                            <div class="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
-                                <span>Tiempo restante para escanear:</span>
-                                <span class="font-mono font-bold">{{ formattedCountdown }}</span>
-                            </div>
-
-                            <div class="mx-auto flex w-fit flex-col items-center rounded-7 border-2 border-[#742284]/20 bg-white p-4 shadow-sm">
+                            <div class="mx-auto flex w-fit flex-col items-center rounded-7 border-2 border-[#742284]/25 bg-white p-4 shadow-sm">
                                 <img
-                                    v-if="qrSession.data?.qr_image_url"
-                                    :src="qrSession.data.qr_image_url"
-                                    alt="Código QR dinámico Yape"
-                                    class="h-60 w-60 object-contain"
+                                    :src="qrSession.data?.personal_qr_url || '/assets/lms/images/PayYapeQR.jpeg'"
+                                    alt="QR Personal Yape"
+                                    class="h-64 w-64 object-contain"
                                 />
                                 <p class="mt-2 text-xs font-medium text-ink-gray-6">
-                                    Escanea desde tu app Yape &bull; Monto exacto: <strong>{{ amount }}</strong>
+                                    Monto exacto a yapear: <strong>{{ amount }}</strong>
                                 </p>
                             </div>
 
                             <p class="text-xs text-ink-gray-6">
-                                Esperando confirmación automática de lectura del QR...
+                                Escuchando confirmación automática de Yape ({{ formattedCountdown }})...
                             </p>
+                                                </div>
 
-                            <div v-if="qrSession.data?.is_sandbox" class="border-t pt-4">
-                                <button
-                                    type="button"
-                                    class="w-full rounded-6 border border-[#742284] bg-purple-50 px-4 py-2.5 text-sm font-semibold text-[#742284] hover:bg-purple-100 disabled:opacity-50"
-                                    :disabled="simulatingQr"
-                                    @click="simulateQrRead"
-                                >
-                                    {{ simulatingQr ? 'Confirmando lectura QR...' : 'Simular lectura y pago QR (Modo Sandbox)' }}
+                        <div v-else-if="activeTab === 'code'" class="space-y-4">
+                            <div class="rounded-6 border border-purple-200 bg-purple-50/60 p-3 text-xs text-purple-950">
+                                Abre tu app <strong>Yape</strong> &rarr; Menú &rarr; <strong>Código de aprobación</strong>, genera tu código de 6 dígitos e ingrésalo aquí. En modo Sandbox local puedes usar cualquier celular de 9 dígitos (ej. <code>999888777</code>) y 6 dígitos (ej. <code>123456</code>).
+                            </div>
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="mb-1 block text-xs font-semibold text-ink-gray-8">Celular registrado en Yape (9 dígitos)</label>
+                                    <input :value="phoneNumber" type="tel" inputmode="numeric" maxlength="9" placeholder="999888777" class="w-full rounded-6 border border-outline-gray-3 bg-surface-white px-3 py-2 text-sm text-ink-gray-9 focus:border-[#742284] focus:outline-none" @input="onPhoneInput" />
+                                </div>
+                                <div>
+                                    <label class="mb-1 block text-xs font-semibold text-ink-gray-8">Código de aprobación Yape (6 dígitos)</label>
+                                    <input :value="approvalCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" class="w-full rounded-6 border border-outline-gray-3 bg-surface-white px-3 py-2 text-center font-mono text-lg tracking-widest text-ink-gray-9 focus:border-[#742284] focus:outline-none" @input="onCodeInput" />
+                                </div>
+                                <button type="button" :disabled="!isCodeFormValid || verifying" class="w-full rounded-6 bg-[#742284] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#5e1b6b] disabled:cursor-not-allowed disabled:opacity-50" @click="verifyByApprovalCode">
+                                    {{ verifying ? 'Verificando código...' : `Confirmar pago de ${amount}` }}
                                 </button>
                             </div>
+                        </div>
+
+                        <div v-else-if="activeTab === 'qr'" class="space-y-4 text-center">
+                            <div class="rounded-6 border border-purple-200 bg-purple-50/60 p-3 text-xs text-purple-950">
+                                Este QR dinámico codifica automáticamente la orden <strong>{{ paymentName }}</strong> y el monto <strong>{{ amount }}</strong> para pasarelas compatibles o simulación Sandbox.
+                            </div>
+                            <div class="mx-auto flex w-fit flex-col items-center rounded-7 border-2 border-[#742284]/25 bg-white p-4 shadow-sm">
+                                <img v-if="qrSession.data?.qr_image_url" :src="qrSession.data.qr_image_url" alt="QR Din?mico Yape" class="h-56 w-56 object-contain" />
+                                <div v-else class="flex h-56 w-56 items-center justify-center text-xs text-ink-gray-5">Generando QR dinámico...</div>
+                                <p class="mt-2 text-xs font-medium text-ink-gray-6">Orden: <strong>{{ paymentName }}</strong> &middot; Monto: <strong>{{ amount }}</strong></p>
+                            </div>
+                            <button type="button" :disabled="simulatingQr" class="mx-auto inline-flex items-center justify-center rounded-6 bg-[#742284] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#5e1b6b] disabled:opacity-50" @click="simulateQrRead">
+                                {{ simulatingQr ? 'Simulando lectura...' : 'Simular lectura de QR (Sandbox)' }}
+                            </button>
+                            <p class="text-xs text-ink-gray-6">Esperando confirmación de pasarela ({{ formattedCountdown }})...</p>
                         </div>
                     </div>
 
