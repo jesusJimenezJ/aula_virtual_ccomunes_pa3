@@ -1,5 +1,110 @@
 <template>
 	<div class="gradebook-page space-y-5">
+
+                <!-- PANEL DE VALIDACIÓN DOCENTE VIGESIMAL (0 - 20) Y EMISIÓN DE CERTIFICADOS / CONSTANCIAS -->
+                <div class="rounded-2xl border border-[#CBD5E1] bg-white p-5 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#0F2744]">
+                                Acta de Calificación Final (Escala Vigesimal 0 – 20) y Validación de Credenciales
+                            </h3>
+                            <p class="text-xs text-ink-gray-6 mt-0.5">
+                                Nota ≥ 18: <strong>Destacado</strong> | Nota ≥ 12.5 (13): <strong>Aprobado</strong> | ≥ 4 sesiones aprobadas: <strong>Certificado</strong> | ≤ 3 sesiones aprobadas: <strong>Constancia de Aprobación</strong> | ≥ 50% asistencia/tareas: <strong>Constancia de Participación</strong>.
+                            </p>
+                        </div>
+                        <Button appearance="secondary" size="sm" @click="loadCcomunesRoster()">
+                            Recargar Acta
+                        </Button>
+                    </div>
+
+                    <div v-if="ccomunesRoster.length" class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-[#E2E8F0] text-sm">
+                            <thead class="bg-[#F8FAFC] text-left text-xs font-bold uppercase text-[#475569]">
+                                <tr>
+                                    <th class="px-3 py-2.5">Estudiante</th>
+                                    <th class="px-3 py-2.5">Participación (Sesiones)</th>
+                                    <th class="px-3 py-2.5">Nota Final (0–20)</th>
+                                    <th class="px-3 py-2.5">Estado / Mención</th>
+                                    <th class="px-3 py-2.5">Credencial Correspondiente</th>
+                                    <th class="px-3 py-2.5 text-right">Acción Docente</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[#E2E8F0]">
+                                <tr v-for="st in ccomunesRoster" :key="st.name" class="hover:bg-[#F8FBFF]">
+                                    <td class="px-3 py-2.5 font-semibold text-[#0F2744]">
+                                        {{ st.member_name || st.member }}
+                                        <div class="text-xs font-normal text-ink-gray-5">{{ st.member }}</div>
+                                    </td>
+                                    <td class="px-3 py-2.5">
+                                        <div class="flex items-center gap-1.5">
+                                            <input
+                                                v-model.number="st.attended_sessions_count"
+                                                type="number"
+                                                min="0"
+                                                :max="st.total_sessions_count || 20"
+                                                class="w-16 rounded-lg border border-[#CBD5E1] px-2 py-1 text-xs font-semibold"
+                                            />
+                                            <span class="text-xs text-ink-gray-6">/ {{ st.total_sessions_count }} ({{ st.participation_percentage }}%)</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-3 py-2.5">
+                                        <input
+                                            v-model.number="st.final_grade_vigesimal"
+                                            type="number"
+                                            step="0.5"
+                                            min="0"
+                                            max="20"
+                                            class="w-20 rounded-lg border border-[#0878D1] bg-[#F8FBFF] px-2.5 py-1 text-sm font-bold text-[#0F2744]"
+                                        />
+                                    </td>
+                                    <td class="px-3 py-2.5">
+                                        <span
+                                            class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold"
+                                            :class="
+                                                Number(st.final_grade_vigesimal) >= 18
+                                                    ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                                                    : Number(st.final_grade_vigesimal) >= 12.5
+                                                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                                      : 'bg-rose-50 text-rose-700 border border-rose-200'
+                                            "
+                                        >
+                                            {{
+                                                Number(st.final_grade_vigesimal) >= 18
+                                                    ? '★ Destacado (' + Number(st.final_grade_vigesimal).toFixed(1) + ')'
+                                                    : Number(st.final_grade_vigesimal) >= 12.5
+                                                      ? 'Aprobado (' + Number(st.final_grade_vigesimal).toFixed(1) + ')'
+                                                      : st.teacher_validated
+                                                        ? 'Desaprobado (' + Number(st.final_grade_vigesimal || 0).toFixed(1) + ')'
+                                                        : 'Pendiente validar'
+                                            }}
+                                        </span>
+                                    </td>
+                                    <td class="px-3 py-2.5 text-xs">
+                                        <div class="font-bold text-[#0B5CAD]">{{ st.issued_document_type || 'Por evaluar' }}</div>
+                                        <a
+                                            v-if="st.certificate"
+                                            :href="'/api/method/lms.lms.api.render_ccomunes_credential?certificate=' + encodeURIComponent(st.certificate)"
+                                            target="_blank"
+                                            class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#116728] underline mt-0.5"
+                                        >
+                                            Ver / Descargar ({{ st.verification_code || st.certificate }})
+                                        </a>
+                                    </td>
+                                    <td class="px-3 py-2.5 text-right">
+                                        <button
+                                            type="button"
+                                            class="rounded-lg bg-[#116728] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0d5220]"
+                                            @click="validateStudentRow(st)"
+                                        >
+                                            Validar y Emitir
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
 		<div class="flex flex-wrap items-start justify-between gap-3">
 			<div>
 				<h2 class="text-xl font-semibold text-ink-gray-9">
@@ -335,10 +440,272 @@
 				</div>
 			</div>
 		</template>
+
+    <!-- Bandeja Docente de Solicitudes de Revisión de Evaluaciones -->
+    <div class="mt-6 rounded-xl border border-amber-200 bg-white p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3.5">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-base font-semibold text-gray-900">Solicitudes de Revisión de Evaluaciones</h3>
+            <span
+              v-if="pendingReviewsCount > 0"
+              class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800"
+            >
+              {{ pendingReviewsCount }} pendiente(s)
+            </span>
+          </div>
+          <p class="text-xs text-gray-500 mt-0.5">
+            Revisa las evidencias enviadas por los estudiantes (archivos o enlaces), corrige o ratifica la nota y adjunta tu sustento escrito.
+          </p>
+        </div>
+        <button
+          type="button"
+          @click="loadGradeReviews"
+          class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+        >
+          Actualizar solicitudes
+        </button>
+      </div>
+
+      <div v-if="reviewsLoading" class="py-6 text-center text-xs text-gray-500">
+        Cargando solicitudes de revisión...
+      </div>
+
+      <div v-else-if="gradeReviews.length === 0" class="py-6 text-center text-xs text-gray-500">
+        No hay solicitudes de revisión de evaluaciones registradas en este curso.
+      </div>
+
+      <div v-else class="mt-4 space-y-4">
+        <div
+          v-for="req in gradeReviews"
+          :key="req.name"
+          class="rounded-lg border p-4"
+          :class="req.status === 'Pendiente' ? 'border-amber-300 bg-amber-50/40' : 'border-gray-200 bg-gray-50/50'"
+        >
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-semibold text-gray-900">{{ req.student_name || req.student }}</span>
+                <span class="rounded bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-700">
+                  {{ req.evaluation_type }} · {{ req.evaluation_reference }}
+                </span>
+                <span
+                  class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                  :class="{
+                    'bg-amber-100 text-amber-800': req.status === 'Pendiente',
+                    'bg-emerald-100 text-emerald-800': req.status === 'Corregida',
+                    'bg-blue-100 text-blue-800': req.status === 'Ratificada',
+                  }"
+                >
+                  {{ req.status }}
+                </span>
+              </div>
+              <p class="mt-1 text-xs text-gray-600">
+                Nota registrada: <strong>{{ req.current_grade }}</strong>
+                <span v-if="req.status !== 'Pendiente'"> · Nota final tras revisión: <strong>{{ req.updated_grade }}</strong></span>
+              </p>
+            </div>
+
+            <button
+              type="button"
+              @click="openReviewModal(req)"
+              class="rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-800"
+            >
+              {{ req.status === 'Pendiente' ? 'Revisar y responder' : 'Editar respuesta' }}
+            </button>
+          </div>
+
+          <div class="mt-3 rounded-md bg-white p-3 border border-gray-200 text-xs text-gray-800">
+            <p class="font-semibold text-gray-600 mb-1">Sustento del estudiante:</p>
+            <p class="whitespace-pre-line">{{ req.requested_reason }}</p>
+
+            <div v-if="(req.student_files && req.student_files.length) || req.student_evidence_links" class="mt-2.5 pt-2 border-t border-gray-100 flex flex-wrap gap-2">
+              <a
+                v-for="(f, idx) in req.student_files"
+                :key="idx"
+                :href="f.file_url"
+                target="_blank"
+                class="inline-flex items-center gap-1 rounded border border-gray-300 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-800 hover:bg-gray-100"
+              >
+                📎 {{ f.file_name || 'Archivo adjunto' }}
+              </a>
+              <a
+                v-if="req.student_evidence_links"
+                :href="req.student_evidence_links"
+                target="_blank"
+                class="inline-flex items-center gap-1 rounded border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100"
+              >
+                🔗 Enlace de evidencia
+              </a>
+            </div>
+          </div>
+
+          <div v-if="req.teacher_response" class="mt-2.5 rounded-md bg-emerald-50/70 p-3 border border-emerald-200 text-xs text-gray-800">
+            <p class="font-semibold text-emerald-900 mb-1">Respuesta del docente ({{ req.status }}):</p>
+            <p class="whitespace-pre-line">{{ req.teacher_response }}</p>
+            <div v-if="(req.teacher_files && req.teacher_files.length) || req.teacher_evidence_links" class="mt-2 flex flex-wrap gap-2">
+              <a
+                v-for="(tf, idx) in req.teacher_files"
+                :key="idx"
+                :href="tf.file_url"
+                target="_blank"
+                class="inline-flex items-center gap-1 rounded border border-emerald-300 bg-white px-2.5 py-1 text-xs font-medium text-emerald-900 hover:bg-emerald-50"
+              >
+                📎 {{ tf.file_name || 'Archivo docente' }}
+              </a>
+              <a
+                v-if="req.teacher_evidence_links"
+                :href="req.teacher_evidence_links"
+                target="_blank"
+                class="inline-flex items-center gap-1 rounded border border-blue-200 bg-white px-2.5 py-1 text-xs font-medium text-blue-700"
+              >
+                🔗 Enlace adjunto del docente
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal de Resolución Docente -->
+      <div v-if="activeReview" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div class="w-full max-w-xl rounded-xl bg-white p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+            <h4 class="text-base font-semibold text-gray-900">
+              Resolver solicitud · {{ activeReview.student_name || activeReview.student }}
+            </h4>
+            <button type="button" @click="activeReview = null" class="text-gray-400 hover:text-gray-600 text-sm">✕</button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label class="block text-xs font-medium text-gray-700 mb-1">Resolución docente</label>
+              <select
+                v-model="reviewForm.decision"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800"
+              >
+                <option value="Corregida">Corregir calificación</option>
+                <option value="Ratificada">Ratificar misma nota</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-700 mb-1">
+                {{ reviewForm.decision === 'Corregida' ? 'Nueva nota (0 - 20)' : 'Nota ratificada' }}
+              </label>
+              <input
+                type="number"
+                step="0.5"
+                min="0"
+                max="20"
+                v-model.number="reviewForm.updated_grade"
+                :disabled="reviewForm.decision === 'Ratificada'"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 disabled:bg-gray-100"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Respuesta escrita y retroalimentación *</label>
+            <textarea
+              rows="4"
+              v-model="reviewForm.teacher_response"
+              placeholder="Explica detalladamente los criterios aplicados para corregir o mantener la calificación..."
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800"
+            ></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Enlace en línea de sustento / rúbrica (opcional)</label>
+            <input
+              type="url"
+              v-model="reviewForm.teacher_links"
+              placeholder="https://..."
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">
+              Adjuntar archivos de respaldo (Imagen, Video, PDF, Word, TXT, etc.)
+            </label>
+            <input
+              type="file"
+              multiple
+              accept="image/*,video/*,.pdf,.doc,.docx,.txt,.xlsx,.pptx"
+              @change="handleTeacherFileUpload"
+              class="block w-full text-xs text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-900 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-gray-800"
+            />
+            <p v-if="uploadingTeacherFiles" class="mt-1 text-xs text-amber-700">Subiendo archivo(s)...</p>
+            <div v-if="reviewForm.teacher_files.length" class="mt-2 flex flex-wrap gap-2">
+              <span
+                v-for="(f, i) in reviewForm.teacher_files"
+                :key="i"
+                class="inline-flex items-center gap-1.5 rounded bg-gray-100 px-2.5 py-1 text-xs text-gray-800"
+              >
+                📎 {{ f.file_name }}
+                <button type="button" @click="reviewForm.teacher_files.splice(i, 1)" class="text-red-600 font-bold">×</button>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
+            <button
+              type="button"
+              @click="activeReview = null"
+              class="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              @click="submitTeacherResolution"
+              :disabled="resolvingReview"
+              class="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+            >
+              {{ resolvingReview ? 'Guardando...' : 'Guardar y notificar al estudiante' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
 	</div>
 </template>
 
 <script setup lang="ts">
+import { watch } from 'vue'
+
+import { ref as vueRef, onMounted as vueOnMounted, ref, computed, onMounted } from 'vue'
+import { call as frappeCall, toast as frappeToast } from 'frappe-ui'
+
+const ccomunesRoster = vueRef([])
+async function loadCcomunesRoster() {
+    const courseName = props?.course?.name || props?.courseName || window.location.pathname.split('/')[3]
+    if (!courseName) return
+    try {
+        const res = await frappeCall('lms.lms.api.get_course_academic_roster', { course: courseName })
+        ccomunesRoster.value = res || []
+    } catch (e) {}
+}
+async function validateStudentRow(st) {
+    const courseName = props?.course?.name || props?.courseName || window.location.pathname.split('/')[3]
+    try {
+        const res = await frappeCall('lms.lms.api.validate_grade_and_issue_credential', {
+            course: courseName,
+            member: st.member,
+            final_grade: st.final_grade_vigesimal || 0,
+            attended_sessions: st.attended_sessions_count,
+        })
+        Object.assign(st, res)
+        frappeToast.success(`Nota validada (${res.academic_status}) - Credencial: ${res.issued_document_type}`)
+        await loadCcomunesRoster()
+    } catch (e) {
+        frappeToast.error(e?.message || 'Error al validar la nota')
+    }
+}
+vueOnMounted(() => {
+    loadCcomunesRoster()
+})
+
 import { computed } from 'vue'
 import { Button, createResource, LoadingIndicator } from 'frappe-ui'
 import router from '@/router'
@@ -513,6 +880,129 @@ function initials(name?: string): string {
 		.map(part => part.charAt(0).toUpperCase())
 		.join('')
 }
+
+const gradeReviews = ref([])
+const reviewsLoading = ref(false)
+const activeReview = ref(null)
+const resolvingReview = ref(false)
+const uploadingTeacherFiles = ref(false)
+const reviewForm = ref({
+  decision: 'Corregida',
+  updated_grade: 0,
+  teacher_response: '',
+  teacher_links: '',
+  teacher_files: [],
+})
+
+const pendingReviewsCount = computed(() =>
+  (gradeReviews.value || []).filter((r) => r.status === 'Pendiente').length
+)
+
+async function loadGradeReviews() {
+  reviewsLoading.value = true
+  try {
+    const cid = courseName.value || props.course?.data?.name || window.location.pathname.split('/courses/')[1]?.split('/')[0]?.split('#')[0] || ''
+    const resp = await fetch('/api/method/lms.lms.grade_review.get_grade_review_requests', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Frappe-CSRF-Token': window.csrf_token || '',
+      },
+      body: JSON.stringify({
+        course: cid || null,
+      }),
+    })
+    const j = await resp.json()
+    gradeReviews.value = j?.message || []
+  } catch (e) {
+    gradeReviews.value = []
+  } finally {
+    reviewsLoading.value = false
+  }
+}
+
+function openReviewModal(req) {
+  activeReview.value = req
+  reviewForm.value = {
+    decision: req.status === 'Ratificada' ? 'Ratificada' : 'Corregida',
+    updated_grade: Number(req.updated_grade ?? req.current_grade ?? 0),
+    teacher_response: req.teacher_response || '',
+    teacher_links: req.teacher_evidence_links || '',
+    teacher_files: Array.isArray(req.teacher_files) ? [...req.teacher_files] : [],
+  }
+}
+
+async function handleTeacherFileUpload(e) {
+  const files = Array.from(e.target.files || [])
+  if (!files.length) return
+  uploadingTeacherFiles.value = true
+  try {
+    for (const f of files) {
+      const fd = new FormData()
+      fd.append('file', f, f.name)
+      fd.append('is_private', '0')
+      const r = await fetch('/api/method/upload_file', {
+        method: 'POST',
+        headers: { 'X-Frappe-CSRF-Token': window.csrf_token || '' },
+        body: fd,
+      })
+      const j = await r.json()
+      const url = j?.message?.file_url
+      if (url) {
+        reviewForm.value.teacher_files.push({ name: f.name, url })
+      }
+    }
+  } finally {
+    uploadingTeacherFiles.value = false
+    e.target.value = ''
+  }
+}
+
+async function submitTeacherResolution() {
+  if (!activeReview.value) return
+  if (!reviewForm.value.teacher_response.trim()) {
+    alert('Por favor ingresa una respuesta o sustento escrito para el estudiante.')
+    return
+  }
+  submittingReview.value = true
+  try {
+    const resp = await fetch('/api/method/lms.lms.grade_review.resolve_grade_review_request', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Frappe-CSRF-Token': window.csrf_token || '',
+      },
+      body: JSON.stringify({
+        request_name: activeReview.value.name,
+        decision: reviewForm.value.decision,
+        updated_grade: reviewForm.value.updated_grade,
+        teacher_response: reviewForm.value.teacher_response,
+        teacher_files: JSON.stringify(reviewForm.value.teacher_files),
+        teacher_links: reviewForm.value.teacher_links,
+      }),
+    })
+    const data = await resp.json()
+    if (!resp.ok || data?.exc) {
+      alert('No se pudo guardar la resolución: ' + (data?._server_messages || data?.exception || resp.statusText))
+      return
+    }
+    activeReview.value = null
+    await loadGradeReviews()
+    if (gradebook && typeof gradebook.reload === 'function') {
+      gradebook.reload()
+    }
+  } catch (err) {
+    alert('Error al guardar resolución: ' + (err?.message || err))
+  } finally {
+    submittingReview.value = false
+  }
+}
+
+watch(courseName, (val) => {
+  if (val) loadGradeReviews()
+}, { immediate: true })
+
+onMounted(() => { loadGradeReviews() })
 </script>
 
 

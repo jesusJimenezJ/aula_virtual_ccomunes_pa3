@@ -1,0 +1,386 @@
+:root {
+  --cc-forest: #116728;
+  --cc-forest-dark: #0b471b;
+  --cc-leaf: #6aa31e;
+  --cc-sand: #ca9969;
+  --cc-sand-soft: #f7f2eb;
+  --cc-earth: #3e1f0a;
+  --cc-orange: #ee7e00;
+  --cc-white: #fffefe;
+  --cc-ink: #1f1a16;
+}
+
+body {
+  font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--cc-sand-soft);
+  color: var(--cc-ink);
+}
+
+h1, h2, .home-heading h1 {
+  font-family: 'Baloo Bhai 2', 'Nunito Sans', sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Banner principal de Inicio (Home.vue) */
+.home-heading {
+  background: linear-gradient(125deg, var(--cc-forest-dark) 0%, var(--cc-forest) 58%, #1e7c34 100%) !important;
+  border: 1px solid rgba(202, 153, 105, 0.35) !important;
+  box-shadow: 0 18px 38px -18px rgba(17, 103, 40, 0.55) !important;
+}
+
+.home-heading__eyebrow {
+  color: #f4d3a8 !important;
+  letter-spacing: 0.14em !important;
+}
+
+.home-heading__create-course {
+  background-color: var(--cc-orange) !important;
+  color: var(--cc-white) !important;
+  border: none !important;
+  font-weight: 700 !important;
+}
+
+.home-heading__create-course:hover {
+  background-color: #d67100 !important;
+}
+
+.home-heading__link {
+  border-color: rgba(255, 254, 254, 0.32) !important;
+  background-color: rgba(255, 254, 254, 0.1) !important;
+}
+
+.home-heading__link:hover {
+  background-color: rgba(202, 153, 105, 0.28) !important;
+  border-color: var(--cc-sand) !important;
+}
+
+/* Tarjeta de soporte en Home */
+.home-support {
+  background: linear-gradient(135deg, #fffefe 0%, #f5ece0 100%) !important;
+  border: 1px solid rgba(202, 153, 105, 0.55) !important;
+}
+
+.home-support__eyebrow {
+  color: var(--cc-forest) !important;
+}
+
+.home-support h2 {
+  color: var(--cc-earth) !important;
+}
+
+.home-support__button {
+  background-color: var(--cc-forest) !important;
+  color: var(--cc-white) !important;
+}
+
+.home-support__button:hover {
+  background-color: var(--cc-forest-dark) !important;
+}
+
+/* Manual Docente - Cabecera y acentos */
+.manual-hero,
+section.bg-gradient-to-r.from-sky-900 {
+  background: linear-gradient(125deg, var(--cc-forest-dark) 0%, var(--cc-forest) 65%, var(--cc-leaf) 120%) !important;
+}
+
+/* Tarjetas de cursos y superficies limpias */
+.course-card,
+[class*="CourseCard"] {
+  background-color: var(--cc-white);
+  border-color: rgba(62, 31, 10, 0.12);
+}
+
+/* Botones primarios Frappe UI dentro de LMS */
+button.bg-gray-900,
+.bg-surface-gray-7 {
+  background-color: var(--cc-forest) !important;
+  border-color: var(--cc-forest) !important;
+}
+
+button.bg-gray-900:hover {
+  background-color: var(--cc-forest-dark) !important;
+}
+
+/* Barra lateral CCOMUNES */
+.ccomunes-sidebar-panel {
+  background: linear-gradient(180deg, #1b281e 0%, #131f16 100%) !important;
+  border-color: rgba(202, 153, 105, 0.22) !important;
+}
+
+.ccomunes-sidebar-panel [aria-current="page"],
+.ccomunes-sidebar-panel .router-link-active {
+  background-color: var(--cc-forest) !important;
+  color: var(--cc-white) !important;
+  box-shadow: 0 6px 16px -6px rgba(17, 103, 40, 0.75);
+}
+
+/* Eliminar acentos azules genéricos en Catálogo de Cursos y Tabs */
+.bg-blue-600,
+.bg-sky-600,
+.bg-\[\#007be0\] {
+  background-color: var(--cc-forest) !important;
+  border-color: var(--cc-forest) !important;
+  color: var(--cc-white) !important;
+}
+
+.hover\:bg-blue-700:hover,
+.hover\:bg-sky-700:hover {
+  background-color: var(--cc-forest-dark) !important;
+}
+
+.text-blue-600,
+.text-sky-600,
+.text-sky-700 {
+  color: var(--cc-forest) !important;
+}
+
+.border-t-blue-600,
+.border-blue-500,
+.border-sky-500 {
+  border-color: var(--cc-forest) !important;
+}
+
+/* Franja superior orgánica en tarjetas de cursos */
+.course-card {
+  border-top: 3px solid var(--cc-forest) !important;
+  border-radius: 1rem !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.course-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -14px rgba(62, 31, 10, 0.28) !important;
+  border-top-color: var(--cc-orange) !important;
+}
+
+/* Barra lateral completa en verde bosque profundo (#132618) */
+.ccomunes-sidebar,
+.ccomunes-sidebar-panel,
+.ccomunes-sidebar nav,
+.ccomunes-sidebar aside {
+  background-color: #132618 !important;
+  background: linear-gradient(180deg, #17301e 0%, #102115 100%) !important;
+  border-color: rgba(202, 153, 105, 0.25) !important;
+}
+
+.ccomunes-sidebar [aria-current="page"],
+.ccomunes-sidebar .router-link-active,
+.ccomunes-sidebar button[aria-current="page"] {
+  background-color: #116728 !important;
+  color: #fffefe !important;
+}
+
+/* Quitar borde azul superior de las tarjetas de cursos en Home y Catálogo */
+.course-card,
+a[href*="/courses/"] > div,
+[class*="course-card"] {
+  border-top-color: #116728 !important;
+}
+/* === CCOMUNES MODO OSCURO COMPLETO === */
+html[data-theme='dark'],
+html[data-theme='dark'] body {
+  background-color: #101714 !important;
+  color: #edf2ef !important;
+}
+
+html[data-theme='dark'] .lms-app,
+html[data-theme='dark'] .lms-app main#main-content,
+html[data-theme='dark'] .lms-app main#scrollContainer {
+  background-color: #101714 !important;
+  color: #edf2ef !important;
+}
+
+html[data-theme='dark'] .lms-app .header-frame,
+html[data-theme='dark'] header,
+html[data-theme='dark'] [class*="sticky top-0"] {
+  background-color: rgba(20, 29, 25, 0.96) !important;
+  border-color: #26352e !important;
+  color: #edf2ef !important;
+}
+
+/* Tarjetas, paneles y contenedores blancos/crema */
+html[data-theme='dark'] .lms-app .bg-white,
+html[data-theme='dark'] .lms-app .bg-surface-white,
+html[data-theme='dark'] .lms-app .bg-surface-base,
+html[data-theme='dark'] .lms-app .bg-surface-gray-1,
+html[data-theme='dark'] .lms-app .bg-surface-gray-2,
+html[data-theme='dark'] .lms-app .bg-gray-50,
+html[data-theme='dark'] .lms-app .bg-\[\#F8FBFF\],
+html[data-theme='dark'] .course-card,
+html[data-theme='dark'] [class*="CourseCard"] {
+  background-color: #17211d !important;
+  border-color: #293832 !important;
+  color: #edf2ef !important;
+}
+
+html[data-theme='dark'] .home-support {
+  background: linear-gradient(135deg, #17241e 0%, #1d2c25 100%) !important;
+  border-color: rgba(110, 231, 135, 0.25) !important;
+}
+
+html[data-theme='dark'] .home-support__eyebrow {
+  color: #7ee796 !important;
+}
+
+html[data-theme='dark'] .home-support h2 {
+  color: #f3f7f5 !important;
+}
+
+/* Textos oscuros forzado a alto contraste en modo oscuro */
+html[data-theme='dark'] .lms-app .text-gray-900,
+html[data-theme='dark'] .lms-app .text-gray-800,
+html[data-theme='dark'] .lms-app .text-gray-700,
+html[data-theme='dark'] .lms-app .text-ink-gray-9,
+html[data-theme='dark'] .lms-app .text-ink-gray-8,
+html[data-theme='dark'] .lms-app .text-ink-gray-7,
+html[data-theme='dark'] .lms-app h1,
+html[data-theme='dark'] .lms-app h2,
+html[data-theme='dark'] .lms-app h3,
+html[data-theme='dark'] .lms-app h4 {
+  color: #f1f5f3 !important;
+}
+
+html[data-theme='dark'] .lms-app .text-gray-600,
+html[data-theme='dark'] .lms-app .text-gray-500,
+html[data-theme='dark'] .lms-app .text-ink-gray-6,
+html[data-theme='dark'] .lms-app .text-ink-gray-5,
+html[data-theme='dark'] .lms-app .text-ink-gray-4 {
+  color: #b5c4bd !important;
+}
+
+html[data-theme='dark'] .text-blue-600,
+html[data-theme='dark'] .text-sky-600,
+html[data-theme='dark'] .text-sky-700,
+html[data-theme='dark'] .text-emerald-700,
+html[data-theme='dark'] .text-green-700 {
+  color: #6ee787 !important;
+}
+
+/* Badges y estados suaves en modo oscuro */
+html[data-theme='dark'] .bg-amber-50,
+html[data-theme='dark'] .bg-amber-100 {
+  background-color: rgba(217, 119, 6, 0.2) !important;
+  color: #fcd34d !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+html[data-theme='dark'] .bg-emerald-50,
+html[data-theme='dark'] .bg-emerald-100,
+html[data-theme='dark'] .bg-green-50 {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+html[data-theme='dark'] .bg-blue-50,
+html[data-theme='dark'] .bg-sky-50 {
+  background-color: rgba(56, 189, 248, 0.16) !important;
+  color: #7dd3fc !important;
+  border-color: rgba(56, 189, 248, 0.32) !important;
+}
+
+/* Formularios, Inputs, Selects, Textareas y Tablas */
+html[data-theme='dark'] input:not([type='checkbox']):not([type='radio']):not([type='file']),
+html[data-theme='dark'] select,
+html[data-theme='dark'] textarea {
+  background-color: #1e2b26 !important;
+  border-color: #32463e !important;
+  color: #f1f5f3 !important;
+}
+
+html[data-theme='dark'] input::placeholder,
+html[data-theme='dark'] textarea::placeholder {
+  color: #8fa39a !important;
+}
+
+html[data-theme='dark'] table,
+html[data-theme='dark'] thead,
+html[data-theme='dark'] tbody,
+html[data-theme='dark'] tr,
+html[data-theme='dark'] th,
+html[data-theme='dark'] td {
+  background-color: #17211d !important;
+  border-color: #293832 !important;
+  color: #e6eeea !important;
+}
+
+html[data-theme='dark'] thead th {
+  background-color: #1d2a25 !important;
+  color: #f5f9f7 !important;
+}
+
+/* Modales personalizados (Revisión de notas y diálogos) */
+html[data-theme='dark'] .fixed.inset-0 > div.bg-white,
+html[data-theme='dark'] [role='dialog'] {
+  background-color: #18231f !important;
+  border-color: #2f423a !important;
+  color: #f1f5f3 !important;
+}
+
+/* === FIX CONTRASTE DETALLE DE CURSO Y ACORDEONES === */
+
+/* 1. Forzar fondo oscuro en todos los contenedores internos de acordeones, listas y detalles de curso */
+html[data-theme='dark'] .lms-app div[class*="bg-white"],
+html[data-theme='dark'] .lms-app section[class*="bg-white"],
+html[data-theme='dark'] .lms-app article[class*="bg-white"],
+html[data-theme='dark'] .lms-app ul[class*="bg-white"],
+html[data-theme='dark'] .lms-app li[class*="bg-white"],
+html[data-theme='dark'] .lms-app [style*="background-color: white"],
+html[data-theme='dark'] .lms-app [style*="background-color: #fff"],
+html[data-theme='dark'] .lms-app [style*="background: white"],
+html[data-theme='dark'] .lms-app [style*="background: #fff"],
+html[data-theme='dark'] .lms-app .course-outline,
+html[data-theme='dark'] .lms-app .chapter-item,
+html[data-theme='dark'] .lms-app [data-accordion],
+html[data-theme='dark'] .lms-app [role="region"] {
+  background-color: #17211d !important;
+  border-color: #2c3d36 !important;
+  color: #f1f5f3 !important;
+}
+
+/* 2. Subtítulos, descripciones, celdas y textos apagados en todo el portal */
+html[data-theme='dark'] .lms-app p,
+html[data-theme='dark'] .lms-app span,
+html[data-theme='dark'] .lms-app td,
+html[data-theme='dark'] .lms-app th,
+html[data-theme='dark'] .lms-app li,
+html[data-theme='dark'] .lms-app label,
+html[data-theme='dark'] .lms-app small,
+html[data-theme='dark'] .lms-app .text-gray-400,
+html[data-theme='dark'] .lms-app .text-slate-500,
+html[data-theme='dark'] .lms-app .text-slate-600,
+html[data-theme='dark'] .lms-app .text-slate-700,
+html[data-theme='dark'] .lms-app .text-neutral-500,
+html[data-theme='dark'] .lms-app .text-neutral-600,
+html[data-theme='dark'] .lms-app .text-neutral-700 {
+  color: #dce6e1 !important;
+}
+
+/* 3. Banner del curso (hero azul): asegurar texto blanco legible en subtítulos y píldoras */
+html[data-theme='dark'] .lms-app [class*="from-blue-"] p,
+html[data-theme='dark'] .lms-app [class*="from-blue-"] span,
+html[data-theme='dark'] .lms-app [class*="from-sky-"] p,
+html[data-theme='dark'] .lms-app [class*="from-sky-"] span,
+html[data-theme='dark'] .lms-app .bg-gradient-to-r p,
+html[data-theme='dark'] .lms-app .bg-gradient-to-r span,
+html[data-theme='dark'] .lms-app .bg-gradient-to-br p,
+html[data-theme='dark'] .lms-app .bg-gradient-to-br span {
+  color: #ffffff !important;
+}
+
+/* 4. Enlaces y títulos de lecciones dentro de tablas y acordeones */
+html[data-theme='dark'] .lms-app a {
+  color: #7ee796 !important;
+}
+
+html[data-theme='dark'] .lms-app a:hover {
+  color: #a7f3ba !important;
+}
+
+/* 5. Mantener iconos de acento y botones primarios con texto blanco nítido */
+html[data-theme='dark'] .lms-app button.bg-gray-900,
+html[data-theme='dark'] .lms-app button.bg-gray-900 span,
+html[data-theme='dark'] .lms-app .bg-blue-600,
+html[data-theme='dark'] .lms-app .bg-blue-600 span {
+  color: #ffffff !important;
+}

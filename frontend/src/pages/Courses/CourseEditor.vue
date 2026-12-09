@@ -40,7 +40,7 @@
 				v-else-if="props.course?.data"
 				ref="courseOutlineRef"
 				:courseName="props.course.data.name"
-				:title="__('Módulos')"
+				:title="'Sesiones'"
 				:allowEdit="true"
 				:hideHeader="true"
 				:inlineSelect="true"
@@ -55,9 +55,9 @@
 		<BottomSheet v-if="isMobile" v-model="showChapters">
 			<template #header>
 				<div class="text-p-lg-semibold text-ink-gray-9">
-					{{ __('Módulos') }}
+					{{ 'Sesiones' }}
 				</div>
-				<Button :label="__('Agregar módulo')" @click="openAddChapter">
+				<Button :label="'Agregar sesión'" @click="openAddChapter">
 					<template #icon>
 						<span class="lucide-plus size-4" />
 					</template>
@@ -67,7 +67,7 @@
 				v-if="props.course?.data"
 				ref="courseOutlineRef"
 				:courseName="props.course.data.name"
-				:title="__('Módulos')"
+				:title="'Sesiones'"
 				:allowEdit="true"
 				:hideHeader="true"
 				:inlineSelect="true"

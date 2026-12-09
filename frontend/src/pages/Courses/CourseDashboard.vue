@@ -1,5 +1,44 @@
-<template>
+﻿<template>
 	<div class="course-dashboard p-5">
+        <!-- CCOMUNES: Grupos vinculados a este curso -->
+        <div class="mb-6 rounded-2xl border border-[#dfd5c7] bg-gradient-to-r from-[#f7f2eb] via-white to-[#eef6f0] p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-base font-bold text-[#116728]">Grupos vinculados a este curso</h3>
+                    <p class="text-xs text-gray-600">Gestiona integrantes, asistencia y anuncios desde cada grupo asignado.</p>
+                </div>
+                <router-link
+                    to="/batches"
+                    class="inline-flex items-center gap-1.5 rounded-lg bg-[#116728] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#0d5220]"
+                >
+                    Ver todos los grupos
+                </router-link>
+            </div>
+
+            <div v-if="courseBatches.data?.length" class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div
+                    v-for="b in courseBatches.data"
+                    :key="b.name"
+                    class="flex items-center justify-between rounded-xl border border-[#e5ddd0] bg-white px-4 py-3 shadow-xs"
+                >
+                    <div>
+                        <div class="font-bold text-gray-900 text-sm">{{ b.title || b.name }}</div>
+                        <div class="text-xs text-gray-500 mt-0.5">
+                            {{ b.start_date }} — {{ b.end_date }} · {{ b.seat_count || '∞' }} plazas
+                        </div>
+                    </div>
+                    <router-link
+                        :to="`/batches/${b.name}#dashboard`"
+                        class="rounded-lg border border-[#116728] px-3 py-1.5 text-xs font-semibold text-[#116728] hover:bg-[#116728] hover:text-white transition"
+                    >
+                        Gestionar integrantes →
+                    </router-link>
+                </div>
+            </div>
+            <div v-else class="mt-3 text-xs text-gray-500 italic">
+                Aún no hay grupos vinculados directamente. Puedes vincular uno desde Grupos → [Nombre del grupo] → Configuración.
+            </div>
+        </div>
 		<div
 			class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-5 text-ink-gray-9"
 		>
@@ -451,6 +490,15 @@ const lessonProgressSortingOptions = [
 		},
 	},
 ]
+const courseBatches = createResource({
+    url: 'frappe.client.get_list',
+    params: {
+        doctype: 'LMS Batch',
+        fields: ['name', 'title', 'start_date', 'end_date', 'seat_count'],
+        filters: [['Batch Course', 'course', '=', props.course?.data?.name]],
+    },
+    auto: true,
+})
 </script>
 
 <style scoped>
@@ -506,3 +554,4 @@ const lessonProgressSortingOptions = [
         box-shadow: 0 0 0 2px rgb(8 120 209 / 15%);
 }
 </style>
+

@@ -1,5 +1,5 @@
-<template>
-	<FormShell :title="__('New Batch')" size="3xl" @close="close">
+﻿<template>
+	<FormShell :title="'Nuevo grupo'" size="3xl" @close="close">
 		<template #default>
 			<div v-if="!canCreateBatch" class="p-4 text-base text-ink-gray-6">
 				{{ __('You are not permitted to create a batch.') }}
@@ -102,7 +102,7 @@
 						<InputLabel
 							:id="batchDetailsLabelId"
 							:for-id="batchDetailsId"
-							:label="__('Batch Details')"
+							:label="'Detalles del grupo'"
 							:required="true"
 						/>
 						<div
@@ -330,3 +330,4 @@ const mediumOptions = computed(() => {
 	]
 })
 </script>
+

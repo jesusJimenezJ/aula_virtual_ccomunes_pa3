@@ -6,7 +6,7 @@
 		<router-view v-if="background" />
 		<NotificationPanel />
 		<InstallPrompt v-if="isMobile && !settings.data?.disable_pwa" />
-		<Dialogs />
+                <Dialogs />
 	</FrappeUIProvider>
 </template>
 <script setup>

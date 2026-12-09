@@ -131,6 +131,23 @@
 								</Button>
 							</div>
 						</div>
+						<div
+							v-if="assignment.data.type == 'Document' && !scheduleBlocked"
+							class="pt-2"
+						>
+							<FormControl
+								:model-value="answer"
+								type="text"
+								placeholder="https://... (opcional si subiste archivo)"
+								:label="__('Enlace / URL complementario (opcional)')"
+								:disabled="!canModifyAssignment"
+								class="assignment-blue-control"
+								@update:modelValue="(value) => {
+									answer = value
+									isDirty = true
+								}"
+							/>
+						</div>
 						<div v-else-if="assignment.data.type == 'URL' && !scheduleBlocked">
 							<FormControl
 								:model-value="answer"
@@ -511,6 +528,9 @@ const prepareSubmissionDoc = (): NewSubmission => {
 		doc.answer = answer.value
 	} else {
 		doc.assignment_attachment = attachment.value
+		if (assignment.data?.type == 'Document' && answer.value) {
+			doc.answer = answer.value
+		}
 	}
 	return doc
 }
@@ -606,11 +626,19 @@ const getType = (): string[] | undefined => {
 		return ['image/*']
 	} else if (type == 'Document') {
 		return [
-			'.doc',
-			'.docx',
-			'.xml',
+			'.pdf', '.doc', '.docx', '.txt', '.rtf', '.odt',
+			'.ppt', '.pptx', '.odp',
+			'.xls', '.xlsx', '.csv', '.ods',
+			'.zip', '.rar', '.7z',
+			'application/pdf',
 			'application/msword',
 			'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+			'application/vnd.ms-powerpoint',
+			'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+			'application/vnd.ms-excel',
+			'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+			'text/plain',
+			'text/csv',
 		]
 	} else if (type == 'PDF') {
 		return ['.pdf']

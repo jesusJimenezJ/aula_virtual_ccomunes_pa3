@@ -90,3 +90,9 @@ docker compose --env-file .env -f docker/docker-compose.yml down -v
 - `.env.example`: valores locales de ejemplo; cada persona crea su propio `.env`.
 
 Esta configuración es para desarrollo local del equipo, no para producción.
+
+
+## Documentación Técnica y Operativa (Ccomunes LMS)
+
+- [Arquitectura Técnica e Implementación](docs/ARQUITECTURA_TECNICA_CCOMUNES.md)
+- [Manual de Operación Docente](docs/MANUAL_OPERACION_DOCENTE.md)

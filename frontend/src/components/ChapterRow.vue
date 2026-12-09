@@ -56,7 +56,7 @@
 						class="lucide-lock-keyhole size-4 text-ink-gray-4"
 						:title="
 							__(
-								'Completa las lecciones anteriores para desbloquear este módulo'
+								'Completa las lecciones anteriores para desbloquear esta sesión'
 							)
 						"
 						aria-hidden="true"
@@ -76,12 +76,12 @@
 			<div v-if="allowEdit" class="flex items-center gap-x-4 shrink-0">
 				<Tooltip
 					v-if="chapter.is_scorm_package"
-					:text="__('Editar módulo')"
+					:text="__('Editar sesión')"
 					side="bottom"
 				>
 					<Button
 						variant="ghost"
-						:label="__('Editar módulo')"
+						:label="__('Editar sesión')"
 						class="invisible visible [@media(hover:none)]:visible"
 						@click="emit('edit-chapter', chapter)"
 					>
@@ -90,11 +90,11 @@
 						</template>
 					</Button>
 				</Tooltip>
-				<Tooltip :text="__('Eliminar módulo')" side="bottom">
+				<Tooltip :text="__('Eliminar sesión')" side="bottom">
 					<Button
 						variant="ghost"
-						:label="__('Eliminar módulo')"
-						class="me-2 hidden inline-flex [@media(hover:none)]:inline-flex"
+						:label="__('Eliminar sesión')"
+						class="me-2 inline-flex opacity-70 hover:opacity-100 hover:bg-red-50 transition"
 						@click="emit('delete-chapter', chapter.name)"
 					>
 						<template #icon>
@@ -185,7 +185,7 @@
 								variant="ghost"
 								size="xs"
 								:label="__('Eliminar lección')"
-								class="-my-0.5 invisible visible [@media(hover:none)]:visible"
+								class="-my-0.5 inline-flex opacity-70 hover:opacity-100 hover:bg-red-50 transition"
 								@click="
 									emit('delete-lesson', {
 										lesson: lesson.name,

@@ -493,5 +493,4 @@ function onUploadFailure(error: unknown) {
     }
 }
 /* END COURSE-DOCUMENTS-LAYOUT-FIX-V2 */
-
 </style>

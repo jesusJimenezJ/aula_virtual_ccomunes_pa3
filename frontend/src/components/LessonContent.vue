@@ -97,6 +97,7 @@
 </template>
 <script setup lang="ts">
 import Quiz from '@/components/QuizBlock.vue'
+import AssignmentCard from '@/components/Assignment.vue'
 import PdfBlock from '@/components/PdfBlock.vue'
 // @ts-expect-error markdown-it ships no type declarations
 import MarkdownIt from 'markdown-it'

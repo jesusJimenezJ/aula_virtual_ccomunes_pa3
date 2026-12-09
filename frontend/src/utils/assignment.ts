@@ -62,7 +62,7 @@ export class Assignment {
 	render(): HTMLDivElement {
 		this.wrapper = document.createElement('div')
 		this.wrapper.className = 'not-prose my-5'
-		if (Object.keys(this.data).length) {
+		if (this.data && this.data.assignment) {
 			this.renderAssignment(this.data.assignment as string)
 		} else {
 			this.renderAssignmentModal()
@@ -128,7 +128,7 @@ export class Assignment {
 	}
 
 	save(): AssignmentData {
-		if (Object.keys(this.data).length === 0) return {}
+		if (!this.data || !this.data.assignment) return {}
 		return {
 			assignment: this.data.assignment,
 		}

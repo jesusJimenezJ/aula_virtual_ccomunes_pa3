@@ -40,7 +40,7 @@
 							class="size-5 text-ink-gray-5"
 						/>
 					</div>
-					<div class="flex items-center gap-2">
+					<div class="flex flex-wrap items-center gap-2">
 						<Button
 							:id="inputId"
 							@click="openFileSelector"

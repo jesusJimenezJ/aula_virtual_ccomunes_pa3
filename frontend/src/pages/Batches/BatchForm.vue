@@ -1,4 +1,4 @@
-<template>
+﻿<template>
 	<div class="">
 		<div class="grid grid-cols-1 lg:grid-cols-[3fr,2fr]">
 			<div v-if="batchDetail.doc" class="py-5 lg:h-[88vh] lg:overflow-y-auto">
@@ -25,7 +25,7 @@
 						/>
 						<FormControl
 							v-model="batchDetail.doc.start_date"
-							:label="__('Batch Start Date')"
+							:label="__('Fecha de inicio del grupo')"
 							type="date"
 							:format="dateFormat"
 							:required="true"
@@ -33,7 +33,7 @@
 						/>
 						<FormControl
 							v-model="batchDetail.doc.end_date"
-							:label="__('Batch End Date')"
+							:label="__('Fecha de finalización del grupo')"
 							type="date"
 							:format="dateFormat"
 							:required="true"
@@ -97,7 +97,7 @@
 							<BooleanSwitch
 								size="sm"
 								v-model="batchDetail.doc.paid_batch"
-								:label="__('Paid Batch')"
+								:label="__('Grupo con arancel')"
 								:description="__('Charge a fee for batch enrollment.')"
 							/>
 							<div
@@ -189,7 +189,7 @@
 						<InputLabel
 							:id="batchDetailsLabelId"
 							:for-id="batchDetailsId"
-							:label="__('Batch Details')"
+							:label="'Detalles del grupo'"
 							:required="true"
 						/>
 						<div
@@ -651,3 +651,5 @@ defineExpose({
 	isDirty,
 })
 </script>
+
+

@@ -1,4 +1,4 @@
-
+﻿
 <template>
 	<div class="student-home">
 		<!-- Clases en vivo -->
@@ -139,7 +139,7 @@
 					</span>
 
 					<h2 class="student-home__section-title">
-						Mis próximos grupos
+						Mis grupos de estudio
 					</h2>
 				</div>
 
@@ -522,3 +522,4 @@ function hasClassEnded(cls: any) {
 	}
 }
 </style>
+

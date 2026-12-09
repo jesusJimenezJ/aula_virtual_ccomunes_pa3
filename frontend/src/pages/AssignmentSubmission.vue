@@ -7,7 +7,21 @@
 			:submissionName="submissionName"
 			:showTitle="!fromLesson"
 		/>
-	</div>
+	
+    <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50/60 p-3.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs text-gray-700">
+        <strong>¿Tienes observaciones sobre tu calificación?</strong> Puedes solicitar recalificación y adjuntar evidencias.
+      </div>
+      <a
+        href="/lms/user/Administrator/certificates#revision-evaluacion"
+        @click.prevent="$router.push({ name: 'ProfileCertificates', params: { username: $session?.user || 'Administrator' } })"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-800"
+      >
+        📝 Solicitar revisión de nota
+      </a>
+    </div>
+
+</div>
 </template>
 <script setup lang="ts">
 import { createResource, usePageMeta } from 'frappe-ui'

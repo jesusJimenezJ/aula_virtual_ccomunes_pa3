@@ -18,7 +18,7 @@
 				<template #prefix>
 					<span class="lucide-plus size-4" />
 				</template>
-				{{ __('Agregar módulo') }}
+				{{ __('Agregar sesión') }}
 			</Button>
 		</div>
 		<div
@@ -26,12 +26,12 @@
 			class="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center text-ink-gray-6 h-full"
 		>
 			<span class="lucide-book-open size-8" />
-			<div class="text-sm">{{ __('Aún no hay módulos.') }}</div>
+			<div class="text-sm">{{ __('Aún no hay sesiones.') }}</div>
 			<Button @click="openChapterForm()">
 				<template #prefix>
 					<span class="lucide-plus size-4" />
 				</template>
-				{{ __('Crear módulo') }}
+				{{ __('Crear sesión') }}
 			</Button>
 		</div>
 		<div

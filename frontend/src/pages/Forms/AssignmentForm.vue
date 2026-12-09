@@ -83,6 +83,57 @@
 						minHeight="10rem"
 						maxHeight="18rem"
 					/>
+					<div class="pt-2">
+						<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#D5E5F7] bg-[#F5F9FF] px-3 py-2.5">
+							<div class="min-w-0">
+								<p class="text-sm font-medium text-ink-gray-9">
+									Archivo guía o plantilla (opcional)
+								</p>
+								<p class="text-xs text-ink-gray-6">
+									Sube tu ficha ya construida en Word (.docx), PDF, Excel, PowerPoint o TXT para que el estudiante la descargue.
+								</p>
+							</div>
+							<FileUploader
+								:fileTypes="['.pdf', '.doc', '.docx', '.txt', '.rtf', '.odt', '.ppt', '.pptx', '.odp', '.xls', '.xlsx', '.csv', '.ods', '.zip', '.rar']"
+								:private="true"
+								:validateFile="validateGuideFile"
+								@success="(file: any) => attachGuideToQuestion(file)"
+							>
+								<template #default="{ openFileSelector, uploading, progress }">
+									<button
+										type="button"
+										class="inline-flex items-center gap-1.5 rounded-lg border border-[#2876BC] bg-white px-3 py-1.5 text-xs font-semibold text-[#2876BC] shadow-xs hover:bg-[#EAF3FF] transition"
+										:disabled="uploading"
+										@click="openFileSelector"
+									>
+										<span class="lucide-paperclip size-3.5" />
+										{{ uploading ? `Subiendo ${progress}%...` : 'Subir archivo guía' }}
+									</button>
+								</template>
+							</FileUploader>
+						</div>
+						<div
+							v-if="uploadedGuides.length"
+							class="mt-2 flex flex-wrap gap-2"
+						>
+							<div
+								v-for="(g, idx) in uploadedGuides"
+								:key="g.url + idx"
+								class="inline-flex items-center gap-2 rounded-lg border border-[#CFE2F7] bg-white px-2.5 py-1 text-xs text-ink-gray-8"
+							>
+								<span class="lucide-file-text size-3.5 text-[#2876BC]" />
+								<span class="max-w-[240px] truncate font-medium">{{ g.name }}</span>
+								<button
+									type="button"
+									class="text-ink-gray-5 hover:text-red-600"
+									title="Quitar archivo"
+									@click="removeGuide(idx)"
+								>
+									✕
+								</button>
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
 		</template>
@@ -116,6 +167,7 @@
 </template>
 <script setup lang="ts">
 import {
+	FileUploader,
 	FormControl,
 	createDocumentResource,
 	createResource,
@@ -179,7 +231,7 @@ interface AssignmentFields {
 
 const assignment = reactive<AssignmentFields>({
 	title: '',
-	type: '',
+	type: 'Document',
 	question: '',
 	course: '',
 	enable_scheduling: 0,
@@ -309,13 +361,44 @@ const saveAssignment = (): void => {
 	else updateAssignment()
 }
 
+
+const uploadedGuides = reactive<Array<{ name: string; url: string }>>([])
+
+const validateGuideFile = (file: File) => {
+	const ext = file.name.split('.').pop()?.toLowerCase() || ''
+	const allowed = ['pdf', 'doc', 'docx', 'txt', 'rtf', 'odt', 'ppt', 'pptx', 'odp', 'xls', 'xlsx', 'csv', 'ods', 'zip', 'rar']
+	if (!allowed.includes(ext)) {
+		toast.error('Formato no permitido. Usa Word, PDF, Excel, PowerPoint, TXT o ZIP.')
+		return 'Formato no permitido'
+	}
+}
+
+const attachGuideToQuestion = (file: { file_url: string; file_name?: string }) => {
+	const name = file.file_name || decodeURIComponent(file.file_url.split('/').pop() || 'Archivo guía')
+	uploadedGuides.push({ name, url: file.file_url })
+	const linkHtml = `<p><a href="${file.file_url}" target="_blank" rel="noopener noreferrer">📎 Descargar guía de tarea: ${name}</a></p>`
+	assignment.question = (assignment.question || '') + linkHtml
+	toast.success(`Archivo "${name}" adjuntado a la tarea`)
+}
+
+const removeGuide = (idx: number) => {
+	const removed = uploadedGuides.splice(idx, 1)[0]
+	if (removed && assignment.question) {
+		const escaped = removed.url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+		assignment.question = assignment.question.replace(
+			new RegExp(`<p><a[^>]*href="${escaped}"[^>]*>.*?<\/a><\/p>`, 'g'),
+			''
+		)
+	}
+}
+
 const assignmentOptions = computed(() => {
 	return [
-		{ label: 'PDF', value: 'PDF' },
-		{ label: 'Image', value: 'Image' },
-		{ label: 'Document', value: 'Document' },
-		{ label: 'Text', value: 'Text' },
-		{ label: 'URL', value: 'URL' },
+		{ label: 'Archivo (PDF, Word, TXT, PPT, Excel) y/o Enlace', value: 'Document' },
+		{ label: 'Solo PDF', value: 'PDF' },
+		{ label: 'Imagen', value: 'Image' },
+		{ label: 'Respuesta escrita en línea', value: 'Text' },
+		{ label: 'Solo Enlace (URL)', value: 'URL' },
 	]
 })
 </script>

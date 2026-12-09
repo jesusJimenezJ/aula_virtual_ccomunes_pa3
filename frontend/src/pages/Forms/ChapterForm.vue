@@ -1,6 +1,6 @@
 <template>
 	<FormShell
-		:title="isEdit ? __('Edit Chapter') : __('Add Chapter')"
+		:title="isEdit ? 'Editar sesión' : 'Agregar sesión'"
 		size="lg"
 		@close="close"
 	>
@@ -10,7 +10,7 @@
 			</div>
 			<div v-else data-testid="chapter-fields" class="space-y-4 text-base">
 				<FormControl
-					label="Title"
+					label="Título de la sesión"
 					v-model="chapter.title"
 					:required="true"
 					autocomplete="off"
@@ -18,7 +18,7 @@
 				/>
 				<BooleanSwitch
 					size="sm"
-					:label="__('SCORM Package')"
+					:label="'Paquete SCORM'"
 					:description="
 						__(
 							'Enable this only if you want to upload a SCORM package as a chapter.'
@@ -77,7 +77,7 @@
 			<div v-if="canManageChapters" class="flex items-center justify-end">
 				<HeaderButton
 					data-testid="chapter-save"
-					:label="__('Save')"
+					:label="'Guardar'"
 					variant="solid"
 					:loading="chapterResource.loading"
 					:disabled="isEdit && !chapterDetail"
@@ -255,7 +255,7 @@ const chapterResource = createResource({
 
 const validateChapter = (): string | undefined => {
 	if (!chapter.title) {
-		return __('Title is required')
+		return 'El título de la sesión es obligatorio'
 	}
 	if (chapter.is_scorm_package && !chapter.scorm_package) {
 		return __('Please upload a SCORM package')
@@ -296,8 +296,8 @@ const saveChapter = () => {
 				getCachedResource(['course_outline', props.courseName])?.reload()
 				toast.success(
 					isEdit.value
-						? __('Chapter updated successfully')
-						: __('Chapter added successfully')
+						? 'Sesión actualizada correctamente'
+						: 'Sesión agregada correctamente'
 				)
 				// replace, not push: the form entry is consumed, so Back reaches
 				// the course rather than a stale form.

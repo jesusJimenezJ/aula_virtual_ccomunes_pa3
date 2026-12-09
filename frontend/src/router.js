@@ -50,6 +50,28 @@ export async function guardNavigation(to, from, next) {
 	}
 
 	// El módulo de asistencia requiere una sesión y un rol autorizado.
+     // El manual docente es exclusivo para instructores, moderadores y administradores/soporte.
+     if (to.name === 'TeacherManual') {
+         if (!isLoggedIn) {
+             const redirectTo = getLmsRoute(to.fullPath)
+             const query = new URLSearchParams({ 'redirect-to': redirectTo })
+             window.location.href = `/login?${query.toString()}`
+             return
+         }
+
+         const canViewTeacherManual = Boolean(
+             userResource.data?.is_instructor ||
+             userResource.data?.is_moderator ||
+             userResource.data?.is_system_manager ||
+             userResource.data?.is_administrator
+         )
+
+         if (!canViewTeacherManual) {
+             return next({ name: 'Home' })
+         }
+     }
+
+     // El mÃ³dulo de asistencia requiere una sesiÃ³n y un rol autorizado.
      if (to.name === 'Attendance') {
          if (!isLoggedIn) {
              const redirectTo = getLmsRoute(to.fullPath)

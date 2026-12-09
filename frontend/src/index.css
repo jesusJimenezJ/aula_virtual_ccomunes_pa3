@@ -483,3 +483,98 @@ html[data-theme='dark'] .lms-app main#main-content .prose {
 :root:not([data-theme="dark"]):not(.dark) .course-card__footer {
   border-top-color: #D3E3F7;
 }
+
+/* === CCOMUNES COURSE & EDITOR STYLES === */
+/* Botones principales y solid en verde bosque institucional */
+button[class*="bg-surface-gray-7"],
+button[class*="bg-ink-gray-9"],
+.bg-blue-500,
+.bg-blue-600 {
+    background-color: #116728 !important;
+    border-color: #116728 !important;
+    color: #ffffff !important;
+}
+button[class*="bg-surface-gray-7"]:hover,
+button[class*="bg-ink-gray-9"]:hover,
+.bg-blue-500:hover,
+.bg-blue-600:hover {
+    background-color: #0d5220 !important;
+}
+
+/* Pestañas del editor docente y administrador */
+[role="tab"][aria-selected="true"],
+.border-b-2.border-outline-gray-9,
+.border-b-2.border-ink-gray-9 {
+    border-color: #116728 !important;
+    color: #116728 !important;
+    font-weight: 700 !important;
+}
+
+/* Menú de bloques del editor docente (+): tarjetas claras y amigables */
+.ce-popover__container,
+.ce-toolbox {
+    border-radius: 14px !important;
+    border: 1px solid #dfd5c7 !important;
+    box-shadow: 0 12px 30px rgba(17, 103, 40, 0.12) !important;
+    padding: 6px !important;
+    min-width: 270px !important;
+}
+.ce-popover-item {
+    border-radius: 9px !important;
+    padding: 7px 10px !important;
+    transition: background-color 0.15s ease !important;
+}
+.ce-popover-item:hover,
+.ce-popover-item--focused {
+    background-color: #eef6f0 !important;
+    color: #116728 !important;
+}
+.ce-popover-item__icon {
+    background-color: #f7f2eb !important;
+    color: #116728 !important;
+    border: 1px solid #e6dfd5 !important;
+    border-radius: 8px !important;
+}
+.ce-toolbar__plus {
+    background-color: #eef6f0 !important;
+    color: #116728 !important;
+    border: 1px solid #c6dfd0 !important;
+    border-radius: 8px !important;
+}
+.ce-toolbar__plus:hover {
+    background-color: #116728 !important;
+    color: #ffffff !important;
+}
+
+/* Encabezado de lección y tarjetas */
+h1.text-4xl-semibold,
+h1.text-3xl-semibold {
+    font-family: 'Baloo Bhai 2', sans-serif !important;
+    color: #116728 !important;
+}
+
+/* === CCOMUNES LESSON EDITOR BUTTONS & CARDS === */
+.ccomunes-block-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 9px;
+    border: 1px solid #d5cfc5;
+    background-color: #ffffff;
+    color: #1f2937;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+.ccomunes-block-btn:hover {
+    background-color: #116728;
+    border-color: #116728;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(17, 103, 40, 0.16);
+}
+.ccomunes-lesson-editor .codex-editor__redactor {
+    padding-bottom: 80px !important;
+}

@@ -103,6 +103,93 @@
 		<div class="course-overview__layout">
 			<main class="course-overview__main">
 				<!-- CONTENIDO DEL CURSO -->
+                                <!-- CALENDARIO Y CRONOGRAMA DEL CURSO -->
+                                <section id="courseScheduleSection" class="course-overview__panel mb-6">
+                                    <div class="mb-4">
+                                        <div>
+                                            <h3 class="text-lg font-extrabold text-[#0F2744]">Calendario y Cronograma del Curso</h3>
+                                            <p class="mt-1 text-sm text-ink-gray-6">
+                                                Fechas de sesiones sincrónicas, acceso a videollamadas, grabaciones y actividades programadas.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div v-if="courseSchedule.length" class="overflow-x-auto rounded-xl border border-outline-gray-2 bg-surface-white">
+                                        <table class="min-w-full divide-y divide-outline-gray-2 text-sm">
+                                            <thead class="bg-surface-gray-1 text-left text-xs font-semibold uppercase text-ink-gray-6">
+                                                <tr>
+                                                    <th class="px-4 py-3">Sesión</th>
+                                                    <th class="px-4 py-3">Tema</th>
+                                                    <th class="px-4 py-3">Fecha y Hora</th>
+                                                    <th class="px-4 py-3">Clase / Grabación</th>
+                                                    <th class="px-4 py-3">Recursos y Tarea</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-outline-gray-2">
+                                                <tr v-for="row in courseSchedule" :key="row.lesson" class="hover:bg-surface-gray-1">
+                                                    <td class="px-4 py-3 font-medium text-ink-gray-9 whitespace-nowrap">
+                                                        Sesión {{ row.lesson_number }}
+                                                    </td>
+                                                    <td class="px-4 py-3">
+                                                        <router-link
+                                                            :to="{
+                                                                name: 'Lesson',
+                                                                params: {
+                                                                    courseName: course.data.name,
+                                                                    chapterNumber: row.lesson_number.split('-')[0],
+                                                                    lessonNumber: row.lesson_number.split('-')[1],
+                                                                },
+                                                            }"
+                                                            class="font-semibold text-[#0B5CAD] hover:underline"
+                                                        >
+                                                            {{ row.title }}
+                                                        </router-link>
+                                                        <div class="text-xs text-ink-gray-5">{{ row.chapter_title }}</div>
+                                                    </td>
+                                                    <td class="px-4 py-3 whitespace-nowrap text-ink-gray-7">
+                                                        {{ row.session_datetime || 'Por programar' }}
+                                                    </td>
+                                                    <td class="px-4 py-3 whitespace-nowrap space-x-2">
+                                                        <a
+                                                            v-if="row.live_class_link"
+                                                            :href="row.live_class_link"
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            class="inline-flex items-center rounded-md bg-[#0878D1] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#0563B2]"
+                                                        >
+                                                            En vivo
+                                                        </a>
+                                                        <a
+                                                            v-if="row.recorded_class_link"
+                                                            :href="row.recorded_class_link"
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            class="inline-flex items-center rounded-md border border-outline-gray-3 bg-surface-gray-1 px-2.5 py-1 text-xs font-medium text-ink-gray-8 hover:bg-surface-gray-2"
+                                                        >
+                                                            Grabación
+                                                        </a>
+                                                        <span v-if="!row.live_class_link && !row.recorded_class_link" class="text-xs text-ink-gray-5">
+                                                            Pendiente
+                                                        </span>
+                                                    </td>
+                                                    <td class="px-4 py-3 text-xs text-ink-gray-7 space-y-1">
+                                                        <div>Materiales: <span class="font-semibold text-[#0F2744]">{{ row.materials_count }}</span></div>
+                                                        <div v-if="row.has_assignment" class="text-[#0B5CAD] font-semibold">
+                                                            Tarea: {{ row.assignment_title }}
+                                                        </div>
+                                                        <div v-if="row.quiz_title" class="text-[#116728] font-medium">
+                                                            Cuestionario: {{ row.quiz_title }}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div v-else class="rounded-xl border border-dashed border-outline-gray-3 bg-surface-gray-1 p-6 text-center text-sm text-ink-gray-6">
+                                        Aún no hay sesiones registradas en el cronograma de este curso.
+                                    </div>
+                                </section>
+
 				<section class="course-overview__panel">
 					<div
 						class="flex flex-wrap items-baseline justify-between gap-4 mb-4"
@@ -174,6 +261,7 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import { safeUrl } from '@/utils/safeUrl'
 import { computed, inject, watch } from 'vue'
 import { createResource, Badge } from 'frappe-ui'
@@ -253,6 +341,19 @@ const hasCourseContent = computed(() => {
 	)
 
 	return chapters.length > 0 && lessonCount > 0
+})
+const courseSchedule = ref<any[]>([])
+const scheduleResource = createResource({
+    url: 'lms.lms.api.get_course_schedule',
+    makeParams() {
+        return {
+            course: props.course?.data?.name,
+        }
+    },
+    auto: true,
+    onSuccess(data: any[]) {
+        courseSchedule.value = data || []
+    },
 })
 </script>
 
@@ -607,5 +708,29 @@ const hasCourseContent = computed(() => {
 /* Quitar el conteo repetido de arriba a la derecha del título */
 .course-overview__panel > .flex > div:last-child {
         display: none;
+}
+/* =========================================
+   MEJORAS VISUALES SPRINT 4
+========================================= */
+#courseScheduleSection h2 {
+        display: block !important;
+        color: #0F2744 !important;
+        font-size: 1.35rem !important;
+        font-weight: 800 !important;
+        margin-bottom: 0.25rem;
+}
+
+.course-overview__hero,
+.course-overview__hero p,
+.course-overview__hero span,
+.course-overview__hero div {
+        color: #F8FAFC;
+}
+
+.course-overview__hero .text-ink-gray-5,
+.course-overview__hero .text-ink-gray-6,
+.course-overview__hero .text-ink-gray-7,
+.course-overview__hero .text-ink-gray-8 {
+        color: #E2E8F0 !important;
 }
 </style>

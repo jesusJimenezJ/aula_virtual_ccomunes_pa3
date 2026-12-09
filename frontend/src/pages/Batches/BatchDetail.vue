@@ -1,4 +1,4 @@
-<template>
+﻿<template>
 	<TabbedDetailPage
 		ref="page"
 		:tabs="tabs"
@@ -18,7 +18,7 @@
 				:button="{
 					icon: 'lucide-ellipsis',
 					variant: 'ghost',
-					label: __('Batch options'),
+					label: 'Opciones del grupo',
 				}"
 				side="bottom"
 				align="end"
@@ -40,7 +40,7 @@
 			<template v-if="tab?.key === 'announcements' && isAdmin && !readOnlyMode">
 				<Tooltip
 					v-if="!batch.data?.students?.length"
-					:text="__('Add students to the batch to make an announcement')"
+					:text="'Agrega estudiantes al grupo para publicar un aviso'"
 				>
 					<HeaderButton
 						:label="__('Make Announcement')"
@@ -297,7 +297,7 @@ const batchMenu = (tab) => {
 }
 
 const breadcrumbs = computed(() => {
-	const crumbs = [{ label: __('Batches'), route: { name: 'Batches' } }]
+	const crumbs = [{ label: 'Grupos', route: { name: 'Batches' } }]
 	if (batch.data) {
 		crumbs.push({
 			label: batch.data.title,
@@ -335,3 +335,4 @@ usePageMeta(() => {
 	color: var(--ink-gray-9) !important;
 }
 </style>
+

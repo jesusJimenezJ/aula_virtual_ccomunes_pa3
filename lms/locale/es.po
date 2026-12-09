@@ -1,4 +1,4 @@
-
+﻿
 msgid ""
 msgstr ""
 "Project-Id-Version:  frappe\n"
@@ -361,7 +361,7 @@ msgstr "Añadir una condición"
 
 #: frontend/src/pages/Forms/BatchCourseForm.vue:2
 msgid "Add a course to the batch"
-msgstr "Agregar un curso al lote"
+msgstr "Agregar un curso al grupo"
 
 #: frontend/src/components/Modals/ProgrammingExerciseModal.vue:4
 msgid "Add a programming exercise to your lesson"
@@ -442,7 +442,7 @@ msgstr "Agregar cuestionario a este video"
 #: frontend/src/pages/Batches/BatchDetail.vue:43
 #: frontend/src/pages/Forms/AnnouncementForm.vue:96
 msgid "Add students to the batch to make an announcement"
-msgstr "Agrega estudiantes al lote para publicar un anuncio"
+msgstr "Agrega estudiantes al grupo para publicar un anuncio"
 
 #: frontend/src/components/Courses/CourseDetailsSection.vue:31
 #: frontend/src/components/Courses/CourseDetailsSection.vue:53
@@ -643,7 +643,7 @@ msgstr "Permitir acceder a fechas futuras"
 
 #: frontend/src/pages/Batches/BatchForm.vue:87
 msgid "Allow users to enroll in this batch on their own."
-msgstr "Permitir que los usuarios se matriculen en este lote por su cuenta."
+msgstr "Permitir que los usuarios se matriculen en este grupo por su cuenta."
 
 #: frontend/src/pages/Forms/QuizForm.vue:278
 msgid "Allow users to view their past quiz attempts."
@@ -686,7 +686,7 @@ msgid "Amount (USD)"
 msgstr "Importe (USD)"
 
 #: lms/lms/doctype/lms_batch/lms_batch.py:151
-msgid "Amount and currency are required for paid batches."
+msgid "Amount and currency are required for Grupo con aranceles."
 msgstr ""
 
 #: lms/lms/doctype/lms_course/lms_course.py:93
@@ -877,7 +877,7 @@ msgstr "¿Estás seguro de que deseas enviar el cuestionario?"
 
 #: frontend/src/pages/Batches/components/BatchDashboard.vue:11
 msgid "As a part of this batch's curriculum you will have to complete the following courses and assessments."
-msgstr "Como parte del plan de estudios de este lote, deberás completar los siguientes cursos y evaluaciones."
+msgstr "Como parte del plan de estudios de este grupo, deberás completar los siguientes cursos y evaluaciones."
 
 #. Label of the assessment_tab (Tab Break) field in DocType 'LMS Batch'
 #. Label of the assessment (Table) field in DocType 'LMS Batch'
@@ -911,7 +911,7 @@ msgstr "Evaluación añadida correctamente"
 #: lms/lms/doctype/lms_batch/lms_batch.py:159
 #, python-brace-format
 msgid "Assessment {0} has already been added to this batch."
-msgstr "La evaluación {0} ya se ha añadido a este lote."
+msgstr "La evaluación {0} ya se ha añadido a este grupo."
 
 #. Label of the assessments (Table) field in DocType 'Course Lesson'
 #. Label of the show_assessments (Check) field in DocType 'LMS Settings'
@@ -1281,7 +1281,7 @@ msgstr "Plantilla de confirmación de lote"
 #. Name of a DocType
 #: lms/lms/doctype/batch_course/batch_course.json:45
 msgid "Batch Course"
-msgstr "Curso del lote"
+msgstr "Curso del grupo"
 
 #. Label of the batch_details (Text Editor) field in DocType 'LMS Batch'
 #: frontend/src/pages/Batches/BatchForm.vue:192
@@ -1290,17 +1290,17 @@ msgstr "Curso del lote"
 #: lms/lms/doctype/lms_batch/lms_batch.json:217
 #: lms/templates/emails/batch_confirmation.html:26
 msgid "Batch Details"
-msgstr "Detalles del lote"
+msgstr "Detalles del grupo"
 
 #. Label of the batch_details_raw (HTML Editor) field in DocType 'LMS Batch'
 #: lms/lms/doctype/lms_batch/lms_batch.json:256
 msgid "Batch Details Raw"
-msgstr "Detalles del lote en bruto"
+msgstr "Detalles del grupo en bruto"
 
 #: frontend/src/pages/Batches/BatchForm.vue:36
 #: frontend/src/utils/batchForm.ts:38
-msgid "Batch End Date"
-msgstr "Fecha de finalización del lote"
+msgid "Fecha de finalización del grupo"
+msgstr "Fecha de finalización del grupo"
 
 #: frontend/src/components/Settings/Badges/badges.ts:45
 #: frontend/src/components/Settings/Badges/badges.ts:133
@@ -1309,7 +1309,7 @@ msgstr "Inscripción en un grupo"
 
 #: frontend/src/pages/Forms/EmailTemplateForm.vue:13
 msgid "Batch Enrollment Confirmation"
-msgstr "Confirmación de matrícula al lote"
+msgstr "Confirmación de matrícula al grupo"
 
 #. Label of a Workspace Sidebar Item
 #: lms/workspace_sidebar/learning.json:62
@@ -1350,7 +1350,7 @@ msgstr "Opiniones del grupo"
 #. Label of the batch_name (Link) field in DocType 'LMS Certificate Evaluation'
 #: lms/lms/doctype/lms_certificate_evaluation/lms_certificate_evaluation.json:108
 msgid "Batch Name"
-msgstr "Nombre del lote"
+msgstr "Nombre del grupo"
 
 #. Label of the section_break_szgq (Section Break) field in DocType 'LMS
 #. Settings'
@@ -1360,23 +1360,23 @@ msgstr "Configuración de lotes"
 
 #: frontend/src/pages/Batches/BatchForm.vue:28
 #: frontend/src/utils/batchForm.ts:37
-msgid "Batch Start Date"
-msgstr "Fecha de inicio del lote"
+msgid "Fecha de inicio del grupo"
+msgstr "Fecha de inicio del grupo"
 
 #: lms/templates/emails/batch_confirmation.html:11
-msgid "Batch Start Date:"
-msgstr "Fecha de inicio del lote:"
+msgid "Fecha de inicio del grupo:"
+msgstr "Fecha de inicio del grupo:"
 
 #: frontend/src/pages/Batches/components/AdminBatchDashboard.vue:123
-msgid "Batch Summary"
-msgstr "Resumen del lote"
+msgid "Resumen del grupo"
+msgstr "Resumen del grupo"
 
 #. Label of the batch_title (Data) field in DocType 'LMS Certificate'
 #. Label of the batch_title (Data) field in DocType 'LMS Certificate Request'
 #: lms/lms/doctype/lms_certificate/lms_certificate.json:119
 #: lms/lms/doctype/lms_certificate_request/lms_certificate_request.json:146
 msgid "Batch Title"
-msgstr "Título del lote"
+msgstr "Título del grupo"
 
 #: frontend/src/pages/Forms/NewBatchForm.vue:261
 msgid "Batch created successfully"
@@ -1387,8 +1387,8 @@ msgid "Batch deleted successfully"
 msgstr "Lote eliminado correctamente"
 
 #: lms/lms/doctype/lms_batch/lms_batch.py:124
-msgid "Batch end date cannot be before the batch start date"
-msgstr "La fecha de fin del lote no puede ser anterior a su fecha de inicio"
+msgid "Fecha de finalización del grupo cannot be before the Fecha de inicio del grupo"
+msgstr "La fecha de fin del grupo no puede ser anterior a su fecha de inicio"
 
 #: lms/lms/api.py:290
 msgid "Batch has already started."
@@ -1400,11 +1400,11 @@ msgstr "No quedan cupos en el grupo."
 
 #: frontend/src/pages/Batches/BatchDetail.vue:21
 msgid "Batch options"
-msgstr "Opciones del lote"
+msgstr "Opciones del grupo"
 
 #: frontend/src/pages/Batches/BatchForm.vue:143
 msgid "Batch overview"
-msgstr "Resumen del lote"
+msgstr "Resumen del grupo"
 
 #: frontend/src/pages/Batches/BatchDetail.vue:256
 msgid "Batch published"
@@ -1590,7 +1590,7 @@ msgid "Calendar"
 msgstr "Calendario"
 
 #: frontend/src/pages/Batches/components/BatchGradebook.vue:5
-msgid "Calificaciones de los estudiantes del lote"
+msgid "Calificaciones de los estudiantes del grupo"
 msgstr ""
 
 #: frontend/src/pages/Courses/CourseGradebook.vue:9
@@ -1792,7 +1792,7 @@ msgstr "Certificados"
 
 #: frontend/src/pages/Forms/BulkCertificatesForm.vue:129
 msgid "Certificates are not enabled for this batch."
-msgstr "Los certificados no están habilitados para este lote."
+msgstr "Los certificados no están habilitados para este grupo."
 
 #: frontend/src/pages/Forms/BulkCertificatesForm.vue:207
 msgid "Certificates generated successfully"
@@ -2909,8 +2909,8 @@ msgid "Course Title"
 msgstr "Título del curso"
 
 #: frontend/src/pages/Forms/BatchCourseForm.vue:126
-msgid "Course added to batch successfully"
-msgstr "Curso agregado al lote correctamente"
+msgid "Curso agregado al grupo correctamente"
+msgstr "Curso agregado al grupo correctamente"
 
 #: frontend/src/pages/Forms/ProgramForm.vue:516
 msgid "Course added to program successfully"
@@ -2953,7 +2953,7 @@ msgstr "Miniatura del curso"
 #: lms/lms/doctype/lms_batch/lms_batch.py:136
 #, python-brace-format
 msgid "Course {0} has already been added to this batch."
-msgstr "El curso {0} ya se ha añadido a este lote."
+msgstr "El curso {0} ya se ha añadido a este grupo."
 
 #: lms/lms/doctype/lms_program/lms_program.py:32
 #, python-brace-format
@@ -3428,7 +3428,7 @@ msgstr "Estos ejercicios se eliminarán permanentemente del sistema junto con to
 
 #: frontend/src/pages/Batches/BatchForm.vue:558
 msgid "Deleting this batch will also delete all its data including enrolled students, linked courses, assessments, feedback and discussions. Are you sure you want to continue?"
-msgstr "Al eliminar este lote, también se eliminarán todos sus datos, incluidos los estudiantes matriculados, cursos vinculados, evaluaciones, comentarios y debates. ¿Estás seguro de que deseas continuar?"
+msgstr "Al eliminar este grupo, también se eliminarán todos sus datos, incluidos los estudiantes matriculados, cursos vinculados, evaluaciones, comentarios y debates. ¿Estás seguro de que deseas continuar?"
 
 #: frontend/src/pages/Forms/QuizForm.vue:468
 msgid "Deleting this quiz permanently removes it and its submissions. This action cannot be undone. Are you sure you want to continue?"
@@ -4003,7 +4003,7 @@ msgstr "Habilitar programación"
 
 #: frontend/src/pages/Batches/BatchForm.vue:127
 msgid "Enable evaluations for batch participants."
-msgstr "Habilitar evaluaciones para los participantes del lote."
+msgstr "Habilitar evaluaciones para los participantes del grupo."
 
 #: frontend/src/pages/Forms/ChapterForm.vue:23
 msgid "Enable this only if you want to upload a SCORM package as a chapter."
@@ -4478,8 +4478,8 @@ msgid "Evaluation cancelled successfully"
 msgstr "La evaluación se canceló correctamente"
 
 #: lms/lms/doctype/lms_batch/lms_batch.py:164
-msgid "Evaluation end date cannot be less than the batch end date."
-msgstr "La fecha de fin de la evaluación no puede ser anterior a la fecha de fin del lote."
+msgid "Evaluation end date cannot be less than the Fecha de finalización del grupo."
+msgstr "La fecha de fin de la evaluación no puede ser anterior a la fecha de fin del grupo."
 
 #: lms/lms/doctype/lms_certificate_evaluation/lms_certificate_evaluation.py:88
 msgid "Evaluation must be a string."
@@ -5884,7 +5884,7 @@ msgstr "Fecha de emisión"
 
 #: frontend/src/pages/Batches/BatchForm.vue:94
 msgid "Issue certificates to batch participants."
-msgstr "Emitir certificados a los participantes del lote."
+msgstr "Emitir certificados a los participantes del grupo."
 
 #. Label of the issued_on (Date) field in DocType 'LMS Badge Assignment'
 #: frontend/src/components/Settings/Badges/badgeAssignments.ts:46
@@ -7554,11 +7554,11 @@ msgstr "No hay próximas evaluaciones"
 
 #: frontend/src/pages/Batches/components/Announcements.vue:28
 msgid "No announcements have been made yet for this batch"
-msgstr "Todavía no se han publicado anuncios para este lote"
+msgstr "Todavía no se han publicado anuncios para este grupo"
 
 #: frontend/src/pages/Batches/components/Assessments.vue:48
 msgid "No assessments added to this batch"
-msgstr "Todavía no se han agregado evaluaciones a este lote"
+msgstr "Todavía no se han agregado evaluaciones a este grupo"
 
 #: lms/lms/doctype/lms_live_class/lms_live_class.py:81
 msgid "No calendar is configured for the conferencing provider. Please set up a calendar to create events."
@@ -7575,7 +7575,7 @@ msgstr "No hay ninguna cuenta de videoconferencia"
 #: frontend/src/pages/Batches/components/BatchCourses.vue:36
 #: frontend/src/pages/Batches/components/BatchDashboard.vue:38
 msgid "No courses added to this batch"
-msgstr "Todavía no se han agregado cursos a este lote"
+msgstr "Todavía no se han agregado cursos a este grupo"
 
 #: frontend/src/pages/Forms/ProgramForm.vue:105
 msgid "No courses added yet."
@@ -7758,7 +7758,7 @@ msgstr "Todavía no hay estudiantes matriculados"
 
 #: frontend/src/pages/Forms/AnnouncementForm.vue:169
 msgid "No students in this batch"
-msgstr "No hay estudiantes en este lote"
+msgstr "No hay estudiantes en este grupo"
 
 #: frontend/src/pages/Batches/components/AdminBatchDashboard.vue:96
 msgid "No students match your search"
@@ -8409,8 +8409,8 @@ msgstr "Pagado"
 #. Label of the paid_batch (Check) field in DocType 'LMS Batch'
 #: frontend/src/pages/Batches/BatchForm.vue:100
 #: lms/lms/doctype/lms_batch/lms_batch.json:128
-msgid "Paid Batch"
-msgstr "Lote de pago"
+msgid "Grupo con arancel"
+msgstr "Grupo con arancel"
 
 #. Label of the paid_certificate (Check) field in DocType 'LMS Course'
 #: lms/lms/doctype/lms_course/lms_course.json:272
@@ -8843,7 +8843,7 @@ msgstr "Completa los campos obligatorios: {0}"
 
 #: lms/lms/doctype/lms_batch/lms_batch.py:145
 #, python-brace-format
-msgid "Please install the Payments App to create a paid batch. Refer to the documentation for more details. {0}"
+msgid "Please install the Payments App to create a Grupo con arancel. Refer to the documentation for more details. {0}"
 msgstr ""
 
 #: lms/lms/doctype/lms_course/lms_course.py:74
@@ -8919,7 +8919,7 @@ msgstr ""
 #: frontend/src/pages/Batches/components/LiveClass.vue:9
 #: frontend/src/pages/Forms/LiveClassForm.vue:170
 msgid "Please select a conferencing provider and add an account to the batch to create live classes."
-msgstr "Selecciona un proveedor de videoconferencia y agrega una cuenta al lote para crear clases en vivo."
+msgstr "Selecciona un proveedor de videoconferencia y agrega una cuenta al grupo para crear clases en vivo."
 
 #: frontend/src/pages/Forms/ProgramForm.vue:500
 msgid "Please select a course"
@@ -10150,12 +10150,12 @@ msgstr "Ruta"
 #: lms/lms/doctype/lms_batch/lms_batch.py:201
 #, python-brace-format
 msgid "Row #{0} Date cannot be outside the batch duration."
-msgstr "Fila #{0}: la fecha no puede quedar fuera de la duración del lote."
+msgstr "Fila #{0}: la fecha no puede quedar fuera de la duración del grupo."
 
 #: lms/lms/doctype/lms_batch/lms_batch.py:197
 #, python-brace-format
 msgid "Row #{0} End time cannot be outside the batch duration."
-msgstr "Fila #{0}: la hora de fin no puede quedar fuera de la duración del lote."
+msgstr "Fila #{0}: la hora de fin no puede quedar fuera de la duración del grupo."
 
 #: lms/lms/doctype/lms_batch/lms_batch.py:181
 #, python-brace-format
@@ -10165,7 +10165,7 @@ msgstr "Fila #{0}: la hora de inicio no puede ser posterior o igual a la hora de
 #: lms/lms/doctype/lms_batch/lms_batch.py:190
 #, python-brace-format
 msgid "Row #{0} Start time cannot be outside the batch duration."
-msgstr "Fila #{0}: la hora de inicio no puede quedar fuera de la duración del lote."
+msgstr "Fila #{0}: la hora de inicio no puede quedar fuera de la duración del grupo."
 
 #: lms/lms/doctype/lms_quiz/lms_quiz.py:72
 #, python-brace-format
@@ -10808,7 +10808,7 @@ msgstr "Descripción breve"
 
 #: frontend/src/pages/Batches/BatchForm.vue:178
 msgid "Short description of the batch"
-msgstr "Breve descripción del lote"
+msgstr "Breve descripción del grupo"
 
 #. Label of the show_answer (Check) field in DocType 'LMS Assignment'
 #: lms/lms/doctype/lms_assignment/lms_assignment.json:60
@@ -11262,10 +11262,10 @@ msgstr "Los estudiantes responden en un editor de texto enriquecido (se permite 
 msgid "Students must complete each lesson before the next one becomes available. A lesson a student cannot complete (quiz attempts exhausted, or a SCORM package that never reports completion) will block every lesson after it."
 msgstr ""
 
-#. Description of the 'Paid Batch' (Check) field in DocType 'LMS Batch'
+#. Description of the 'Grupo con arancel' (Check) field in DocType 'LMS Batch'
 #: lms/lms/doctype/lms_batch/lms_batch.json:125
-msgid "Students will be enrolled in a paid batch once they complete the payment"
-msgstr "Los estudiantes se inscribirán en un lote de pago una vez que completen el pago"
+msgid "Students will be enrolled in a Grupo con arancel once they complete the payment"
+msgstr "Los estudiantes se inscribirán en un Grupo con arancel una vez que completen el pago"
 
 #: frontend/src/pages/Forms/NewCourseForm.vue:223
 #: lms-frontend/src/pages/Forms/NewCourseForm.vue:219
@@ -11935,7 +11935,7 @@ msgstr "No hay capítulos en este curso. Crea y gestiona capítulos desde aquí.
 #: lms/lms/doctype/lms_batch/lms_batch.py:172
 #: lms/lms/doctype/lms_batch_enrollment/lms_batch_enrollment.py:107
 msgid "There are no seats available in this batch."
-msgstr "No hay plazas disponibles en este lote."
+msgstr "No hay plazas disponibles en este grupo."
 
 #: frontend/src/components/Layouts/EmptyStateLayout.vue:46
 #, python-brace-format
@@ -11964,7 +11964,7 @@ msgstr "Estas condiciones se guardaron combinando algunas filas con «y» y otra
 #. 'LMS Batch'
 #: lms/lms/doctype/lms_batch/lms_batch.json:182
 msgid "These customisations will work on the main batch page."
-msgstr "Estas personalizaciones se aplicarán en la página principal del lote."
+msgstr "Estas personalizaciones se aplicarán en la página principal del grupo."
 
 #: lms/lms/utils.py:1041 lms/lms/utils.py:1050
 #, python-brace-format
@@ -11990,7 +11990,7 @@ msgstr "Esta tarea estará disponible el {0}."
 
 #: frontend/src/pages/Forms/BulkCertificatesForm.vue:131
 msgid "This batch has no students to certify."
-msgstr "Este lote no tiene estudiantes para certificar."
+msgstr "este grupo no tiene estudiantes para certificar."
 
 #: lms/lms/doctype/lms_enrollment/lms_enrollment.py:89
 msgid "This batch is not associated with this course."
@@ -12386,7 +12386,7 @@ msgstr "Hasta la fecha"
 
 #: lms/lms/utils.py:3321
 msgid "To join this batch, please contact the Administrator."
-msgstr "Para unirte a este lote, contacta con el administrador."
+msgstr "Para unirte a este grupo, contacta con el administrador."
 
 #: frontend/src/components/Settings/Members/members.ts:38
 msgid "Todos"
@@ -13308,7 +13308,7 @@ msgstr "Ya tienes la certificación de este curso. Haz clic en la tarjeta de aba
 
 #: lms/lms/api.py:279
 msgid "You are already enrolled for this batch."
-msgstr "Ya estás inscrito en este lote."
+msgstr "Ya estás inscrito en este grupo."
 
 #: lms/lms/api.py:273
 msgid "You are already enrolled for this course."
@@ -13404,15 +13404,15 @@ msgstr "No tienes permiso para crear un curso."
 
 #: frontend/src/pages/Forms/LiveClassForm.vue:168
 msgid "You are not permitted to create a live class for this batch."
-msgstr "No tienes permiso para crear una clase en vivo para este lote."
+msgstr "No tienes permiso para crear una clase en vivo para este grupo."
 
 #: frontend/src/pages/Forms/BulkCertificatesForm.vue:127
 msgid "You are not permitted to generate certificates for this batch."
-msgstr "No tienes permiso para generar certificados para este lote."
+msgstr "No tienes permiso para generar certificados para este grupo."
 
 #: frontend/src/pages/Forms/AnnouncementForm.vue:94
 msgid "You are not permitted to make an announcement for this batch."
-msgstr "No tienes permiso para publicar anuncios en este lote."
+msgstr "No tienes permiso para publicar anuncios en este grupo."
 
 #: frontend/src/pages/Forms/AssignmentForm.vue:5
 msgid "You are not permitted to manage assignments."
@@ -13571,11 +13571,11 @@ msgstr ""
 
 #: frontend/src/pages/Forms/AssessmentForm.vue:81
 msgid "You do not have permission to add assessments to this batch."
-msgstr "No tienes permiso para agregar evaluaciones a este lote."
+msgstr "No tienes permiso para agregar evaluaciones a este grupo."
 
 #: frontend/src/pages/Forms/BatchCourseForm.vue:78
 msgid "You do not have permission to add courses to this batch."
-msgstr "No tienes permiso para agregar cursos a este lote."
+msgstr "No tienes permiso para agregar cursos a este grupo."
 
 #: lms/lms/api.py:2275 lms/lms/api.py:2284
 msgid "You do not have permission to cancel this evaluation."
@@ -13608,7 +13608,7 @@ msgstr ""
 
 #: frontend/src/pages/Forms/BatchStudentForm.vue:96
 msgid "You do not have permission to enroll students in this batch."
-msgstr "No tienes permiso para matricular estudiantes en este lote."
+msgstr "No tienes permiso para matricular estudiantes en este grupo."
 
 #: frontend/src/pages/Forms/CourseEnrollmentForm.vue:131
 msgid "You do not have permission to enroll students in this course."
@@ -13702,7 +13702,7 @@ msgstr "Ya has postulado"
 
 #: frontend/src/pages/Batches/components/BatchOverlay.vue:151
 msgid "You have been enrolled in this batch"
-msgstr "Te has inscrito en este lote"
+msgstr "Te has inscrito en este grupo"
 
 #: lms/lms/doctype/lms_quiz_submission/lms_quiz_submission.py:40
 #, python-brace-format
@@ -14176,7 +14176,7 @@ msgid "outputs must be a list"
 msgstr ""
 
 #: frontend/src/utils/batchForm.ts:56 frontend/src/utils/batchForm.ts:60
-msgid "paid batches"
+msgid "Grupo con aranceles"
 msgstr "grupos de pago"
 
 #: frontend/src/utils/quizSummary.ts:18
@@ -14707,3 +14707,4 @@ msgstr ""
 
 msgid "No changes to save"
 msgstr "No hay cambios que guardar"
+

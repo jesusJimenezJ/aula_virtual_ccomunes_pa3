@@ -75,3 +75,11 @@ backups/
 lms/public/node_modules
 
 frappe-bench/
+
+*.backup_*
+frontend/components.d.ts
+frontend/node_modules/
+frontend/.vite/
+!database_backup/
+!database_backup/ccomunes_full_backup.zip
+*.bak_rev

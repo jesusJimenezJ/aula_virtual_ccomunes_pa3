@@ -148,7 +148,7 @@ const props = defineProps({
 })
 
 onMounted(() => {
-	if (user.data) topics.reload()
+	topics.reload()
 
 	socket.on('new_discussion_topic', (data) => {
 		topics.refresh()
@@ -168,7 +168,7 @@ const scrollToEnd = () => {
 
 const topics = createResource({
 	url: 'lms.lms.utils.get_discussion_topics',
-	cache: ['topics', props.doctype, props.docname],
+	auto: true,
 	makeParams() {
 		return {
 			doctype: props.doctype,

@@ -1,11 +1,11 @@
-
+﻿
 <template>
 	<main class="home-page">
 		<header class="home-heading">
 			<div class="home-heading__copy">
 				<div class="home-heading__eyebrow">
 					<span class="lucide-sparkles size-4" aria-hidden="true" />
-					CCOMUNES · AULA VIRTUAL
+					<img :src="logoHorizontalBlanco" alt="CCOMUNES" class="mb-3 h-11 w-auto object-contain" /><span>CCOMUNES · AULA VIRTUAL · 10° ANIVERSARIO</span>
 				</div>
 
 				<h1>¡Hola, {{ firstName }}!</h1>
@@ -39,7 +39,15 @@
 					{{ isInstructor || isAdministrator || isModerator ? 'Ver cursos' : 'Explorar cursos' }}
 					<span class="lucide-arrow-up-right size-4" aria-hidden="true" />
 				</router-link>
-                                <router-link
+                                                <router-link
+                    v-if="isInstructor || isAdministrator || isModerator"
+                    :to="{ name: 'TeacherManual' }"
+                    class="home-heading__link"
+                >
+                    <span class="lucide-book-open size-4" aria-hidden="true" />
+                    Manual docente
+                </router-link>
+                <router-link
                     v-if="isModerator || isAdministrator"
                     :to="{ name: 'YapeApprovals' }"
                     class="home-heading__link"
@@ -83,10 +91,115 @@
 		/>
 
 		<StudentHome v-else-if="!isModerator" :my-live-classes="myLiveClasses" />
-	</main>
+	        <section class="ccomunes-institutional mt-10 rounded-3xl border border-[#ca9969]/45 bg-[#fffefe] p-6 shadow-sm sm:p-8">
+            <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+                <div class="lg:col-span-7">
+                    <div class="mb-3 flex flex-wrap items-center gap-2.5">
+                        <span class="rounded-full bg-[#116728]/10 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#116728]">
+                            Colectivo Comunitario · Desde 2016
+                        </span>
+                        <span class="rounded-full bg-[#ee7e00]/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#3e1f0a]">
+                            10° Aniversario
+                        </span>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-[#3e1f0a] sm:text-3xl">
+                        Conocimiento crítico y acción colectiva desde los territorios
+                    </h2>
+                    <p class="mt-3 text-sm leading-relaxed text-[#3e1f0a]/85 sm:text-base">
+                        Somos un colectivo de egresados y estudiantes de psicología fundado en Lima en 2016.
+                        Co-construimos conocimientos críticos de la realidad social y una praxis transformadora,
+                        comunitaria y participativa basada en las redes de apoyo mutuo y la autogestión.
+                    </p>
+                    <div class="mt-5 flex flex-wrap gap-2">
+                        <span class="rounded-full border border-[#ca9969]/60 bg-[#f7f2eb] px-3 py-1 text-xs font-bold text-[#3e1f0a]">Formación</span>
+                        <span class="rounded-full border border-[#ca9969]/60 bg-[#f7f2eb] px-3 py-1 text-xs font-bold text-[#3e1f0a]">Investigación social</span>
+                        <span class="rounded-full border border-[#ca9969]/60 bg-[#f7f2eb] px-3 py-1 text-xs font-bold text-[#3e1f0a]">Proyectos sociales</span>
+                        <span class="rounded-full border border-[#ca9969]/60 bg-[#f7f2eb] px-3 py-1 text-xs font-bold text-[#3e1f0a]">Asesoría y consultoría</span>
+                        <span class="rounded-full border border-[#ca9969]/60 bg-[#f7f2eb] px-3 py-1 text-xs font-bold text-[#3e1f0a]">Incidencia política</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col justify-between rounded-2xl border border-[#ca9969]/40 bg-[#f7f2eb] p-5 lg:col-span-5">
+                    <div class="flex items-center gap-4">
+                        <img
+                            :src="logoColor"
+                            alt="Logo CCOMUNES"
+                            class="h-16 w-16 rounded-2xl bg-[#fffefe] p-2 object-contain shadow-sm"
+                        />
+                        <div>
+                            <p class="text-xs font-extrabold uppercase tracking-wider text-[#116728]">
+                                Comunidad CCOMUNES
+                            </p>
+                            <p class="text-base font-extrabold text-[#3e1f0a]">
+                                Colectivo Comunitario de Estudiantes de Psicología
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 border-t border-[#ca9969]/35 pt-4">
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#3e1f0a]/70">
+                            Síguenos en nuestras redes oficiales
+                        </p>
+                        <div class="mt-2.5 flex flex-wrap gap-2 text-xs font-bold">
+                            <a
+                                href="https://www.facebook.com/Ccomunes"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="rounded-full bg-[#116728] px-3.5 py-1.5 text-white transition hover:bg-[#0b471b]"
+                            >
+                                Facebook · /Ccomunes
+                            </a>
+                            <a
+                                href="https://www.instagram.com/ccomunes.oficial"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="rounded-full border border-[#3e1f0a]/20 bg-[#fffefe] px-3.5 py-1.5 text-[#3e1f0a] transition hover:border-[#116728] hover:text-[#116728]"
+                            >
+                                Instagram · @ccomunes.oficial
+                            </a>
+                            <a
+                                href="https://www.tiktok.com/@colectivo.ccomunes"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="rounded-full border border-[#3e1f0a]/20 bg-[#fffefe] px-3.5 py-1.5 text-[#3e1f0a] transition hover:border-[#116728] hover:text-[#116728]"
+                            >
+                                TikTok · @colectivo.ccomunes
+                            </a>
+                            <a
+                            	href="https://www.youtube.com/@colectivoccomunes8536"
+                            	target="_blank"
+                            	rel="noopener noreferrer"
+                            	class="rounded-full border border-[#3e1f0a]/20 bg-[#fffefe] px-3.5 py-1.5 text-[#3e1f0a] transition hover:border-[#116728] hover:text-[#116728]"
+                            >
+                            	YouTube · @colectivoccomunes8536
+                            </a>
+                            <a
+                            	href="https://www.linkedin.com/in/ccomunes/"
+                            	target="_blank"
+                            	rel="noopener noreferrer"
+                            	class="rounded-full border border-[#3e1f0a]/20 bg-[#fffefe] px-3.5 py-1.5 text-[#3e1f0a] transition hover:border-[#116728] hover:text-[#116728]"
+                            >
+                            	LinkedIn · /in/ccomunes
+                            </a>
+                            <a
+                            	href="https://whatsapp.com/channel/0029VbEVorbJkK73c7U4NK3c"
+                            	target="_blank"
+                            	rel="noopener noreferrer"
+                            	class="rounded-full border border-[#3e1f0a]/20 bg-[#fffefe] px-3.5 py-1.5 text-[#3e1f0a] transition hover:border-[#116728] hover:text-[#116728]"
+                            >
+                            	Canal WhatsApp
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        </main>
 </template>
 
 <script setup lang="ts">
+import logoHorizontalBlanco from '@/assets/ccomunes/Logohorizontalblanco.png'
+import logoColor from '@/assets/ccomunes/pngcolor.png'
 import { computed, inject } from 'vue'
 import { createResource, usePageMeta } from 'frappe-ui'
 
@@ -632,3 +745,4 @@ usePageMeta(() => ({
 }
 
 </style>
+

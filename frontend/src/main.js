@@ -1,3 +1,4 @@
+import './styles/ccomunes-brand.css'
 import './index.css'
 import { createApp, watch } from 'vue'
 import router from './router'

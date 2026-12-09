@@ -263,4 +263,9 @@ describe('overflowLinks', () => {
 	it('has nothing to offer before the links have loaded', () => {
 		expect(overflowLinks([], [], primaryLabels)).toEqual([])
 	})
+        it('keeps Quizzes accessible for instructor navigation in overflowLinks', () => {
+                const instructorOverflow = overflowLinks(sidebarLinks, otherLinks, ['Home', 'Courses', 'You'])
+                expect(instructorOverflow.map((l) => l.label)).toContain('Quizzes')
+                expect(sectionFor('Quizzes')).toBe('LEARN')
+        })
 })

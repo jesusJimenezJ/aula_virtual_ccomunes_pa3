@@ -1,4 +1,4 @@
-﻿import {
+import {
 	hasBuiltInRow,
 	isGuestAccessRevoked,
 	isLinkEnabled,
@@ -129,7 +129,7 @@ export function buildSidebarRows(
 	const groups = groupIndexes(links)
 	// Sprint 1 navigation: course access and catalog search. Keep other routes
 	// in the codebase for later sprints, but don't advertise them in this UI.
-	const sprintOneLabels = new Set(['Inicio', 'Cursos', 'Cuestionarios'])
+	const sprintOneLabels = new Set(['Inicio', 'Cursos', 'Grupos', 'Cuestionarios'])
 
 	// Built-ins render in getSidebarItems() order, always. A row decides only
 	// whether one shows, through `isLinkEnabled`, never where it sits. This
@@ -137,7 +137,7 @@ export function buildSidebarRows(
 	const builtins: SidebarRenderRow[] = items
 		.filter(
 			(item) =>
-				(sprintOneLabels.has(item.label) && (item.label === 'Cuestionarios' || isLinkEnabled(item.label, visibility)))
+				(sprintOneLabels.has(item.label) && ((item.label === 'Cuestionarios' || item.label === 'Grupos') || isLinkEnabled(item.label, visibility)))
 		)
 		.map((item) => ({
 			kind: 'link' as const,

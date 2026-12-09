@@ -1,4 +1,4 @@
-"""API methods for the LMS."""
+﻿"""API methods for the LMS."""
 
 import json
 import os
@@ -2967,9 +2967,16 @@ def get_profile_details(username: str):
 			"language",
 			"cover_image",
 			"open_to",
+			"location",
 			"linkedin",
+			"instagram",
+			"facebook",
+			"tiktok",
 			"github",
 			"twitter",
+			"interests",
+			"education_summary",
+			"experience_summary",
 		],
 		as_dict=True,
 	)
@@ -3658,3 +3665,1068 @@ def set_system_preferences(language: str = None, time_zone: str = None):
 		frappe.db.set_single_value("System Settings", "time_zone", time_zone)
 
 	frappe.clear_cache()
+
+
+@frappe.whitelist()
+def get_course_announcements(course: str):
+    if not course or frappe.session.user == "Guest":
+        return []
+
+    comments = frappe.get_all(
+        "Comment",
+        filters={
+            "reference_doctype": "LMS Course",
+            "reference_name": course,
+            "comment_type": "Info",
+            "subject": ["like", "AVISO::%"],
+        },
+        fields=["name", "subject", "content", "owner", "creation"],
+        order_by="creation desc",
+    )
+
+    result = []
+    for c in comments:
+        author_name = frappe.db.get_value("User", c.owner, "full_name") or c.owner
+        title = (c.subject or "").replace("AVISO::", "", 1).strip()
+        result.append(
+            {
+                "name": c.name,
+                "title": title,
+                "content": c.content,
+                "owner": c.owner,
+                "author_name": author_name,
+                "creation": str(c.creation)[:16],
+            }
+        )
+    return result
+
+
+@frappe.whitelist()
+def create_course_announcement(course: str, title: str, content: str):
+    if not course or frappe.session.user == "Guest":
+        frappe.throw("No autorizado")
+
+    user = frappe.session.user
+    roles = frappe.get_roles(user)
+    is_instructor = frappe.db.exists(
+        "Course Instructor", {"parent": course, "instructor": user}
+    )
+    if not (
+        is_instructor
+        or "Moderator" in roles
+        or "Course Creator" in roles
+        or "System Manager" in roles
+        or user == "Administrator"
+    ):
+        frappe.throw("Solo el profesor del curso puede publicar avisos.")
+
+    title = (title or "").strip()
+    content = (content or "").strip()
+    if not title or not content:
+        frappe.throw("El título y el mensaje del aviso son obligatorios.")
+
+    doc = frappe.get_doc(
+        {
+            "doctype": "Comment",
+            "comment_type": "Info",
+            "reference_doctype": "LMS Course",
+            "reference_name": course,
+            "subject": f"AVISO::{title}",
+            "content": content,
+            "comment_email": user,
+        }
+    )
+    doc.insert(ignore_permissions=True)
+    frappe.db.commit()
+    return {"name": doc.name}
+
+
+@frappe.whitelist()
+def delete_course_announcement(name: str):
+    if not name or frappe.session.user == "Guest":
+        frappe.throw("No autorizado")
+
+    doc = frappe.get_doc("Comment", name)
+    user = frappe.session.user
+    roles = frappe.get_roles(user)
+    is_instructor = frappe.db.exists(
+        "Course Instructor", {"parent": doc.reference_name, "instructor": user}
+    )
+    if not (
+        doc.owner == user
+        or is_instructor
+        or "Moderator" in roles
+        or "System Manager" in roles
+        or user == "Administrator"
+    ):
+        frappe.throw("No tienes permisos para eliminar este aviso.")
+
+    frappe.delete_doc("Comment", name, ignore_permissions=True)
+    frappe.db.commit()
+    return {"status": "deleted"}
+
+@frappe.whitelist()
+def get_session_resources(lesson: str):
+    if not lesson:
+        return {}
+
+    doc = frappe.get_doc("Course Lesson", lesson)
+    import json
+
+    materials = []
+    raw_mat = getattr(doc, "session_materials_json", None) or "[]"
+    try:
+        materials = json.loads(raw_mat)
+    except Exception:
+        materials = []
+
+    return {
+        "lesson": doc.name,
+        "title": doc.title,
+        "course": doc.course,
+        "session_datetime": str(getattr(doc, "session_datetime", "") or "")[:16],
+        "live_class_link": getattr(doc, "live_class_link", "") or "",
+        "recorded_class_link": getattr(doc, "recorded_class_link", "") or "",
+        "materials": materials,
+        "assignment": {
+            "title": getattr(doc, "session_assignment_title", "") or "",
+            "due_date": str(getattr(doc, "session_assignment_due_date", "") or "")[:16],
+            "link": getattr(doc, "session_assignment_link", "") or "",
+            "instructions": getattr(doc, "session_assignment_instructions", "") or "",
+        },
+    }
+
+
+@frappe.whitelist()
+def save_session_resources(
+    lesson: str,
+    session_datetime: str = "",
+    live_class_link: str = "",
+    recorded_class_link: str = "",
+    materials_json: str = "[]",
+    assignment_title: str = "",
+    assignment_due_date: str = "",
+    assignment_link: str = "",
+    assignment_instructions: str = "",
+):
+    if not lesson or frappe.session.user == "Guest":
+        frappe.throw("No autorizado")
+
+    doc = frappe.get_doc("Course Lesson", lesson)
+    user = frappe.session.user
+    roles = frappe.get_roles(user)
+    is_instructor = frappe.db.exists(
+        "Course Instructor", {"parent": doc.course, "instructor": user}
+    )
+    if not (
+        is_instructor
+        or "Moderator" in roles
+        or "Course Creator" in roles
+        or "System Manager" in roles
+        or user == "Administrator"
+    ):
+        frappe.throw("Solo el profesor del curso puede configurar la sesión.")
+
+    doc.db_set("session_datetime", session_datetime or None)
+    doc.db_set("live_class_link", (live_class_link or "").strip())
+    doc.db_set("recorded_class_link", (recorded_class_link or "").strip())
+    doc.db_set("session_materials_json", materials_json or "[]")
+    doc.db_set("session_assignment_title", (assignment_title or "").strip())
+    doc.db_set("session_assignment_due_date", assignment_due_date or None)
+    doc.db_set("session_assignment_link", (assignment_link or "").strip())
+    doc.db_set("session_assignment_instructions", (assignment_instructions or "").strip())
+    frappe.db.commit()
+    return {"status": "saved"}
+
+
+@frappe.whitelist(allow_guest=True)
+def get_course_schedule(course: str):
+    if not course:
+        return []
+
+    import json
+    import re
+
+    chapters = frappe.get_all(
+        "Chapter Reference",
+        filters={"parent": course, "parenttype": "LMS Course"},
+        fields=["chapter", "idx"],
+        order_by="idx asc",
+    )
+
+    schedule = []
+    for ch_idx, ch_ref in enumerate(chapters, start=1):
+        ch_title = frappe.db.get_value("Course Chapter", ch_ref.chapter, "title") or f"Sesión {ch_idx}"
+        lesson_refs = frappe.get_all(
+            "Lesson Reference",
+            filters={"parent": ch_ref.chapter, "parenttype": "Course Chapter"},
+            fields=["lesson", "idx"],
+            order_by="idx asc",
+        )
+        for l_idx, l_ref in enumerate(lesson_refs, start=1):
+            l_doc = frappe.get_doc("Course Lesson", l_ref.lesson)
+            try:
+                mats = json.loads(getattr(l_doc, "session_materials_json", None) or "[]")
+            except Exception:
+                mats = []
+
+            materials_count = len(mats)
+            assignment_titles = []
+            quiz_titles = []
+
+            legacy_assign = getattr(l_doc, "session_assignment_title", "") or ""
+            if legacy_assign:
+                assignment_titles.append(legacy_assign)
+
+            # Analizar bloques reales del editor (content JSON)
+            raw_content = getattr(l_doc, "content", None) or ""
+            parsed_blocks = []
+            if raw_content:
+                try:
+                    parsed = json.loads(raw_content)
+                    if isinstance(parsed, dict):
+                        parsed_blocks = parsed.get("blocks") or []
+                except Exception:
+                    parsed_blocks = []
+
+            for blk in parsed_blocks:
+                btype = (blk.get("type") or "").lower()
+                bdata = blk.get("data") or {}
+                if btype in ("upload", "file", "attaches", "image"):
+                    if bdata.get("file_url") or bdata.get("url") or (bdata.get("file") or {}).get("url"):
+                        materials_count += 1
+                elif btype == "assignment":
+                    asg_id = bdata.get("assignment") or bdata.get("name") or bdata.get("id")
+                    if asg_id:
+                        title = frappe.db.get_value("LMS Assignment", asg_id, "title") or asg_id
+                        if title not in assignment_titles:
+                            assignment_titles.append(title)
+                elif btype == "quiz":
+                    qz_id = bdata.get("quiz") or bdata.get("name") or bdata.get("id")
+                    if qz_id:
+                        title = frappe.db.get_value("LMS Quiz", qz_id, "title") or qz_id
+                        if title not in quiz_titles:
+                            quiz_titles.append(title)
+
+            # Respaldo sobre body (Markdown / HTML) si no hubo bloques JSON
+            if not parsed_blocks:
+                body_txt = getattr(l_doc, "body", None) or ""
+                if body_txt:
+                    file_matches = re.findall(r'(/private/files/[^\s\)"\'>]+|/files/[^\s\)"\'>]+)', body_txt)
+                    materials_count += len(set(file_matches))
+                    for asg_id in re.findall(r'\{\{\s*Assignment\("([^"]+)"\)\s*\}\}', body_txt):
+                        title = frappe.db.get_value("LMS Assignment", asg_id, "title") or asg_id
+                        if title not in assignment_titles:
+                            assignment_titles.append(title)
+                    for qz_id in re.findall(r'\{\{\s*Quiz\("([^"]+)"\)\s*\}\}', body_txt):
+                        title = frappe.db.get_value("LMS Quiz", qz_id, "title") or qz_id
+                        if title not in quiz_titles:
+                            quiz_titles.append(title)
+
+            schedule.append(
+                {
+                    "lesson": l_doc.name,
+                    "lesson_number": f"{ch_idx}-{l_idx}",
+                    "chapter_title": ch_title,
+                    "title": l_doc.title,
+                    "session_datetime": str(getattr(l_doc, "session_datetime", "") or "")[:16],
+                    "live_class_link": getattr(l_doc, "live_class_link", "") or "",
+                    "recorded_class_link": getattr(l_doc, "recorded_class_link", "") or "",
+                    "materials_count": materials_count,
+                    "has_assignment": bool(assignment_titles),
+                    "assignment_title": ", ".join(assignment_titles),
+                    "quiz_title": ", ".join(quiz_titles),
+                    "assignment_due_date": str(getattr(l_doc, "session_assignment_due_date", "") or "")[:16],
+                }
+            )
+
+    return schedule
+
+
+@frappe.whitelist()
+def get_conferencing_providers():
+    if frappe.session.user == "Guest":
+        return {"zoom": [], "google_meet": [], "teams": {"configured": False}}
+
+    zoom_accounts = frappe.get_all(
+        "LMS Zoom Settings",
+        filters={"enabled": 1},
+        fields=["name", "account_name"],
+    )
+    meet_accounts = frappe.get_all(
+        "LMS Google Meet Settings",
+        filters={"enabled": 1},
+        fields=["name", "name", "google_calendar"],
+    )
+
+    conf = frappe.conf or {}
+    teams_configured = bool(
+        conf.get("teams_tenant_id")
+        and conf.get("teams_client_id")
+        and conf.get("teams_client_secret")
+        and conf.get("teams_organizer_user_id")
+    )
+
+    return {
+        "zoom": zoom_accounts,
+        "google_meet": meet_accounts,
+        "teams": {
+            "configured": teams_configured,
+            "tenant_id": conf.get("teams_tenant_id", ""),
+            "client_id": conf.get("teams_client_id", ""),
+            "organizer_user_id": conf.get("teams_organizer_user_id", ""),
+        },
+    }
+
+
+@frappe.whitelist()
+def save_teams_credentials(
+    tenant_id: str,
+    client_id: str,
+    client_secret: str,
+    organizer_user_id: str,
+):
+    user = frappe.session.user
+    roles = frappe.get_roles(user)
+    if not ("System Manager" in roles or "Moderator" in roles or user == "Administrator"):
+        frappe.throw("Solo un administrador o moderador puede configurar credenciales de Microsoft Teams.")
+
+    from frappe.installer import update_site_config
+
+    update_site_config("teams_tenant_id", (tenant_id or "").strip())
+    update_site_config("teams_client_id", (client_id or "").strip())
+    if (client_secret or "").strip():
+        update_site_config("teams_client_secret", client_secret.strip())
+    update_site_config("teams_organizer_user_id", (organizer_user_id or "").strip())
+    return {"status": "saved"}
+
+
+@frappe.whitelist()
+def generate_session_meeting_link(
+    lesson: str,
+    provider: str,
+    account_name: str = "",
+    session_datetime: str = "",
+    duration_minutes: int = 90,
+):
+    import json
+    from datetime import timedelta
+    import requests
+    from frappe.utils import cint, format_datetime, get_datetime, now_datetime
+
+    if not lesson or frappe.session.user == "Guest":
+        frappe.throw("No autorizado")
+
+    doc = frappe.get_doc("Course Lesson", lesson)
+    user = frappe.session.user
+    roles = frappe.get_roles(user)
+    is_instructor = frappe.db.exists(
+        "Course Instructor", {"parent": doc.course, "instructor": user}
+    )
+    if not (
+        is_instructor
+        or "Moderator" in roles
+        or "Course Creator" in roles
+        or "System Manager" in roles
+        or user == "Administrator"
+    ):
+        frappe.throw("Solo el profesor del curso puede generar enlaces de sala virtual.")
+
+    course_title = frappe.db.get_value("LMS Course", doc.course, "title") or doc.course
+    meeting_title = f"{course_title} - {doc.title}"
+    start_dt = get_datetime(session_datetime) if session_datetime else (now_datetime() + timedelta(hours=1))
+    duration = cint(duration_minutes) or 90
+    end_dt = start_dt + timedelta(minutes=duration)
+    timezone = frappe.db.get_system_setting("time_zone") or "America/Lima"
+
+    join_url = ""
+
+    if provider == "Zoom":
+        if not account_name:
+            first_zoom = frappe.get_all("LMS Zoom Settings", filters={"enabled": 1}, pluck="name", limit=1)
+            account_name = first_zoom[0] if first_zoom else ""
+        if not account_name:
+            frappe.throw("No hay una cuenta de Zoom habilitada. Configúrala en LMS Zoom Settings.")
+
+        from lms.lms.doctype.lms_batch.lms_batch import authenticate as zoom_authenticate
+
+        token = zoom_authenticate(account_name)
+        payload = {
+            "topic": meeting_title[:200],
+            "type": 2,
+            "start_time": format_datetime(start_dt, "yyyy-MM-ddTHH:mm:ss"),
+            "duration": duration,
+            "timezone": timezone,
+            "settings": {
+                "join_before_host": True,
+                "waiting_room": False,
+                "auto_recording": "none",
+            },
+        }
+        resp = requests.post(
+            "https://api.zoom.us/v2/users/me/meetings",
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            data=json.dumps(payload),
+            timeout=20,
+        )
+        if resp.status_code != 201:
+            frappe.throw(f"Error al crear reunión en Zoom ({resp.status_code}): {resp.text}")
+        join_url = resp.json().get("join_url", "")
+
+    elif provider == "Google Meet":
+        if not account_name:
+            first_meet = frappe.get_all("LMS Google Meet Settings", filters={"enabled": 1}, pluck="name", limit=1)
+            account_name = first_meet[0] if first_meet else ""
+        if not account_name:
+            frappe.throw("No hay una cuenta de Google Meet habilitada. Configúrala en LMS Google Meet Settings.")
+
+        meet_doc = frappe.get_doc("LMS Google Meet Settings", account_name)
+        if not meet_doc.enabled or not meet_doc.google_calendar:
+            frappe.throw("La cuenta de Google Meet seleccionada no está habilitada o no tiene un Google Calendar vinculado.")
+        if not frappe.db.get_value("Google Calendar", meet_doc.google_calendar, "google_calendar_id"):
+            frappe.db.set_value("Google Calendar", meet_doc.google_calendar, "google_calendar_id", "primary")
+            frappe.db.commit()
+        if False:
+            frappe.throw("La cuenta de Google Meet seleccionada no está habilitada o no tiene un Google Calendar vinculado.")
+
+        event = frappe.new_doc("Event")
+        event.update(
+            {
+                "doctype": "Event",
+                "subject": meeting_title[:140],
+                "event_type": "Public",
+                "starts_on": start_dt,
+                "ends_on": end_dt,
+                "sync_with_google_calendar": 1,
+                "google_calendar": meet_doc.google_calendar,
+                "add_video_conferencing": 1,
+            }
+        )
+        event.insert(ignore_permissions=True)
+        event.reload()
+        join_url = getattr(event, "google_meet_link", "") or ""
+        if not join_url:
+            frappe.throw("Google Calendar creó el evento pero no devolvió enlace de Google Meet. Verifica permisos de Google Calendar OAuth.")
+
+    elif provider == "Microsoft Teams":
+        conf = frappe.conf or {}
+        tenant_id = conf.get("teams_tenant_id")
+        client_id = conf.get("teams_client_id")
+        client_secret = conf.get("teams_client_secret")
+        organizer_id = conf.get("teams_organizer_user_id")
+
+        if not (tenant_id and client_id and client_secret and organizer_id):
+            frappe.throw("Faltan credenciales de Microsoft Teams (Tenant ID, Client ID, Client Secret y Organizer User ID).")
+
+        token_resp = requests.post(
+            f"https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token",
+            data={
+                "client_id": client_id,
+                "client_secret": client_secret,
+                "scope": "https://graph.microsoft.com/.default",
+                "grant_type": "client_credentials",
+            },
+            timeout=20,
+        )
+        if token_resp.status_code != 200:
+            frappe.throw(f"Error de autenticación con Microsoft Entra ID: {token_resp.text}")
+
+        access_token = token_resp.json().get("access_token")
+        start_iso = start_dt.strftime("%Y-%m-%dT%H:%M:%S-05:00")
+        end_iso = end_dt.strftime("%Y-%m-%dT%H:%M:%S-05:00")
+
+        graph_resp = requests.post(
+            f"https://graph.microsoft.com/v1.0/users/{organizer_id}/onlineMeetings",
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "startDateTime": start_iso,
+                "endDateTime": end_iso,
+                "subject": meeting_title[:200],
+            },
+            timeout=20,
+        )
+        if graph_resp.status_code not in (200, 201):
+            frappe.throw(f"Error al crear reunión en Microsoft Teams ({graph_resp.status_code}): {graph_resp.text}")
+
+        join_url = graph_resp.json().get("joinWebUrl", "")
+
+    else:
+        frappe.throw("Plataforma no soportada. Elige Zoom, Google Meet o Microsoft Teams.")
+
+    if not join_url:
+        frappe.throw(f"No se pudo obtener el enlace de reunión desde {provider}.")
+
+    formatted_dt = format_datetime(start_dt, "yyyy-MM-dd HH:mm")
+    doc.db_set("session_datetime", formatted_dt)
+    doc.db_set("live_class_link", join_url)
+    frappe.db.commit()
+
+    return {
+        "provider": provider,
+        "join_url": join_url,
+        "session_datetime": formatted_dt,
+    }
+
+
+# === CCOMUNES ACADEMIC, SCHOLARSHIP & CREDENTIAL ENGINE ===
+
+def ensure_ccomunes_academic_fields():
+    from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+    custom_fields = {
+        "LMS Course": [
+            {"fieldname": "course_start_date", "label": "Fecha de inicio del curso", "fieldtype": "Date", "insert_after": "published_on"},
+            {"fieldname": "course_end_date", "label": "Fecha de cierre del curso", "fieldtype": "Date", "insert_after": "course_start_date"},
+            {"fieldname": "academic_hours", "label": "Horas académicas", "fieldtype": "Int", "default": "12", "insert_after": "course_end_date"},
+            {"fieldname": "partner_institution_name", "label": "Institución co-organizadora / aliada", "fieldtype": "Data", "insert_after": "academic_hours"},
+            {"fieldname": "partner_logo", "label": "Logo institución aliada", "fieldtype": "Attach Image", "insert_after": "partner_institution_name"},
+            {"fieldname": "partner_representative_name", "label": "Representante institución aliada", "fieldtype": "Data", "insert_after": "partner_logo"},
+            {"fieldname": "partner_representative_role", "label": "Cargo representante aliado", "fieldtype": "Data", "insert_after": "partner_representative_name"},
+            {"fieldname": "partner_signature", "label": "Firma representante aliado", "fieldtype": "Attach Image", "insert_after": "partner_representative_role"},
+        ],
+        "LMS Enrollment": [
+            {"fieldname": "final_grade_vigesimal", "label": "Nota Final (0-20)", "fieldtype": "Float", "precision": "2", "insert_after": "progress"},
+            {"fieldname": "teacher_validated", "label": "Validado por docente", "fieldtype": "Check", "default": "0", "insert_after": "final_grade_vigesimal"},
+            {"fieldname": "academic_status", "label": "Estado académico", "fieldtype": "Select", "options": "En proceso\nAprobado\nAprobado con Mención Destacada\nDesaprobado", "default": "En proceso", "insert_after": "teacher_validated"},
+            {"fieldname": "attended_sessions_count", "label": "Sesiones cumplidas", "fieldtype": "Int", "default": "0", "insert_after": "academic_status"},
+            {"fieldname": "total_sessions_count", "label": "Total sesiones programadas", "fieldtype": "Int", "default": "0", "insert_after": "attended_sessions_count"},
+            {"fieldname": "participation_percentage", "label": "Participación (%)", "fieldtype": "Float", "precision": "1", "insert_after": "total_sessions_count"},
+            {"fieldname": "issued_document_type", "label": "Documento emitido", "fieldtype": "Select", "options": "Ninguno\nConstancia de Participación\nConstancia de Aprobación\nCertificado", "default": "Ninguno", "insert_after": "participation_percentage"},
+            {"fieldname": "scholarship_used_type", "label": "Beca aplicada en matrícula", "fieldtype": "Select", "options": "Ninguna\nSemibeca 50%\nBeca Integral 100%", "default": "Ninguna", "insert_after": "issued_document_type"},
+        ],
+        "LMS Certificate": [
+            {"fieldname": "document_type", "label": "Tipo de credencial", "fieldtype": "Select", "options": "Certificado\nConstancia de Aprobación\nConstancia de Participación", "default": "Certificado", "insert_after": "course_title"},
+            {"fieldname": "final_grade", "label": "Nota final (0-20)", "fieldtype": "Float", "precision": "2", "insert_after": "document_type"},
+            {"fieldname": "is_distinguished", "label": "Mención Destacada (>=18)", "fieldtype": "Check", "default": "0", "insert_after": "final_grade"},
+            {"fieldname": "verification_code", "label": "Código de verificación", "fieldtype": "Data", "insert_after": "is_distinguished"},
+            {"fieldname": "course_start_date", "label": "Fecha de inicio", "fieldtype": "Date", "insert_after": "verification_code"},
+            {"fieldname": "course_end_date", "label": "Fecha de cierre", "fieldtype": "Date", "insert_after": "course_start_date"},
+            {"fieldname": "academic_hours", "label": "Horas académicas", "fieldtype": "Int", "default": "12", "insert_after": "course_end_date"},
+            {"fieldname": "partner_institution_name", "label": "Institución aliada", "fieldtype": "Data", "insert_after": "academic_hours"},
+            {"fieldname": "partner_logo", "label": "Logo institución aliada", "fieldtype": "Attach Image", "insert_after": "partner_institution_name"},
+            {"fieldname": "partner_representative_name", "label": "Representante aliado", "fieldtype": "Data", "insert_after": "partner_logo"},
+            {"fieldname": "partner_representative_role", "label": "Cargo representante aliado", "fieldtype": "Data", "insert_after": "partner_representative_name"},
+            {"fieldname": "partner_signature", "label": "Firma representante aliado", "fieldtype": "Attach Image", "insert_after": "partner_representative_role"},
+        ],
+    }
+    create_custom_fields(custom_fields, update=True)
+    frappe.db.commit()
+
+
+def _compute_session_participation(course: str, member: str, manual_attended=None):
+    import json, re
+    chapters = frappe.get_all(
+        "Chapter Reference",
+        filters={"parent": course, "parenttype": "LMS Course"},
+        fields=["chapter", "idx"],
+        order_by="idx asc",
+    )
+    lesson_rows = []
+    for ch in chapters:
+        lrefs = frappe.get_all(
+            "Lesson Reference",
+            filters={"parent": ch.chapter, "parenttype": "Course Chapter"},
+            fields=["lesson", "idx"],
+            order_by="idx asc",
+        )
+        for lr in lrefs:
+            lesson_rows.append(lr.lesson)
+
+    total_sessions = len(lesson_rows)
+    if total_sessions == 0:
+        total_sessions = max(1, len(chapters))
+
+    completed_sessions = 0
+    for lesson_name in lesson_rows:
+        has_progress = frappe.db.exists(
+            "LMS Course Progress",
+            {"lesson": lesson_name, "member": member, "status": "Complete"},
+        )
+        has_assignment_done = False
+        l_doc = frappe.get_doc("Course Lesson", lesson_name)
+        asg_ids = []
+        raw_content = getattr(l_doc, "content", None) or ""
+        if raw_content:
+            try:
+                parsed = json.loads(raw_content)
+                for blk in (parsed.get("blocks") or []):
+                    if (blk.get("type") or "").lower() == "assignment":
+                        aid = (blk.get("data") or {}).get("assignment")
+                        if aid:
+                            asg_ids.append(aid)
+            except Exception:
+                pass
+        body_txt = getattr(l_doc, "body", None) or ""
+        asg_ids.extend(re.findall(r'\{\{\s*Assignment\("([^"]+)"\)\s*\}\}', body_txt))
+        for aid in set(asg_ids):
+            if frappe.db.exists("LMS Assignment Submission", {"assignment": aid, "member": member}):
+                has_assignment_done = True
+                break
+
+        if has_progress or has_assignment_done:
+            completed_sessions += 1
+
+    if manual_attended is not None and manual_attended >= 0:
+        completed_sessions = min(total_sessions, int(manual_attended))
+
+    pct = round((completed_sessions / total_sessions) * 100.0, 1) if total_sessions else 0.0
+    return completed_sessions, total_sessions, pct
+
+
+def _determine_ccomunes_credential(total_sessions: int, final_grade: float, participation_pct: float):
+    is_approved = final_grade >= 12.5
+    is_distinguished = final_grade >= 18.0
+
+    if is_approved:
+        academic_status = "Aprobado con Mención Destacada" if is_distinguished else "Aprobado"
+        if total_sessions >= 4:
+            doc_type = "Certificado"
+        else:
+            doc_type = "Constancia de Aprobación"
+    else:
+        if participation_pct >= 50.0:
+            academic_status = "En proceso" if final_grade == 0 else "Desaprobado"
+            doc_type = "Constancia de Participación"
+        else:
+            academic_status = "Desaprobado"
+            doc_type = "Ninguno"
+
+    return academic_status, doc_type, is_distinguished
+
+
+@frappe.whitelist()
+def validate_grade_and_issue_credential(
+    course: str,
+    member: str,
+    final_grade: float,
+    attended_sessions=None,
+    scholarship_used_type: str = "Ninguna",
+):
+    user = frappe.session.user
+    roles = frappe.get_roles(user)
+    if not any(r in roles for r in ("System Manager", "Moderator", "Course Creator", "Evaluator")) and user != "Administrator":
+        frappe.throw("Solo un docente, evaluador o administrador puede validar notas finales.")
+
+    grade_val = max(0.0, min(20.0, float(final_grade or 0.0)))
+    enrollment_name = frappe.db.get_value("LMS Enrollment", {"course": course, "member": member}, "name")
+    if not enrollment_name:
+        frappe.throw("El estudiante no está matriculado en este curso.")
+
+    attended_count, total_sessions, participation_pct = _compute_session_participation(
+        course, member, int(attended_sessions) if attended_sessions not in (None, "") else None
+    )
+    academic_status, doc_type, is_distinguished = _determine_ccomunes_credential(
+        total_sessions, grade_val, participation_pct
+    )
+
+    enr = frappe.get_doc("LMS Enrollment", enrollment_name)
+    enr.final_grade_vigesimal = grade_val
+    enr.teacher_validated = 1
+    enr.academic_status = academic_status
+    enr.attended_sessions_count = attended_count
+    enr.total_sessions_count = total_sessions
+    enr.participation_percentage = participation_pct
+    enr.issued_document_type = doc_type
+    if scholarship_used_type:
+        enr.scholarship_used_type = scholarship_used_type
+    if grade_val >= 12.5:
+        enr.progress = 100
+    enr.save(ignore_permissions=True)
+
+    cert_name = None
+    if doc_type != "Ninguno":
+        course_doc = frappe.get_doc("LMS Course", course)
+        member_full_name = frappe.db.get_value("User", member, "full_name") or member
+        existing_cert = frappe.db.get_value(
+            "LMS Certificate",
+            {"course": course, "member": member},
+            "name",
+        )
+        if existing_cert:
+            cert_doc = frappe.get_doc("LMS Certificate", existing_cert)
+        else:
+            cert_doc = frappe.new_doc("LMS Certificate")
+            cert_doc.course = course
+            cert_doc.member = member
+            cert_doc.issue_date = frappe.utils.nowdate()
+
+        cert_doc.member_name = member_full_name
+        cert_doc.course_title = course_doc.title
+        cert_doc.published = 1
+        cert_doc.evaluator = user
+        cert_doc.evaluator_name = "Benjamin Ronaldo Bazan Joaquin"
+        cert_doc.document_type = doc_type
+        cert_doc.final_grade = grade_val
+        cert_doc.is_distinguished = 1 if is_distinguished else 0
+        if not getattr(cert_doc, "verification_code", None):
+            import hashlib
+            raw_hash = hashlib.sha256(f"{course}:{member}:{frappe.utils.now()}".encode()).hexdigest()[:10].upper()
+            cert_doc.verification_code = f"CC-{raw_hash}"
+        cert_doc.course_start_date = getattr(course_doc, "course_start_date", None) or cert_doc.issue_date
+        cert_doc.course_end_date = getattr(course_doc, "course_end_date", None) or cert_doc.issue_date
+        cert_doc.academic_hours = getattr(course_doc, "academic_hours", None) or (total_sessions * 3)
+        cert_doc.partner_institution_name = getattr(course_doc, "partner_institution_name", "") or ""
+        cert_doc.partner_logo = getattr(course_doc, "partner_logo", "") or ""
+        cert_doc.partner_representative_name = getattr(course_doc, "partner_representative_name", "") or ""
+        cert_doc.partner_representative_role = getattr(course_doc, "partner_representative_role", "") or ""
+        cert_doc.partner_signature = getattr(course_doc, "partner_signature", "") or ""
+        cert_doc.save(ignore_permissions=True)
+        cert_name = cert_doc.name
+
+        frappe.db.set_value("LMS Enrollment", enrollment_name, "certificate", cert_name)
+
+    frappe.db.commit()
+    return {
+        "enrollment": enrollment_name,
+        "final_grade_vigesimal": grade_val,
+        "academic_status": academic_status,
+        "attended_sessions_count": attended_count,
+        "total_sessions_count": total_sessions,
+        "participation_percentage": participation_pct,
+        "issued_document_type": doc_type,
+        "is_distinguished": is_distinguished,
+        "certificate": cert_name,
+    }
+
+
+@frappe.whitelist()
+def get_course_academic_roster(course: str):
+    enrollments = frappe.get_all(
+        "LMS Enrollment",
+        filters={"course": course},
+        fields=[
+            "name", "member", "member_name", "progress",
+            "final_grade_vigesimal", "teacher_validated", "academic_status",
+            "attended_sessions_count", "total_sessions_count",
+            "participation_percentage", "issued_document_type",
+            "scholarship_used_type", "certificate",
+        ],
+        order_by="member_name asc",
+    )
+    for row in enrollments:
+        if not row.get("total_sessions_count"):
+            att, tot, pct = _compute_session_participation(course, row["member"])
+            row["attended_sessions_count"] = att
+            row["total_sessions_count"] = tot
+            row["participation_percentage"] = pct
+        if row.get("certificate"):
+            row["verification_code"] = frappe.db.get_value("LMS Certificate", row["certificate"], "verification_code")
+    return enrollments
+
+
+@frappe.whitelist()
+def get_student_achievements_dashboard(member=None):
+    target = member or frappe.session.user
+    if target == "Guest":
+        return {}
+
+    user_doc = frappe.get_doc("User", target)
+    enrollments = frappe.get_all(
+        "LMS Enrollment",
+        filters={"member": target},
+        fields=[
+            "name", "course", "progress", "final_grade_vigesimal",
+            "teacher_validated", "academic_status", "attended_sessions_count",
+            "total_sessions_count", "participation_percentage",
+            "issued_document_type", "scholarship_used_type", "certificate", "creation",
+        ],
+        order_by="creation desc",
+    )
+
+    courses_list = []
+    achievements = []
+    paid_approved_regular = 0
+    semi_scholarship_course_approved = False
+    paid_approved_after_semi = 0
+
+    for enr in enrollments:
+        c_info = frappe.db.get_value(
+            "LMS Course",
+            enr["course"],
+            ["title", "image", "paid_course", "course_price", "course_start_date", "course_end_date", "academic_hours"],
+            as_dict=True,
+        ) or {}
+        grade = float(enr.get("final_grade_vigesimal") or 0.0)
+        validated = bool(enr.get("teacher_validated"))
+        progress = float(enr.get("progress") or 0.0)
+        status = enr.get("academic_status") or "En proceso"
+        if not validated and progress < 100:
+            status = "En proceso"
+
+        is_concluded = validated or progress >= 100
+        is_approved = validated and grade >= 12.5
+        is_distinguished = validated and grade >= 18.0
+        is_failed = validated and grade < 12.5
+
+        if is_approved and c_info.get("paid_course"):
+            used_sch = enr.get("scholarship_used_type") or "Ninguna"
+            if used_sch == "Semibeca 50%":
+                semi_scholarship_course_approved = True
+            else:
+                paid_approved_regular += 1
+                if semi_scholarship_course_approved:
+                    paid_approved_after_semi += 1
+
+        cert_data = None
+        if enr.get("certificate"):
+            cert_data = frappe.db.get_value(
+                "LMS Certificate",
+                enr["certificate"],
+                ["name", "document_type", "issue_date", "verification_code", "final_grade", "is_distinguished"],
+                as_dict=True,
+            )
+
+        courses_list.append({
+            "enrollment": enr["name"],
+            "course": enr["course"],
+            "course_title": c_info.get("title") or enr["course"],
+            "course_image": c_info.get("image") or "",
+            "paid_course": bool(c_info.get("paid_course")),
+            "progress": progress,
+            "final_grade": grade,
+            "teacher_validated": validated,
+            "academic_status": status,
+            "is_concluded": is_concluded,
+            "is_approved": is_approved,
+            "is_distinguished": is_distinguished,
+            "is_failed": is_failed,
+            "attended_sessions": enr.get("attended_sessions_count") or 0,
+            "total_sessions": enr.get("total_sessions_count") or 0,
+            "participation_percentage": enr.get("participation_percentage") or 0,
+            "issued_document_type": enr.get("issued_document_type") or "Ninguno",
+            "scholarship_used_type": enr.get("scholarship_used_type") or "Ninguna",
+            "certificate": cert_data,
+        })
+
+        if is_approved:
+            achievements.append({
+                "id": f"ACH-APR-{enr['name']}",
+                "badge_type": "destacado" if is_distinguished else "aprobado",
+                "title": f"Mención Destacada ({grade:.1f}/20)" if is_distinguished else f"Curso Aprobado ({grade:.1f}/20)",
+                "course_title": c_info.get("title") or enr["course"],
+                "issued_on": str(enr.get("creation") or "")[:10],
+            })
+
+    certificates = frappe.get_all(
+        "LMS Certificate",
+        filters={"member": target},
+        fields=[
+            "name", "course", "course_title", "document_type", "issue_date",
+            "final_grade", "is_distinguished", "verification_code",
+            "course_start_date", "course_end_date", "academic_hours",
+            "partner_institution_name",
+        ],
+        order_by="issue_date desc",
+    )
+
+    semi_unlocked = paid_approved_regular >= 3
+    full_unlocked = semi_scholarship_course_approved and (paid_approved_after_semi >= 2 or paid_approved_regular >= 5)
+
+    import hashlib
+    base_code = hashlib.md5(target.encode()).hexdigest()[:6].upper()
+    scholarships = [
+        {
+            "id": "SEMIBECA-50",
+            "title": "Semibeca Ccomunes (50% de descuento)",
+            "description": "Otorgada automáticamente al concluir y aprobar 3 cursos de pago en la plataforma. Aplicable a cualquier curso posterior.",
+            "unlocked": semi_unlocked,
+            "current": min(3, paid_approved_regular),
+            "required": 3,
+            "code": f"CC-SEMI50-{base_code}" if semi_unlocked else "",
+            "discount_percent": 50,
+        },
+        {
+            "id": "BECA-100",
+            "title": "Beca Integral Ccomunes (100% de descuento)",
+            "description": "Otorgada automáticamente al aprobar el curso cursado con Semibeca y 2 cursos de pago adicionales.",
+            "unlocked": full_unlocked,
+            "current": (1 if semi_scholarship_course_approved else 0) + min(2, paid_approved_after_semi),
+            "required": 3,
+            "code": f"CC-BECA100-{base_code}" if full_unlocked else "",
+            "discount_percent": 100,
+        },
+    ]
+
+    return {
+        "student": {
+            "name": user_doc.name,
+            "full_name": user_doc.full_name,
+            "user_image": user_doc.user_image,
+        },
+        "summary": {
+            "total": len(courses_list),
+            "concluded": sum(1 for c in courses_list if c["is_concluded"]),
+            "in_progress": sum(1 for c in courses_list if not c["is_concluded"]),
+            "approved": sum(1 for c in courses_list if c["is_approved"]),
+            "distinguished": sum(1 for c in courses_list if c["is_distinguished"]),
+            "failed": sum(1 for c in courses_list if c["is_failed"]),
+            "certificates_count": len(certificates),
+            "achievements_count": len(achievements),
+        },
+        "courses": courses_list,
+        "certificates": certificates,
+        "achievements": achievements,
+        "scholarships": scholarships,
+    }
+
+
+@frappe.whitelist(allow_guest=True)
+def render_ccomunes_credential(certificate: str):
+    doc = frappe.get_doc("LMS Certificate", certificate)
+    doc_type = (getattr(doc, "document_type", None) or "Certificado").strip()
+    is_certificado = doc_type.lower() == "certificado"
+    heading_title = doc_type.upper()
+    recipient_prefix = "A nombre de:" if is_certificado else "Otorgada a:"
+
+    start_fmt = frappe.utils.formatdate(getattr(doc, "course_start_date", None) or doc.issue_date, "dd 'de' MMMM 'del' yyyy")
+    end_fmt = frappe.utils.formatdate(getattr(doc, "course_end_date", None) or doc.issue_date, "dd 'de' MMMM 'del' yyyy")
+    issue_fmt = frappe.utils.formatdate(doc.issue_date, "dd 'de' MMMM 'del' yyyy")
+    hours = getattr(doc, "academic_hours", None) or 12
+    grade = float(getattr(doc, "final_grade", None) or 0.0)
+    is_distinguished = bool(getattr(doc, "is_distinguished", 0))
+    ver_code = getattr(doc, "verification_code", None) or doc.name
+
+    partner_name = (getattr(doc, "partner_institution_name", "") or "").strip()
+    partner_logo = (getattr(doc, "partner_logo", "") or "").strip()
+    partner_rep = (getattr(doc, "partner_representative_name", "") or "").strip()
+    partner_role = (getattr(doc, "partner_representative_role", "") or "").strip()
+    partner_sig = (getattr(doc, "partner_signature", "") or "").strip()
+
+    if is_certificado:
+        body_text = (
+            f"Por haber concluido y aprobado satisfactoriamente el curso <strong>“{doc.course_title}”</strong>, "
+            f"organizado por el <strong>Colectivo Comunitario de Estudiantes de Psicología – Ccomunes</strong>"
+            f"{f' en co-organización con <strong>{partner_name}</strong>' if partner_name else ''}, "
+            f"desarrollado del {start_fmt} al {end_fmt} con una duración de <strong>{hours} horas académicas</strong>"
+            f"{f', obteniendo una calificación final de <strong>{grade:.1f} / 20</strong>' if grade >= 12.5 else ''}"
+            f"{' con <strong>MENCIÓN DESTACADA</strong>' if is_distinguished else ''}."
+        )
+    elif "aprobación" in doc_type.lower():
+        body_text = (
+            f"Por haber concluido y aprobado satisfactoriamente la actividad formativa <strong>“{doc.course_title}”</strong>, "
+            f"organizada por el <strong>Colectivo Comunitario de Estudiantes de Psicología – Ccomunes</strong>"
+            f"{f' en co-organización con <strong>{partner_name}</strong>' if partner_name else ''}, "
+            f"desarrollada del {start_fmt} al {end_fmt} con una duración de <strong>{hours} horas académicas</strong>"
+            f"{f', alcanzando una nota final de <strong>{grade:.1f} / 20</strong>' if grade >= 12.5 else ''}."
+        )
+    else:
+        body_text = (
+            f"Por haber participado activamente en el programa <strong>“{doc.course_title}”</strong>, "
+            f"organizado por el <strong>Colectivo Comunitario de Estudiantes de Psicología – Ccomunes</strong>"
+            f"{f' junto a <strong>{partner_name}</strong>' if partner_name else ''}, "
+            f"realizado del {start_fmt} al {end_fmt} con una duración de <strong>{hours} horas académicas</strong>."
+        )
+
+    partner_logo_html = f'<img src="{partner_logo}" alt="{partner_name}" style="height:68px;object-fit:contain;" />' if partner_logo else (
+        f'<div style="font-weight:800;color:#0F2744;font-size:14px;border:1.5px solid #cbd5e1;padding:8px 14px;border-radius:10px;">{partner_name}</div>' if partner_name else ""
+    )
+
+    partner_sig_html = ""
+    if partner_rep:
+        sig_img = f'<img src="{partner_sig}" style="height:56px;object-fit:contain;margin-bottom:4px;" />' if partner_sig else '<div style="height:56px;"></div>'
+        partner_sig_html = (
+            f'<div style="text-align:center;min-width:240px;">'
+            f'{sig_img}'
+            f'<div style="border-top:1.5px solid #1e293b;padding-top:6px;font-weight:700;font-size:13px;color:#0f172a;">{partner_rep}</div>'
+            f'<div style="font-size:11px;color:#475569;">{partner_role or partner_name}</div>'
+            f'</div>'
+        )
+
+    distinguished_ribbon = (
+        '<div style="display:inline-block;margin-top:8px;padding:4px 14px;border-radius:999px;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;font-size:12px;font-weight:800;letter-spacing:0.06em;">★ MENCIÓN DESTACADA (≥ 18/20)</div>'
+        if is_distinguished else ""
+    )
+
+    html = f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>{heading_title} - {doc.member_name}</title>
+<style>
+  @page {{ size: A4 landscape; margin: 0; }}
+  body {{ margin: 0; padding: 24px; background: #f1f5f9; font-family: 'Georgia', 'Times New Roman', serif; display: flex; flex-direction: column; align-items: center; }}
+  .toolbar {{ margin-bottom: 16px; display: flex; gap: 12px; font-family: system-ui, sans-serif; }}
+  .btn {{ background: #116728; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; }}
+  .btn:hover {{ background: #0d5220; }}
+  .sheet {{
+    width: 1040px; min-height: 720px; background: #ffffff; position: relative; box-sizing: border-box;
+    padding: 42px 58px; border: 10px solid #1b6b78; outline: 3px solid #d97706; outline-offset: -18px;
+    box-shadow: 0 20px 50px rgba(15,23,42,0.15); display: flex; flex-direction: column; justify-content: space-between;
+  }}
+  .header-logos {{ display: flex; justify-content: space-between; align-items: center; }}
+  .ccomunes-brand {{ display: flex; align-items: center; gap: 12px; }}
+  .ccomunes-title {{ font-family: system-ui, sans-serif; font-weight: 900; font-size: 28px; color: #4a2511; letter-spacing: -0.03em; line-height: 1; }}
+  .ccomunes-sub {{ font-family: system-ui, sans-serif; font-size: 9.5px; font-weight: 700; color: #d97706; letter-spacing: 0.08em; margin-top: 3px; }}
+  .doc-title {{ text-align: center; font-family: system-ui, sans-serif; font-size: 36px; font-weight: 900; color: #0F2744; letter-spacing: 0.06em; margin: 14px 0 4px; }}
+  .recipient-label {{ text-align: center; font-size: 18px; color: #334155; margin-top: 6px; }}
+  .recipient-name {{ text-align: center; font-size: 34px; font-weight: 700; color: #111827; border-bottom: 2px solid #cbd5e1; display: inline-block; padding: 4px 36px 8px; margin: 6px auto 12px; }}
+  .body-copy {{ text-align: center; font-size: 16.5px; line-height: 1.65; color: #1e293b; max-width: 840px; margin: 0 auto; }}
+  .date-line {{ text-align: right; font-size: 14px; color: #334155; margin-top: 14px; }}
+  .signatures {{ display: flex; justify-content: space-around; align-items: flex-end; margin-top: 18px; }}
+  .footer-meta {{ display: flex; justify-content: space-between; align-items: center; font-family: system-ui, sans-serif; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 8px; margin-top: 14px; }}
+  @media print {{
+    body {{ background: #fff; padding: 0; }}
+    .toolbar {{ display: none; }}
+    .sheet {{ box-shadow: none; width: 100%; height: 100vh; }}
+  }}
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="btn" onclick="window.print()">🖨️ Imprimir o Guardar como PDF</button>
+  </div>
+  <div class="sheet">
+    <div class="header-logos">
+      <div class="ccomunes-brand">
+        <svg width="64" height="52" viewBox="0 0 120 95" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 54L46 16L62 36L78 16L104 54" stroke="#4a2511" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 56C25 84 62 90 66 64C48 54 28 52 12 56Z" fill="#15803d"/>
+          <path d="M108 56C95 84 58 90 54 64C72 54 92 52 108 56Z" fill="#65a30d"/>
+          <rect x="33" y="42" width="14" height="12" fill="#4a2511"/><polygon points="30,42 40,34 50,42" fill="#ea580c"/>
+          <rect x="53" y="46" width="14" height="12" fill="#4a2511"/><polygon points="50,46 60,38 70,46" fill="#ea580c"/>
+          <rect x="73" y="42" width="14" height="12" fill="#4a2511"/><polygon points="70,42 80,34 90,42" fill="#ea580c"/>
+        </svg>
+        <div>
+          <div class="ccomunes-title">ccomunes</div>
+          <div class="ccomunes-sub">COLECTIVO COMUNITARIO DE ESTUDIANTES DE PSICOLOGÍA</div>
+        </div>
+      </div>
+      <div>{partner_logo_html}</div>
+    </div>
+
+    <div style="text-align:center;">
+      <div class="doc-title">{heading_title}</div>
+      {distinguished_ribbon}
+      <div class="recipient-label">{recipient_prefix}</div>
+      <div class="recipient-name">{doc.member_name}</div>
+      <div class="body-copy">{body_text}</div>
+      <div class="date-line">Perú, {issue_fmt}</div>
+    </div>
+
+    <div>
+      <div class="signatures">
+        <div style="text-align:center;min-width:250px;">
+          <svg width="150" height="56" viewBox="0 0 220 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:2px;">
+            <path d="M28 62 C36 22, 58 10, 64 24 C68 34, 42 42, 36 44 C56 42, 74 48, 62 60 C52 68, 32 64, 44 54 C64 40, 120 22, 188 12" stroke="#1e3a8a" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M72 48 C84 36, 92 52, 104 42 C114 34, 122 50, 136 40" stroke="#1e3a8a" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M32 72 L176 46" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div style="border-top:1.5px solid #1e293b;padding-top:6px;font-weight:700;font-size:13px;color:#0f172a;">Benjamin Ronaldo Bazan Joaquin</div>
+          <div style="font-size:11px;color:#475569;">Presidente Colectivo Ccomunes</div>
+        </div>
+        {partner_sig_html}
+      </div>
+
+      <div class="footer-meta">
+        <span>Registro institucional validado automáticamente por Ccomunes</span>
+        <span>Código de verificación: <strong>{ver_code}</strong></span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>"""
+    frappe.response["type"] = "page"
+    frappe.response["content"] = html
+    return html

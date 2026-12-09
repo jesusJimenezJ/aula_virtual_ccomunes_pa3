@@ -1,4 +1,4 @@
-<template>
+﻿<template>
 	<div class="m-5 pb-10">
 		<div class="flex flex-col md:flex-row justify-between w-full">
 			<div class="md:w-2/3 min-w-0">
@@ -36,7 +36,7 @@
 		<div v-if="courses.data?.length">
 			<div class="flex items-center mt-10">
 				<h2 class="text-3xl-semibold text-ink-gray-9">
-					{{ __('Courses') }}
+					{{ 'Cursos asignados a este grupo' }}
 				</h2>
 			</div>
 			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-5">
@@ -88,3 +88,4 @@ const courses = createResource({
 	auto: true,
 })
 </script>
+

@@ -491,7 +491,8 @@ export const routes = [
 		component: () => import('@/pages/Forms/MemberForm.vue'),
 		props: true,
 	},
-	{
+	{ path: '/manual-docente', name: 'TeacherManual', component: () => import('@/pages/TeacherManual.vue') },
+        {
 		path: '/:pathMatch(.*)*',
 		name: 'NotFound',
 		component: () => import('@/pages/NotFound.vue'),

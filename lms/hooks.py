@@ -430,3 +430,4 @@ standard_sidebar_items = [
 	{"name1": "assignments", "is_standard": 1, "item_type": "Built-in"},
 	{"name1": "programming_exercises", "is_standard": 1, "item_type": "Built-in"},
 ]
+

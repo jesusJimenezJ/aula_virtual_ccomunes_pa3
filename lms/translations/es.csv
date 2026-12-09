@@ -1,4 +1,4 @@
-﻿Chapter,Capítulo,
+﻿Chapter,Sesión,
 Lesson,Lección,
 Quiz,Cuestionario,
 Interest,Interés,
@@ -153,7 +153,7 @@ Assessment,Evaluación
 Assessment Name,Nombre de la evaluación
 Assessment Type,Tipo de evaluación
 Assessment added successfully,Evaluación añadida correctamente
-Assessment {0} has already been added to this batch.,La evaluación {0} ya se ha añadido a este lote.
+Assessment {0} has already been added to this batch.,La evaluación {0} ya se ha añadido a este grupo.
 Assessments,Evaluaciones
 Assign,Asignar
 Assignment,Tarea
@@ -178,16 +178,16 @@ Badge Description,Descripción de la insignia
 Badge Image,Imagen de la insignia
 Batch,Lote
 Batch Confirmation Template,Plantilla de confirmación de lote
-Batch Course,Curso del lote
-Batch Details,Detalles del lote
-Batch Details Raw,Detalles del lote en bruto
+Batch Course,Curso del grupo
+Batch Details,Detalles del grupo
+Batch Details Raw,Detalles del grupo en bruto
 Batch Evaluator,Evaluador de lote
-Batch Name,Nombre del lote
+Batch Name,Nombre del grupo
 Batch Settings,Configuración de lotes
-Batch Start Date,Fecha de inicio del lote
-Batch Start Date:,Fecha de inicio del lote:
-Batch Title,Título del lote
-Batch end date cannot be before the batch start date,La fecha de fin del lote no puede ser anterior a su fecha de inicio
+Fecha de inicio del grupo,Fecha de inicio del grupo
+Fecha de inicio del grupo:,Fecha de inicio del grupo:
+Batch Title,Título del grupo
+Fecha de finalización del grupo cannot be before the Fecha de inicio del grupo,La fecha de fin del grupo no puede ser anterior a su fecha de inicio
 Batch:,Lote:
 Batches,Lotes
 Best Regards,Un saludo
@@ -289,7 +289,7 @@ Course Progress Summary,Resumen del progreso del curso
 Course Settings,Configuración del curso
 Course Stats,Estadísticas del curso
 Course Title,Título del curso
-Course {0} has already been added to this batch.,El curso {0} ya se ha añadido a este lote.
+Course {0} has already been added to this batch.,El curso {0} ya se ha añadido a este grupo.
 Courses,Cursos
 Courses Completed,Cursos completados
 Courses deleted successfully,Cursos eliminados correctamente
@@ -372,7 +372,7 @@ Evaluation,Evaluación
 Evaluation Details,Detalles de evaluación
 Evaluation End Date,Fecha de fin de la evaluación
 Evaluation Request,Solicitud de evaluación
-Evaluation end date cannot be less than the batch end date.,La fecha de fin de la evaluación no puede ser anterior a la fecha de fin del lote.
+Evaluation end date cannot be less than the Fecha de finalización del grupo.,La fecha de fin de la evaluación no puede ser anterior a la fecha de fin del grupo.
 Evaluation saved successfully,Evaluación guardada correctamente
 Evaluator,Evaluador
 Evaluator Name,Nombre del evaluador
@@ -681,7 +681,7 @@ PAN,PAN
 PAN Number,Número PAN
 PDF,PDF
 Page not found,Página no encontrada
-Paid Batch,Lote de pago
+Grupo con arancel,Grupo con arancel
 Paid Course,Curso de pago
 Part Time,Jornada parcial
 Partially Complete,Parcialmente completado
@@ -806,10 +806,10 @@ Role,Rol
 Role Preference,Preferencia de rol
 Roles,Roles
 Route,Ruta
-Row #{0} Date cannot be outside the batch duration.,Fila #{0}: la fecha no puede quedar fuera de la duración del lote.
-Row #{0} End time cannot be outside the batch duration.,Fila #{0}: la hora de fin no puede quedar fuera de la duración del lote.
+Row #{0} Date cannot be outside the batch duration.,Fila #{0}: la fecha no puede quedar fuera de la duración del grupo.
+Row #{0} End time cannot be outside the batch duration.,Fila #{0}: la hora de fin no puede quedar fuera de la duración del grupo.
 Row #{0} Start time cannot be greater than or equal to end time.,Fila #{0}: la hora de inicio no puede ser posterior o igual a la hora de fin.
-Row #{0} Start time cannot be outside the batch duration.,Fila #{0}: la hora de inicio no puede quedar fuera de la duración del lote.
+Row #{0} Start time cannot be outside the batch duration.,Fila #{0}: la hora de inicio no puede quedar fuera de la duración del grupo.
 Rows {0} have the duplicate questions.,Las filas {0} tienen preguntas duplicadas.
 Running,En ejecución
 Saturday,Sábado
@@ -837,7 +837,7 @@ Setting up,Configurando
 Settings,Configuración
 Share on,Compartir en
 Short Introduction,Breve introducción
-Short description of the batch,Breve descripción del lote
+Short description of the batch,Breve descripción del grupo
 Show Answer,Mostrar respuesta
 Show Answers,Mostrar respuestas
 Show Submission History,Mostrar historial de entregas
@@ -874,7 +874,7 @@ Status/Score,Estado/Puntuación
 Student,Estudiante
 Student enrolled successfully,Estudiante matriculado correctamente.
 Students,Estudiantes
-Students will be enrolled in a paid batch once they complete the payment,Los estudiantes se inscribirán en un lote de pago una vez que completen el pago
+Students will be enrolled in a Grupo con arancel once they complete the payment,Los estudiantes se inscribirán en un Grupo con arancel una vez que completen el pago
 Subject,Asunto
 Subject is required,El asunto es obligatorio
 Submission,Entrega
@@ -902,9 +902,9 @@ The status of your application has changed.,El estado de tu solicitud ha cambiad
 "The stored {0} of this lesson could not be read, so the editor is showing it as empty. It is left untouched and will not be overwritten; anything else you edit still saves. Reload the page; if it still fails, restore the lesson from its version history in Desk.","No se pudo leer el {0} guardado de esta lección, por eso el editor lo muestra vacío. El contenido se conserva y no se sobrescribirá; los demás cambios se guardarán normalmente. Recarga la página. Si el problema continúa, restaura la lección desde su historial de versiones en Desk."
 Theme,Tema
 There are no chapters in this course. Create and manage chapters from here.,No hay capítulos en este curso. Crea y gestiona capítulos desde aquí.
-There are no seats available in this batch.,No hay plazas disponibles en este lote.
+There are no seats available in this batch.,No hay plazas disponibles en este grupo.
 There are no {0} on this site.,No hay {0} en este sitio.
-These customisations will work on the main batch page.,Estas personalizaciones se aplicarán en la página principal del lote.
+These customisations will work on the main batch page.,Estas personalizaciones se aplicarán en la página principal del grupo.
 This certificate does no expire,Este certificado no caduca
 This course is free.,Este curso es gratuito.
 This lesson is not available for preview. Please enroll in the course to access it.,Esta lección no está disponible en la vista previa. Inscríbete en el curso para acceder a ella.
@@ -924,7 +924,7 @@ Title,Título
 Title is required,El título es obligatorio
 To,A
 To Date,Hasta la fecha
-"To join this batch, please contact the Administrator.","Para unirte a este lote, contacta con el administrador."
+"To join this batch, please contact the Administrator.","Para unirte a este grupo, contacta con el administrador."
 Today,Hoy
 "Too many users signed up recently, so the registration is disabled. Please try back in an hour","Hay demasiados usuarios se inscribieron recientemente, por lo que el registro está desactivado. Por favor, intente volver en una hora"
 Total,Total
@@ -997,7 +997,7 @@ Yellow,Amarillo
 Yes,Si
 You,Usted
 You already have an evaluation on {0} at {1} for the course {2}.,Ya tienes una evaluación el {0} a las {1} para el curso {2}.
-You are already enrolled for this batch.,Ya estás inscrito en este lote.
+You are already enrolled for this batch.,Ya estás inscrito en este grupo.
 You are already enrolled for this course.,Ya estás inscrito en este curso.
 You are not permitted to access this page.,Usted no está autorizado a acceder a esta página.
 You can find their resume attached to this email.,Encontrarás su currículum adjunto a este correo electrónico.
@@ -1010,7 +1010,7 @@ You don't have any notifications.,No tienes ninguna notificación.
 You got {0}% correct answers with a score of {1} out of {2},Has obtenido un {0} % de respuestas correctas con una puntuación de {1} sobre {2}
 You have already applied for this job.,Ya has presentado tu solicitud para este empleo.
 You have already reviewed this course,Ya has escrito una reseña de este curso
-You have been enrolled in this batch,Te has inscrito en este lote
+You have been enrolled in this batch,Te has inscrito en este grupo
 You have been enrolled in this course,Te has inscrito en este curso
 You have opted to be notified for this course. You will receive an email when the course becomes available.,Has optado por recibir notificaciones sobre este curso. Recibirás un correo electrónico cuando el curso esté disponible.
 You need to login first to enroll for this course,Debes iniciar sesión para inscribirte en este curso
@@ -1275,7 +1275,7 @@ College or University,Instituto o universidad
 Company or Workplace,Empresa o lugar de trabajo
 Configure certification for a course.,Configura la certificación de un curso.
 Could not delete the quiz,No se pudo eliminar el cuestionario.
-Course added to batch successfully,El curso se agregó al grupo correctamente.
+Curso agregado al grupo correctamente,El curso se agregó al grupo correctamente.
 Course added to program successfully,El curso se agregó al programa correctamente.
 Course already added to program,El curso ya está agregado al programa.
 Create Program,Crear programa
@@ -1626,10 +1626,10 @@ Attempts,Intentos,
 Auto-graded,Calificación automática,
 Available Slots,Cupos disponibles,
 Back to topics,Volver a los temas,
-Batch End Date,Fecha de finalización del grupo,
+Fecha de finalización del grupo,Fecha de finalización del grupo,
 Batch Enrollments,Inscripciones al grupo,
 Batch Feedback,Opiniones del grupo,
-Batch Summary,Resumen del grupo,
+Resumen del grupo,Resumen del grupo,
 Batch deleted successfully,El grupo se eliminó correctamente,
 Batch has already started.,El grupo ya comenzó.,
 Batch is sold out.,No quedan cupos en el grupo.,
@@ -1738,3 +1738,4 @@ Changes saved!,¡Cambios guardados!,
 The grade and comments were saved successfully,La calificación y los comentarios se guardaron correctamente,
 "The grade must be a valid number.","La calificación debe ser un número válido."
 "The grade must be between 0 and 20.","La calificación debe estar entre 0 y 20."
+

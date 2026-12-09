@@ -1,6 +1,6 @@
 <template>
 	<FileUploader
-		:fileTypes="['image/*', 'video/*', 'audio/*', '.pdf']"
+		:fileTypes="['image/*', 'video/*', 'audio/*', '.pdf', '.doc', '.docx', '.txt', '.rtf', '.odt', '.ppt', '.pptx', '.odp', '.xls', '.xlsx', '.csv', '.ods', '.zip', '.rar', '.7z']"
 		:private="true"
 		v-bind="attachArgs"
 		:validateFile="validateFile"
@@ -69,8 +69,17 @@ const addFile = (file) => {
 
 const validateFile = (file) => {
 	let extension = file.name.split('.').pop().toLowerCase()
-	if (!['jpg', 'jpeg', 'png', 'mp4', 'mov', 'mp3', 'pdf'].includes(extension)) {
-		return __('Only image and video files are allowed.')
+	const allowed = [
+		'jpg', 'jpeg', 'png', 'gif', 'webp',
+		'mp4', 'mov', 'avi', 'mkv', 'webm',
+		'mp3', 'wav', 'ogg',
+		'pdf', 'doc', 'docx', 'txt', 'rtf', 'odt',
+		'ppt', 'pptx', 'odp',
+		'xls', 'xlsx', 'csv', 'ods',
+		'zip', 'rar', '7z',
+	]
+	if (!allowed.includes(extension)) {
+		return __('Formato no permitido. Usa PDF, Word, TXT, PowerPoint, Excel, imagen, audio o video.')
 	}
 }
 

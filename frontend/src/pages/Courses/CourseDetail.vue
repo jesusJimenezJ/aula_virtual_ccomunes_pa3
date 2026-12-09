@@ -149,7 +149,7 @@
 				<template #prefix>
 					<span class="lucide-layers size-4" />
 				</template>
-				{{ __('Módulos') }}
+				{{ 'Sesiones' }}
 			</Button>
 
 			<div
@@ -163,7 +163,7 @@
 					class="pointer-events-auto flex h-12 w-[30%] items-center justify-between gap-x-2 border-s border-b bg-surface-base px-5"
 				>
 					<div class="text-p-base-medium text-ink-gray-9">
-						{{ __('Módulos') }}
+						{{ 'Sesiones' }}
 					</div>
 					<Button size="sm" class="!bg-[#0D8CF0] hover:!bg-[#0D8CF0] active:!bg-[#0D8CF0] !border !border-[#0D8CF0] !text-white hover:!text-white !shadow-none" @click="courseEditorRef?.openAddChapter()">
 						<template #prefix>

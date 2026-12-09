@@ -1,4 +1,4 @@
-<template>
+﻿<template>
 	<div v-if="lesson.data" class="lesson-experience">
 		<PageHeader :breadcrumbs="breadcrumbs">
 			<template #actions>
@@ -272,33 +272,577 @@
 							/>
 						</div>
 					</div>
+                        <!-- Sala Virtual, Materiales y Actividades de la Sesión -->
+                        <div v-if="lesson.data" class="mt-6 px-5">
+                            <div
+                                v-if="canManageSession || hasPublishedSessionResources"
+                                class="rounded-xl border border-outline-gray-2 bg-surface-gray-1 p-5"
+                            >
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <h3 class="text-base font-semibold text-ink-gray-9">
+                                        Sala Virtual, Materiales y Actividades de la Sesión
+                                    </h3>
+                                    <Button
+                                        v-if="canManageSession"
+                                        variant="outline"
+                                        @click="showSessionConfig = !showSessionConfig"
+                                    >
+                                        {{ showSessionConfig ? 'Cerrar configuración' : 'Configurar sesión y recursos' }}
+                                    </Button>
+                                </div>
+
+                                <!-- Formulario Docente -->
+                                <div
+                                    v-if="canManageSession && showSessionConfig"
+                                    class="mt-4 space-y-4 rounded-xl border border-outline-gray-2 bg-white p-4"
+                                >
+                                    <div>
+                                        <h4 class="text-sm font-semibold text-ink-gray-8 mb-3">
+                                            Configuración Docente de la Sesión
+                                        </h4>
+                                        <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+                                            <div>
+                                                <label class="mb-1 block text-xs font-medium text-ink-gray-6">
+                                                    Fecha y hora sincrónica
+                                                </label>
+                                                <input
+                                                    v-model="sessionForm.session_datetime"
+                                                    type="datetime-local"
+                                                    class="w-full rounded-lg border border-outline-gray-3 px-3 py-1.5 text-sm"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="mb-1 block text-xs font-medium text-ink-gray-6">
+                                                    Link de clase sincrónica (Google Meet)
+                                                </label>
+                                                <input
+                                                    v-model="sessionForm.live_class_link"
+                                                    type="url"
+                                                    placeholder="https://zoom.us/j/... o https://meet.google.com/..."
+                                                    class="w-full rounded-lg border border-outline-gray-3 px-3 py-1.5 text-sm"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="mb-1 block text-xs font-medium text-ink-gray-6">
+                                                    Clase grabada (Enlace o archivo MP4)
+                                                </label>
+                                                <div class="flex gap-1.5">
+                                                    <input
+                                                        v-model="sessionForm.recorded_class_link"
+                                                        type="text"
+                                                        placeholder="https://... o sube un MP4"
+                                                        class="w-full rounded-lg border border-outline-gray-3 px-3 py-1.5 text-sm"
+                                                    />
+                                                    <label class="inline-flex cursor-pointer items-center rounded-lg border border-outline-gray-3 bg-white px-3 py-1.5 text-xs font-medium text-ink-gray-8 hover:bg-surface-gray-2 whitespace-nowrap">
+                                                        Subir MP4
+                                                        <input
+                                                            type="file"
+                                                            accept="video/*"
+                                                            class="hidden"
+                                                            @change="(e) => uploadSessionAsset(e, (url) => (sessionForm.recorded_class_link = url))"
+                                                        />
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Generación automática vía API de Zoom, Google Meet o Microsoft Teams -->
+                                    <div class="rounded-lg border border-[#116728]/25 bg-[#F5F9F6] p-3.5">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <div>
+                                                <div class="text-xs font-semibold text-[#116728]">
+                                                    Generar sala automáticamente vía API (Google Meet)
+                                                </div>
+                                                <div class="text-[11px] text-ink-gray-6">
+                                                    Crea la videoconferencia con la fecha/hora indicada arriba y rellena el enlace automáticamente.
+                                                </div>
+                                            </div>
+                                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                                                <a
+                                                    href="/app/lms-zoom-settings"
+                                                    target="_blank"
+                                                    class="font-medium text-[#116728] underline"
+                                                >
+                                                    Cuentas Zoom ({{ conferencingProviders.zoom.length }})
+                                                </a>
+                                                <span class="text-ink-gray-4">·</span>
+                                                <a
+                                                    href="/app/lms-google-meet-settings"
+                                                    target="_blank"
+                                                    class="font-medium text-[#116728] underline"
+                                                >
+                                                    Cuentas Meet ({{ conferencingProviders.google_meet.length }})
+                                                </a>
+                                                <span class="text-ink-gray-4">·</span>
+                                                <button
+                                                    type="button"
+                                                    class="font-medium text-[#116728] underline"
+                                                    @click="showTeamsSetup = !showTeamsSetup"
+                                                >
+                                                    Configurar Teams {{ conferencingProviders.teams.configured ? '(Activo)' : '' }}
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-3 grid grid-cols-1 items-end gap-2.5 md:grid-cols-12">
+                                            <div class="md:col-span-3">
+                                                <label class="mb-1 block text-[11px] font-medium text-ink-gray-7">
+                                                    Plataforma
+                                                </label>
+                                                <select
+                                                    v-model="meetingGenerator.provider"
+                                                    class="w-full rounded-lg border border-outline-gray-3 bg-white px-2.5 py-1.5 text-sm"
+                                                >
+                                                    <option value="Google Meet">Google Meet</option>
+                                                    </select>
+                                            </div>
+
+                                            <div v-if="meetingGenerator.provider === 'Zoom'" class="md:col-span-4">
+                                                <label class="mb-1 block text-[11px] font-medium text-ink-gray-7">
+                                                    Cuenta Zoom configurada
+                                                </label>
+                                                <select
+                                                    v-model="meetingGenerator.account_name"
+                                                    class="w-full rounded-lg border border-outline-gray-3 bg-white px-2.5 py-1.5 text-sm"
+                                                >
+                                                    <option value="">Automática (primera activa)</option>
+                                                    <option
+                                                        v-for="acc in conferencingProviders.zoom"
+                                                        :key="acc.name"
+                                                        :value="acc.name"
+                                                    >
+                                                        {{ acc.account_name || acc.name }}
+                                                    </option>
+                                                </select>
+                                            </div>
+
+                                            <div v-else-if="meetingGenerator.provider === 'Google Meet'" class="md:col-span-4">
+                                                <label class="mb-1 block text-[11px] font-medium text-ink-gray-7">
+                                                    Cuenta Google Meet configurada
+                                                </label>
+                                                <select
+                                                    v-model="meetingGenerator.account_name"
+                                                    class="w-full rounded-lg border border-outline-gray-3 bg-white px-2.5 py-1.5 text-sm"
+                                                >
+                                                    <option value="">Automática (primera activa)</option>
+                                                    <option
+                                                        v-for="acc in conferencingProviders.google_meet"
+                                                        :key="acc.name"
+                                                        :value="acc.name"
+                                                    >
+                                                        {{ acc.account_name || acc.name }}
+                                                    </option>
+                                                </select>
+                                            </div>
+
+                                            <div v-else class="md:col-span-4">
+                                                <label class="mb-1 block text-[11px] font-medium text-ink-gray-7">
+                                                    Organizador Microsoft 365
+                                                </label>
+                                                <input
+                                                    :value="conferencingProviders.teams.organizer_user_id || 'Sin configurar (haz clic arriba en Configurar Teams)'"
+                                                    disabled
+                                                    class="w-full rounded-lg border border-outline-gray-2 bg-surface-gray-2 px-2.5 py-1.5 text-xs text-ink-gray-6"
+                                                />
+                                            </div>
+
+                                            <div class="md:col-span-2">
+                                                <label class="mb-1 block text-[11px] font-medium text-ink-gray-7">
+                                                    Duración (min)
+                                                </label>
+                                                <input
+                                                    v-model.number="meetingGenerator.duration_minutes"
+                                                    type="number"
+                                                    min="15"
+                                                    max="480"
+                                                    step="15"
+                                                    class="w-full rounded-lg border border-outline-gray-3 bg-white px-2.5 py-1.5 text-sm"
+                                                />
+                                            </div>
+
+                                            <div class="md:col-span-3">
+                                                <Button
+                                                    variant="solid"
+                                                    class="w-full"
+                                                    :loading="generatingMeetingLink"
+                                                    @click="generateSessionMeeting"
+                                                >
+                                                    Generar enlace {{ meetingGenerator.provider }}
+                                                </Button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Panel desplegable para credenciales de Microsoft Teams (Graph API) -->
+                                        <div
+                                            v-if="showTeamsSetup"
+                                            class="mt-3 space-y-2.5 rounded-lg border border-outline-gray-2 bg-white p-3"
+                                        >
+                                            <div class="text-xs font-semibold text-ink-gray-8">
+                                                Credenciales Microsoft Graph API (Entra ID / Azure App Registration)
+                                            </div>
+                                            <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+                                                <input
+                                                    v-model="teamsCredentials.tenant_id"
+                                                    type="text"
+                                                    placeholder="Directory (Tenant) ID"
+                                                    class="rounded-lg border border-outline-gray-3 px-2.5 py-1.5 text-xs"
+                                                />
+                                                <input
+                                                    v-model="teamsCredentials.client_id"
+                                                    type="text"
+                                                    placeholder="Application (Client) ID"
+                                                    class="rounded-lg border border-outline-gray-3 px-2.5 py-1.5 text-xs"
+                                                />
+                                                <input
+                                                    v-model="teamsCredentials.client_secret"
+                                                    type="password"
+                                                    placeholder="Client Secret (dejar vacío para conservar el actual)"
+                                                    class="rounded-lg border border-outline-gray-3 px-2.5 py-1.5 text-xs"
+                                                />
+                                                <input
+                                                    v-model="teamsCredentials.organizer_user_id"
+                                                    type="text"
+                                                    placeholder="Organizer User ID (Object ID de usuario M365)"
+                                                    class="rounded-lg border border-outline-gray-3 px-2.5 py-1.5 text-xs"
+                                                />
+                                            </div>
+                                            <div class="flex justify-end gap-2">
+                                                <Button variant="outline" size="sm" @click="showTeamsSetup = false">
+                                                    Cancelar
+                                                </Button>
+                                                <Button
+                                                    variant="solid"
+                                                    size="sm"
+                                                    :loading="savingTeamsCredentials"
+                                                    @click="saveTeamsSetup"
+                                                >
+                                                    Guardar credenciales Teams
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="border-t border-outline-gray-2 pt-3">
+                                        <div class="mb-2 flex items-center justify-between">
+                                            <h4 class="text-sm font-semibold text-ink-gray-8">
+                                                Materiales de la sesión (Presentación, Bibliografía PDF, Word, Drive)
+                                            </h4>
+                                            <Button variant="outline" size="sm" @click="addSessionMaterial">
+                                                + Agregar material
+                                            </Button>
+                                        </div>
+                                        <div v-if="sessionForm.materials.length" class="space-y-2">
+                                            <div
+                                                v-for="(mat, idx) in sessionForm.materials"
+                                                :key="idx"
+                                                class="grid grid-cols-1 items-center gap-2 md:grid-cols-12"
+                                            >
+                                                <select
+                                                    v-model="mat.type"
+                                                    class="rounded-lg border border-outline-gray-3 px-2.5 py-1.5 text-sm md:col-span-3"
+                                                >
+                                                    <option value="Presentación (PPT/Slides)">Presentación (PPT/Slides)</option>
+                                                    <option value="Bibliografía (PDF)">Bibliografía (PDF)</option>
+                                                    <option value="Documento (Word)">Documento (Word)</option>
+                                                    <option value="Enlace Drive / Recurso">Enlace Drive / Recurso</option>
+                                                </select>
+                                                <input
+                                                    v-model="mat.title"
+                                                    type="text"
+                                                    placeholder="Nombre del material (ej. Diapositivas Sesión 1)"
+                                                    class="rounded-lg border border-outline-gray-3 px-2.5 py-1.5 text-sm md:col-span-4"
+                                                />
+                                                <div class="flex items-center gap-1.5 md:col-span-5">
+                                                    <input
+                                                        v-model="mat.url"
+                                                        type="text"
+                                                        placeholder="https://... o adjunta archivo"
+                                                        class="w-full rounded-lg border border-outline-gray-3 px-2.5 py-1.5 text-sm"
+                                                    />
+                                                    <label class="inline-flex cursor-pointer items-center rounded-lg border border-outline-gray-3 bg-white px-2.5 py-1.5 text-xs font-medium text-ink-gray-8 hover:bg-surface-gray-2 whitespace-nowrap">
+                                                        Adjuntar
+                                                        <input
+                                                            type="file"
+                                                            class="hidden"
+                                                            @change="(e) => uploadSessionAsset(e, (url) => (mat.url = url))"
+                                                        />
+                                                    </label>
+                                                    <button
+                                                        type="button"
+                                                        class="px-2 text-xs font-medium text-ink-gray-6 hover:text-ink-red-3"
+                                                        @click="sessionForm.materials.splice(idx, 1)"
+                                                    >
+                                                        Quitar
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="border-t border-outline-gray-2 pt-3">
+                                        <h4 class="text-sm font-semibold text-ink-gray-8 mb-2">
+                                            Tarea / Actividad de la Sesión
+                                        </h4>
+                                        <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+                                            <input
+                                                v-model="sessionForm.assignment.title"
+                                                type="text"
+                                                placeholder="Título de la tarea (ej. Control de lectura 1)"
+                                                class="rounded-lg border border-outline-gray-3 px-3 py-1.5 text-sm"
+                                            />
+                                            <input
+                                                v-model="sessionForm.assignment.due_date"
+                                                type="datetime-local"
+                                                class="rounded-lg border border-outline-gray-3 px-3 py-1.5 text-sm"
+                                            />
+                                            <input
+                                                v-model="sessionForm.assignment.link"
+                                                type="url"
+                                                placeholder="Enlace de entrega o formulario (opcional)"
+                                                class="rounded-lg border border-outline-gray-3 px-3 py-1.5 text-sm"
+                                            />
+                                        </div>
+                                        <textarea
+                                            v-model="sessionForm.assignment.instructions"
+                                            rows="2"
+                                            placeholder="Indicaciones o consigna de la tarea para los estudiantes..."
+                                            class="mt-2 w-full rounded-lg border border-outline-gray-3 p-2.5 text-sm"
+                                        />
+                                    </div>
+
+                                    <div class="flex justify-end">
+                                        <Button
+                                            variant="solid"
+                                            :loading="savingSessionResources"
+                                            @click="submitSessionResources"
+                                        >
+                                            Guardar programación y recursos
+                                        </Button>
+                                    </div>
+                                </div>
+
+                                <!-- Vista Estudiante / Resumen publicado -->
+                                <div v-else-if="hasPublishedSessionResources" class="mt-4 space-y-3">
+                                    <div class="flex flex-wrap items-center gap-3">
+                                        <span
+                                            v-if="sessionForm.session_datetime"
+                                            class="rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-ink-gray-7 border border-outline-gray-2"
+                                        >
+                                            Fecha y hora: {{ sessionForm.session_datetime.replace('T', ' ') }}
+                                        </span>
+                                        <a
+                                            v-if="sessionForm.live_class_link"
+                                            :href="sessionForm.live_class_link"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="inline-flex items-center rounded-lg bg-[#116728] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-95"
+                                        >
+                                            Unirse a clase sincrónica
+                                        </a>
+                                        <a
+                                            v-if="sessionForm.recorded_class_link"
+                                            :href="sessionForm.recorded_class_link"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="inline-flex items-center rounded-lg border border-[#116728] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#116728] hover:bg-[#116728]/5"
+                                        >
+                                            Ver clase grabada
+                                        </a>
+                                    </div>
+
+                                    <div v-if="sessionForm.materials.length" class="rounded-lg border border-outline-gray-2 bg-white p-3">
+                                        <div class="text-xs font-semibold uppercase tracking-wide text-ink-gray-6 mb-2">
+                                            Materiales de la sesión
+                                        </div>
+                                        <ul class="space-y-1.5">
+                                            <li
+                                                v-for="(mat, idx) in sessionForm.materials"
+                                                :key="idx"
+                                                class="flex items-center justify-between text-sm"
+                                            >
+                                                <span>
+                                                    <strong class="text-ink-gray-8">{{ mat.type }}:</strong>
+                                                    {{ mat.title || mat.url }}
+                                                </span>
+                                                <a
+                                                    v-if="mat.url"
+                                                    :href="mat.url"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    class="text-xs font-semibold text-[#116728] hover:underline"
+                                                >
+                                                    Abrir recurso
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <div
+                                        v-if="sessionForm.assignment.title || sessionForm.assignment.instructions"
+                                        class="rounded-lg border border-[#CA9969]/50 bg-[#FAF7F2] p-3.5"
+                                    >
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <div class="text-sm font-semibold text-[#116728]">
+                                                Actividad / Tarea: {{ sessionForm.assignment.title }}
+                                            </div>
+                                            <span v-if="sessionForm.assignment.due_date" class="text-xs text-ink-gray-6">
+                                                Entrega: {{ sessionForm.assignment.due_date.replace('T', ' ') }}
+                                            </span>
+                                        </div>
+                                        <p v-if="sessionForm.assignment.instructions" class="mt-1.5 text-sm text-ink-gray-7 whitespace-pre-line">
+                                            {{ sessionForm.assignment.instructions }}
+                                        </p>
+                                        <a
+                                            v-if="sessionForm.assignment.link"
+                                            :href="sessionForm.assignment.link"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="mt-2 inline-block text-xs font-semibold text-[#116728] underline"
+                                        >
+                                            Ir al enlace de entrega
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 					<div
-						v-if="lesson.data && (allowDiscussions || tabs.length > 1)"
+						v-if="lesson.data"
 						class="mt-10 pb-20 pt-5 border-t px-5"
 						ref="discussionsContainer"
 					>
-						<TabButtons
-							v-if="tabs.length > 1"
-							:options="tabs"
-							v-model="currentTab"
-							class="w-fit mb-10"
-						/>
-						<Notes
-							v-if="currentTab === 'Notes'"
-							:lesson="lesson.data?.name"
-							v-model:notes="notes"
-							@updateNotes="updateNotes"
-						/>
-						<Discussions
-							v-else-if="allowDiscussions"
-							:title="'Questions'"
-							:doctype="'Course Lesson'"
-							:docname="lesson.data.name"
-							:key="lesson.data.name"
-							:emptyStateText="
-								__('Haz una pregunta para recibir ayuda de la comunidad.')
-							"
-						/>
+<TabButtons
+                            v-if="tabs.length > 1"
+                            :options="tabs"
+                            v-model="currentTab"
+                            class="w-fit mb-8"
+                        />
+                        <Notes
+                            v-if="currentTab === 'Notes'"
+                            :lesson="lesson.data?.name"
+                            v-model:notes="notes"
+                            @updateNotes="updateNotes"
+                        />
+                        <div v-else-if="currentTab === 'Announcements'" class="space-y-4">
+                            <div>
+                                <h3 class="text-lg font-semibold text-ink-gray-9">
+                                    Avisos del Curso
+                                </h3>
+                                <p class="text-sm text-ink-gray-6">
+                                    Comunicados e indicaciones importantes del docente para los estudiantes.
+                                </p>
+                            </div>
+
+                            <!-- Formulario docente para publicar nuevo aviso -->
+                            <div
+                                v-if="canManageSession"
+                                class="space-y-3 rounded-xl border border-blue-200 bg-blue-50/40 p-4"
+                            >
+                                <div class="text-sm font-semibold text-ink-gray-8">
+                                    Publicar nuevo aviso para los estudiantes
+                                </div>
+                                <input
+                                    v-model="newAnnouncementTitle"
+                                    type="text"
+                                    placeholder="Título del aviso (ej. Recordatorio de evaluación parcial)"
+                                    class="w-full rounded-lg border border-outline-gray-3 bg-white px-3 py-2 text-sm"
+                                />
+                                <textarea
+                                    v-model="newAnnouncementContent"
+                                    rows="3"
+                                    placeholder="Escribe aquí el comunicado para todos los estudiantes del curso..."
+                                    class="w-full rounded-lg border border-outline-gray-3 bg-white p-3 text-sm"
+                                />
+                                <div class="flex justify-end">
+                                    <Button
+                                        variant="solid"
+                                        :loading="publishingAnnouncement"
+                                        @click="submitCourseAnnouncement"
+                                    >
+                                        Publicar aviso
+                                    </Button>
+                                </div>
+                            </div>
+
+                            <!-- Listado de avisos -->
+                            <div v-if="courseAnnouncements.length" class="space-y-3">
+                                <div
+                                    v-for="item in courseAnnouncements"
+                                    :key="item.name"
+                                    class="rounded-xl border border-outline-gray-2 bg-white p-4 shadow-sm"
+                                >
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div>
+                                            <h4 class="text-sm font-semibold text-ink-gray-9">
+                                                {{ item.title }}
+                                            </h4>
+                                            <div class="mt-0.5 text-xs text-ink-gray-5">
+                                                Publicado por {{ item.author_name }} · {{ item.creation }}
+                                            </div>
+                                        </div>
+                                        <button
+                                            v-if="canManageSession"
+                                            type="button"
+                                            class="text-xs font-medium text-ink-gray-6 hover:text-ink-red-3"
+                                            @click="removeCourseAnnouncement(item.name)"
+                                        >
+                                            Eliminar
+                                        </button>
+                                    </div>
+                                    <p class="mt-3 text-sm leading-relaxed text-ink-gray-8 whitespace-pre-line">
+                                        {{ item.content }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div
+                                v-else
+                                class="rounded-xl border border-dashed border-outline-gray-3 p-6 text-center text-sm text-ink-gray-6"
+                            >
+                                Aún no hay avisos publicados para este curso.
+                            </div>
+                        </div>
+
+                        <div v-else-if="currentTab === 'FAQ'" class="space-y-4">
+                            <div>
+                                <h3 class="text-lg font-semibold text-ink-gray-9">
+                                    Preguntas Frecuentes (FAQ)
+                                </h3>
+                                <p class="text-sm text-ink-gray-6">
+                                    Orientación rápida sobre el desarrollo del curso, evaluaciones y certificación.
+                                </p>
+                            </div>
+                            <div class="divide-y divide-outline-gray-2 rounded-xl border border-outline-gray-2 bg-white">
+                                <div v-for="(faq, idx) in courseFaqs" :key="idx" class="p-4">
+                                    <button
+                                        type="button"
+                                        class="flex w-full items-center justify-between text-left text-sm font-semibold text-ink-gray-9 hover:text-[#116728]"
+                                        @click="openFaqIdx = openFaqIdx === idx ? null : idx"
+                                    >
+                                        <span>{{ faq.q }}</span>
+                                        <span class="ml-3 text-base font-bold text-[#116728]">
+                                            {{ openFaqIdx === idx ? '−' : '+' }}
+                                        </span>
+                                    </button>
+                                    <p
+                                        v-if="openFaqIdx === idx"
+                                        class="mt-2 text-sm leading-relaxed text-ink-gray-6"
+                                    >
+                                        {{ faq.a }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <Discussions
+                            v-else-if="currentTab === 'Forum' || allowDiscussions"
+                            :title="'Foro'"
+                            :doctype="'Course Lesson'"
+                            :docname="lesson.data.name"
+                            :key="'forum-' + lesson.data.name"
+                            :emptyStateText="
+                                __('Haz una pregunta para recibir ayuda de la comunidad.')
+                            "
+                        />
 					</div>
 				</div>
 			</div>
@@ -370,6 +914,7 @@ import {
 	computed,
 	watch,
 	inject,
+	reactive,
 	ref,
 	onMounted,
 	onBeforeUnmount,
@@ -514,6 +1059,18 @@ const isCourseAdmin = () =>
 	Boolean(user.data?.is_moderator || user.data?.is_instructor)
 
 onMounted(() => {
+    setTimeout(() => {
+        document.querySelectorAll('img').forEach((img) => {
+            const src = (img.getAttribute('src') || '').trim()
+            if (/\.(pptx?|docx?|xlsx?)(\?.*)?$/i.test(src)) {
+                const fileName = decodeURIComponent(src.split('/').pop().split('?')[0])
+                const box = document.createElement('div')
+                box.className = 'flex items-center justify-between gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3.5 my-3'
+                box.innerHTML = `<div class="flex items-center gap-3 min-w-0"><span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-600 text-xs font-bold text-white uppercase">${fileName.split('.').pop()}</span><div class="min-w-0"><p class="truncate text-sm font-semibold text-gray-900">${fileName}</p><p class="text-xs text-gray-500">Material descargable de la sesión</p></div></div><a href="${src}" target="_blank" download class="shrink-0 rounded-md bg-gray-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-800">Descargar presentación</a>`
+                img.replaceWith(box)
+            }
+        })
+    }, 400)
 	startTimer()
 	// Keep the app sidebar open for admins/instructors so they can navigate
 	// while reviewing; only collapse it for students to maximise reading space.
@@ -1293,27 +1850,340 @@ const updateNotes = () => {
 	notes.reload()
 }
 
-watch(allowDiscussions, () => {
-	if (!isAdmin.value) {
-		if (!tabs.value.find((tab) => tab.value === 'Notes')) {
-			tabs.value.push({
-				label: __('Notas'),
-				value: 'Notes',
-			})
-		}
-		currentTab.value = 'Notes'
-	} else {
-		currentTab.value = allowDiscussions.value ? 'Community' : undefined
-	}
-	if (allowDiscussions.value) {
-		if (!tabs.value.find((tab) => tab.value === 'Community')) {
-			tabs.value.push({
-				label: __('Comunidad'),
-				value: 'Community',
-			})
-		}
-	}
+const isStudentPreviewMode = computed(() => route.query?.studentView === '1')
+const canManageSession = computed(() => {
+    if (isStudentPreviewMode.value) return false
+    return Boolean(isAdmin.value || user.data?.is_moderator || user.data?.is_instructor)
 })
+
+const uploadingSessionFile = ref(false)
+const uploadSessionAsset = async (event: Event, onUploaded: (url: string) => void) => {
+    const target = event.target as HTMLInputElement
+    const file = target?.files?.[0]
+    if (!file) return
+    uploadingSessionFile.value = true
+    try {
+        const formData = new FormData()
+        formData.append('file', file, file.name)
+        formData.append('is_private', '0')
+        const resp = await fetch('/api/method/upload_file', {
+            method: 'POST',
+            headers: {
+                'X-Frappe-CSRF-Token': (window as any).csrf_token || '',
+            },
+            body: formData,
+        })
+        const data = await resp.json()
+        const fileUrl = data?.message?.file_url
+        if (fileUrl) {
+            onUploaded(fileUrl)
+            toast.success('Archivo subido correctamente')
+        } else {
+            toast.error('No se pudo obtener la URL del archivo')
+        }
+    } catch (e) {
+        toast.error('Error al subir el archivo')
+    } finally {
+        uploadingSessionFile.value = false
+        target.value = ''
+    }
+}
+const showSessionConfig = ref(true)
+const showTeamsSetup = ref(false)
+const generatingMeetingLink = ref(false)
+const savingTeamsCredentials = ref(false)
+const conferencingProviders = reactive({
+    zoom: [] as Array<{ name: string; account_name?: string }>,
+    google_meet: [] as Array<{ name: string; account_name?: string; google_calendar?: string }>,
+    teams: {
+        configured: false,
+        tenant_id: '',
+        client_id: '',
+        organizer_user_id: '',
+    },
+})
+const meetingGenerator = reactive({
+    provider: 'Zoom',
+    account_name: '',
+    duration_minutes: 90,
+})
+const teamsCredentials = reactive({
+    tenant_id: '',
+    client_id: '',
+    client_secret: '',
+    organizer_user_id: '',
+})
+
+const loadConferencingProviders = async () => {
+    if (!canManageSession.value) return
+    try {
+        const res = await call('lms.lms.api.get_conferencing_providers')
+        if (res) {
+            conferencingProviders.zoom = res.zoom || []
+            conferencingProviders.google_meet = res.google_meet || []
+            if (res.teams) {
+                conferencingProviders.teams = res.teams
+                teamsCredentials.tenant_id = res.teams.tenant_id || ''
+                teamsCredentials.client_id = res.teams.client_id || ''
+                teamsCredentials.organizer_user_id = res.teams.organizer_user_id || ''
+            }
+        }
+    } catch (e) {
+        console.error(e)
+    }
+}
+
+const saveTeamsSetup = async () => {
+    if (!teamsCredentials.tenant_id || !teamsCredentials.client_id || !teamsCredentials.organizer_user_id) {
+        toast.warning('Completa Tenant ID, Client ID y Organizer User ID')
+        return
+    }
+    savingTeamsCredentials.value = true
+    try {
+        await call('lms.lms.api.save_teams_credentials', {
+            tenant_id: teamsCredentials.tenant_id,
+            client_id: teamsCredentials.client_id,
+            client_secret: teamsCredentials.client_secret,
+            organizer_user_id: teamsCredentials.organizer_user_id,
+        })
+        teamsCredentials.client_secret = ''
+        showTeamsSetup.value = false
+        await loadConferencingProviders()
+        toast.success('Credenciales de Microsoft Teams guardadas')
+    } catch (e: any) {
+        toast.error(e?.messages?.[0] || 'No se pudieron guardar las credenciales de Teams')
+    } finally {
+        savingTeamsCredentials.value = false
+    }
+}
+
+const generateSessionMeeting = async () => {
+    if (!lesson.data?.name) return
+    generatingMeetingLink.value = true
+    try {
+        const res = await call('lms.lms.api.generate_session_meeting_link', {
+            lesson: lesson.data.name,
+            provider: meetingGenerator.provider,
+            account_name: meetingGenerator.account_name,
+            session_datetime: sessionForm.session_datetime
+                ? sessionForm.session_datetime.replace('T', ' ')
+                : '',
+            duration_minutes: meetingGenerator.duration_minutes || 90,
+        })
+        if (res?.join_url) {
+            sessionForm.live_class_link = res.join_url
+            if (res.session_datetime) {
+                sessionForm.session_datetime = res.session_datetime.replace(' ', 'T')
+            }
+            toast.success(`Enlace de ${meetingGenerator.provider} generado y guardado en la sesión`)
+        }
+    } catch (e: any) {
+        const msg = e?.messages?.[0] || e?.message || `No se pudo generar el enlace de ${meetingGenerator.provider}`
+        toast.error(msg)
+    } finally {
+        generatingMeetingLink.value = false
+    }
+}
+const savingSessionResources = ref(false)
+const sessionForm = reactive({
+    session_datetime: '',
+    live_class_link: '',
+    recorded_class_link: '',
+    materials: [
+        {
+            type: 'Presentación (PPT/Slides)',
+            title: '',
+            url: '',
+        },
+    ] as Array<{ type: string; title: string; url: string }>,
+    assignment: {
+        title: '',
+        due_date: '',
+        link: '',
+        instructions: '',
+    },
+})
+
+const hasPublishedSessionResources = computed(() => {
+    const hasMats = sessionForm.materials.some((m) => (m.title || '').trim() || (m.url || '').trim())
+    return Boolean(
+        sessionForm.session_datetime ||
+            sessionForm.live_class_link ||
+            sessionForm.recorded_class_link ||
+            hasMats ||
+            sessionForm.assignment.title ||
+            sessionForm.assignment.instructions
+    )
+})
+
+const addSessionMaterial = () => {
+    sessionForm.materials.push({
+        type: 'Presentación (PPT/Slides)',
+        title: '',
+        url: '',
+    })
+}
+
+const loadSessionResources = async () => {
+    if (!lesson.data?.name) return
+    try {
+        const res = await call('lms.lms.api.get_session_resources', {
+            lesson: lesson.data.name,
+        })
+        if (res) {
+            sessionForm.session_datetime = res.session_datetime ? res.session_datetime.replace(' ', 'T') : ''
+            sessionForm.live_class_link = res.live_class_link || ''
+            sessionForm.recorded_class_link = res.recorded_class_link || ''
+            sessionForm.materials =
+                Array.isArray(res.materials) && res.materials.length
+                    ? res.materials
+                    : [{ type: 'Presentación (PPT/Slides)', title: '', url: '' }]
+            sessionForm.assignment = {
+                title: res.assignment?.title || '',
+                due_date: res.assignment?.due_date ? res.assignment.due_date.replace(' ', 'T') : '',
+                link: res.assignment?.link || '',
+                instructions: res.assignment?.instructions || '',
+            }
+        }
+    } catch (e) {
+        console.error(e)
+    }
+}
+
+const submitSessionResources = async () => {
+    if (!lesson.data?.name) return
+    savingSessionResources.value = true
+    try {
+        const cleanMaterials = sessionForm.materials.filter(
+            (m) => (m.title || '').trim() || (m.url || '').trim()
+        )
+        await call('lms.lms.api.save_session_resources', {
+            lesson: lesson.data.name,
+            session_datetime: sessionForm.session_datetime
+                ? sessionForm.session_datetime.replace('T', ' ')
+                : '',
+            live_class_link: sessionForm.live_class_link,
+            recorded_class_link: sessionForm.recorded_class_link,
+            materials_json: JSON.stringify(cleanMaterials),
+            assignment_title: sessionForm.assignment.title,
+            assignment_due_date: sessionForm.assignment.due_date
+                ? sessionForm.assignment.due_date.replace('T', ' ')
+                : '',
+            assignment_link: sessionForm.assignment.link,
+            assignment_instructions: sessionForm.assignment.instructions,
+        })
+        toast.success('Programación y recursos de la sesión guardados')
+    } catch (e) {
+        toast.error('No se pudo guardar la programación de la sesión')
+    } finally {
+        savingSessionResources.value = false
+    }
+}
+
+const courseAnnouncements = ref<any[]>([])
+const newAnnouncementTitle = ref('')
+const newAnnouncementContent = ref('')
+const publishingAnnouncement = ref(false)
+
+const loadCourseAnnouncements = async () => {
+    const activeCourse = lesson.data?.course || props.courseName
+	if (!activeCourse) return
+    try {
+        const res = await call('lms.lms.api.get_course_announcements', {
+            course: lesson.data?.course || props.courseName,
+        })
+        courseAnnouncements.value = Array.isArray(res) ? res : []
+    } catch (e) {
+        console.error(e)
+    }
+}
+
+const submitCourseAnnouncement = async () => {
+    if (!newAnnouncementTitle.value.trim() || !newAnnouncementContent.value.trim()) {
+        toast.warning('Completa el título y el mensaje del aviso')
+        return
+    }
+    publishingAnnouncement.value = true
+    try {
+        await call('lms.lms.api.create_course_announcement', {
+            course: lesson.data?.course || props.courseName,
+            title: newAnnouncementTitle.value,
+            content: newAnnouncementContent.value,
+        })
+        newAnnouncementTitle.value = ''
+        newAnnouncementContent.value = ''
+        await loadCourseAnnouncements()
+        toast.success('Aviso publicado para los estudiantes')
+    } catch (e) {
+        toast.error('No se pudo publicar el aviso')
+    } finally {
+        publishingAnnouncement.value = false
+    }
+}
+
+const removeCourseAnnouncement = async (name: string) => {
+    try {
+        await call('lms.lms.api.delete_course_announcement', { name })
+        await loadCourseAnnouncements()
+        toast.success('Aviso eliminado')
+    } catch (e) {
+        toast.error('No se pudo eliminar el aviso')
+    }
+}
+
+const openFaqIdx = ref<number | null>(0)
+const courseFaqs = [
+    {
+        q: '¿Cómo se registra mi avance y se habilita mi certificado?',
+        a: 'Tu progreso se registra automáticamente al completar cada lección y aprobar las evaluaciones del curso. Al completar el 100 % del curso podrás descargar tu certificado desde tu perfil.',
+    },
+    {
+        q: '¿Dónde encuentro los enlaces de clases en vivo, grabaciones y materiales?',
+        a: 'En la sección «Sala Virtual, Materiales y Actividades de la Sesión» ubicada justo debajo del contenido de cada lección encontrarás los enlaces sincrónicos, grabaciones, diapositivas, bibliografía y tareas.',
+    },
+    {
+        q: '¿Cómo realizo consultas académicas al docente o debato con el grupo?',
+        a: 'Puedes publicar tus preguntas o comentarios en la pestaña «Foro» de cada lección para recibir respuesta del equipo docente y de tus compañeros.',
+    },
+    {
+        q: '¿Qué hago si tengo dudas sobre mi inscripción o pago por Yape?',
+        a: 'Los pagos mediante Yape se validan con el código de operación o por el equipo administrativo de CCOMUNES. Si necesitas soporte adicional, comunícate a través del Foro o los canales oficiales del curso.',
+    },
+]
+
+watch(
+    () => lesson.data?.name,
+    (newName) => {
+        if (newName) {
+            loadSessionResources()
+            loadCourseAnnouncements()
+        }
+    },
+    { immediate: true }
+)
+watch(
+    [allowDiscussions, canManageSession, () => lesson.data?.name],
+    () => {
+        if (canManageSession.value) loadConferencingProviders()
+        const desiredTabs = canManageSession.value
+            ? [
+                    { label: __('Avisos'), value: 'Announcements' },
+                    { label: __('FAQ'), value: 'FAQ' },
+                    { label: __('Foro'), value: 'Forum' },
+              ]
+            : [
+                    { label: __('Notas'), value: 'Notes' },
+                    { label: __('Avisos'), value: 'Announcements' },
+                    { label: __('FAQ'), value: 'FAQ' },
+                    { label: __('Foro'), value: 'Forum' },
+              ]
+        tabs.value = desiredTabs
+        if (!currentTab.value || !desiredTabs.some((t) => t.value === currentTab.value)) {
+            currentTab.value = desiredTabs[0].value
+        }
+    },
+    { immediate: true }
+)
 
 const redirectToLogin = () => {
 	window.location.href = `/login?redirect-to=${getLmsRoute(
@@ -1390,3 +2260,7 @@ usePageMeta(() => {
 	background-color: lightblue !important;
 }
 </style>
+
+
+
+

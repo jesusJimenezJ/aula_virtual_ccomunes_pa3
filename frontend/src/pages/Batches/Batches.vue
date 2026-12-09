@@ -1,4 +1,4 @@
-<template>
+﻿<template>
 	<ListPage
 		:breadcrumbs="breadcrumbs"
 		:title="pageTitle"
@@ -7,7 +7,7 @@
 		:total-count="batchCount"
 		:has-next-page="batches.hasNextPage"
 		v-model:page-length="pageLength"
-		empty-name="Batches"
+		empty-name="grupos de estudio"
 		empty-icon="lucide-users"
 		@load-more="batches.next()"
 	>
@@ -16,14 +16,14 @@
 				v-if="canCreateBatch()"
 				:options="[
 					{
-						label: __('New Batch'),
+						label: 'Crear nuevo grupo',
 						icon: 'lucide-users',
 						onClick() {
 							openFormRoute(router, { name: 'NewBatch' })
 						},
 					},
 					{
-						label: __('Import Batch'),
+						label: 'Importar grupo desde archivo',
 						icon: 'lucide-upload',
 						onClick() {
 							router.push({
@@ -39,7 +39,7 @@
 						<template #prefix>
 							<span class="lucide-plus size-4" />
 						</template>
-						{{ __('Create') }}
+						Crear grupo
 						<template #suffix>
 							<span
 								:class="[
@@ -62,7 +62,7 @@
 			/>
 			<FormControl
 				v-model="title"
-				:placeholder="__('Search')"
+				:placeholder="'Buscar grupo por nombre...'"
 				:aria-label="__('Search')"
 				type="text"
 			>
@@ -74,15 +74,15 @@
 				v-if="categories.length"
 				v-model="currentCategory"
 				:options="categories.filter((c) => c.value)"
-				:placeholder="__('Category')"
+				:placeholder="'Área o temática'"
 				:ariaLabel="__('Category')"
 				@update:modelValue="updateBatches()"
 			/>
 			<ToggleFilter
 				:modelValue="certification"
-				:label="__('Certification')"
+				:label="'Con constancia'"
 				:mobileLabel="__('Certification available')"
-				:tooltip="__('Only show batches that offer a certificate')"
+				:tooltip="'Mostrar solo grupos que otorgan constancia de participación'"
 				@update:modelValue="setCertification"
 			/>
 		</template>
@@ -335,15 +335,15 @@ watch(currentTab, () => {
 const batchTabs = computed(() => {
 	if (isAdmin.value) {
 		return [
-			{ label: __('Active'), value: 'active' },
-			{ label: __('Upcoming'), value: 'upcoming' },
-			{ label: __('Archived'), value: 'archived' },
-			{ label: __('Unpublished'), value: 'unpublished' },
+			{ label: 'En curso', value: 'active' },
+			{ label: 'Próximos a iniciar', value: 'upcoming' },
+			{ label: 'Finalizados', value: 'archived' },
+			{ label: 'Borradores', value: 'unpublished' },
 		]
 	}
-	const tabs = [{ label: __('All'), value: 'all' }]
+	const tabs = [{ label: 'Todos los grupos', value: 'all' }]
 	if (user.data) {
-		tabs.push({ label: __('Enrolled'), value: 'enrolled' })
+		tabs.push({ label: 'Mis grupos inscritos', value: 'enrolled' })
 	}
 	return tabs
 })
@@ -357,7 +357,7 @@ watch(batchTabs, (tabs) => {
 
 const pageTitle = computed(() => {
 	const tab = batchTabs.value.find((t) => t.value === currentTab.value)
-	return __('{0} Batches').format(tab?.label)
+	return tab?.label ? 'Grupos · ' + tab.label : 'Grupos de Estudio'
 })
 
 const canCreateBatch = () => {
@@ -367,15 +367,17 @@ const canCreateBatch = () => {
 
 const breadcrumbs = computed(() => [
 	{
-		label: __('Batches'),
+		label: 'Grupos',
 		route: { name: 'Batches' },
 	},
 ])
 
 usePageMeta(() => {
 	return {
-		title: __('Batches'),
+		title: 'Grupos',
 		icon: brand.favicon,
 	}
 })
 </script>
+
+
