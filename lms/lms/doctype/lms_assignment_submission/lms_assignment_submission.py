@@ -18,6 +18,7 @@ class LMSAssignmentSubmission(Document):
 		self.enforce_member_ownership()
 		self.prevent_editing_graded_submission()
 		self.enforce_grading_permission()
+		self.validate_grading_justification()
 		self.validate_grade()
 		self.sanitize_rich_text_fields()
 		self.validate_schedule_window()
@@ -95,6 +96,43 @@ class LMSAssignmentSubmission(Document):
 		}
 		for field, default in defaults.items():
 			setattr(self, field, previous.get(field) if previous else default)
+	def validate_grading_justification(self):
+		"""Require a documented justification whenever a grade is changed."""
+
+		if self.is_new():
+			return
+
+		previous = self.get_doc_before_save()
+
+		if not previous:
+			return
+
+		grade_changed = (
+			self.grade != previous.grade
+			or bool(self.grade_is_set) != bool(previous.grade_is_set)
+		)
+
+		if not grade_changed:
+			return
+
+		if not self.is_site_moderator() and not self.is_assessment_administrator():
+			return
+
+		from frappe.utils import strip_html_tags
+
+		justification = strip_html_tags(self.comments or "").strip()
+		previous_justification = strip_html_tags(previous.comments or "").strip()
+
+		if len(justification) < 20:
+			frappe.throw(
+				_("Debes proporcionar una sustentación de al menos 20 caracteres antes de registrar o modificar la calificación.")
+			)
+
+		if justification == previous_justification:
+			frappe.throw(
+				_("Debes proporcionar una nueva sustentación para justificar el cambio de calificación.")
+			)
+
 	def prevent_editing_graded_submission(self):
 		if self.is_new() or self.is_site_moderator():
 			return

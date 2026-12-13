@@ -35,11 +35,33 @@ def ensure_grade_review_doctype():
             {"fieldname": "reviewed_at", "label": "Fecha de Revisión", "fieldtype": "Datetime"},
         ],
         "permissions": [
-            {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1},
-            {"role": "Moderator", "read": 1, "write": 1, "create": 1, "delete": 1},
-            {"role": "Course Creator", "read": 1, "write": 1, "create": 1},
-            {"role": "LMS Student", "read": 1, "write": 1, "create": 1},
-            {"role": "All", "read": 1, "write": 1, "create": 1},
+            {
+                "role": "System Manager",
+                "read": 1,
+                "write": 1,
+                "create": 1,
+                "delete": 1,
+            },
+            {
+                "role": "Moderator",
+                "read": 1,
+                "write": 1,
+                "create": 1,
+                "delete": 1,
+            },
+            {
+                "role": "Course Creator",
+                "read": 1,
+                "write": 1,
+                "create": 1,
+            },
+            {
+                "role": "LMS Student",
+                "read": 1,
+                "write": 1,
+                "create": 1,
+                "if_owner": 1,
+            },
         ],
     })
     doc.insert(ignore_permissions=True)
@@ -58,81 +80,276 @@ def _parse_files(raw):
         return []
 
 
+
+
+def _resolve_review_course(course):
+    if not course:
+        return None
+
+    if frappe.db.exists("LMS Course", course):
+        return course
+
+    meta = frappe.get_meta("LMS Course")
+
+    if meta.has_field("slug"):
+        result = frappe.db.get_value(
+            "LMS Course", {"slug": course}, "name"
+        )
+        if result:
+            return result
+
+    return frappe.db.get_value(
+        "LMS Course", {"title": course}, "name"
+    )
+
+
+def _is_global_review_admin(user):
+    roles = set(frappe.get_roles(user))
+    return (
+        user == "Administrator"
+        or bool(roles.intersection({"System Manager", "Moderator"}))
+    )
+
+
+def _get_instructor_courses(user):
+    if not frappe.db.exists("DocType", "Course Instructor"):
+        return set()
+
+    return set(
+        frappe.get_all(
+            "Course Instructor",
+            filters={
+                "instructor": user,
+                "parenttype": "LMS Course",
+            },
+            pluck="parent",
+        )
+    )
+
+
+def _is_course_instructor(course, user):
+    return bool(
+        frappe.db.exists(
+            "Course Instructor",
+            {
+                "parent": course,
+                "parenttype": "LMS Course",
+                "instructor": user,
+            },
+        )
+    )
+
+
+def _validate_review_grade(value):
+    grade = flt(value)
+
+    if grade < 0 or grade > 20:
+        frappe.throw(_("La calificación debe estar entre 0 y 20."))
+
+    return grade
+
+
+def _get_review_submission(doctype, name, user, course):
+    allowed = {
+        "LMS Assignment Submission",
+        "LMS Quiz Submission",
+    }
+
+    if doctype not in allowed or not name:
+        frappe.throw(_("La evaluación seleccionada no es válida."))
+
+    if not frappe.db.exists(doctype, name):
+        frappe.throw(_("No se encontró la entrega de la evaluación."))
+
+    submission = frappe.get_doc(doctype, name)
+
+    if submission.member != user or submission.course != course:
+        frappe.throw(
+            _("La entrega no pertenece al estudiante ni al curso indicado.")
+        )
+
+    return submission
+
+
+
+
 @frappe.whitelist()
 def submit_grade_review_request(
-    course: str,
-    evaluation_type: str = "Tarea",
-    evaluation_reference: str = "",
-    current_grade: float = 0,
-    requested_reason: str = "",
-    evidence_files: str | list | None = None,
-    evidence_links: str = "",
-    submission_doctype: str = "",
-    submission_name: str = "",
+    course,
+    evaluation_type="Tarea",
+    evaluation_reference="",
+    current_grade=0,
+    requested_reason="",
+    evidence_files=None,
+    evidence_links="",
+    submission_doctype="",
+    submission_name="",
 ):
     ensure_grade_review_doctype()
+
     user = frappe.session.user
-    if user == "Guest":
-        frappe.throw(_("Debes iniciar sesión para solicitar una revisión de evaluación."))
+    if not user or user == "Guest":
+        frappe.throw(_("Debes iniciar sesión para solicitar una revisión."))
 
-    if not requested_reason or not str(requested_reason).strip():
-        frappe.throw(_("Por favor ingresa el motivo o sustento de tu solicitud de revisión."))
+    course = _resolve_review_course(course)
+    if not course:
+        frappe.throw(_("El curso indicado no existe."))
 
-    files_list = _parse_files(evidence_files)
-    student_full_name = frappe.db.get_value("User", user, "full_name") or user
+    enrolled = frappe.db.exists(
+        "LMS Enrollment",
+        {"member": user, "course": course},
+    )
+    if not enrolled:
+        frappe.throw(_("No estás matriculado en este curso."))
+
+    reason = str(requested_reason or "").strip()
+    if len(reason) < 10:
+        frappe.throw(_("El sustento debe tener al menos 10 caracteres."))
+
+    if evaluation_type not in ("Tarea", "Cuestionario", "Nota Final / Acta"):
+        frappe.throw(_("El tipo de evaluación no es válido."))
+
+    grade = _validate_review_grade(current_grade)
+
+    submission = None
+
+    if evaluation_type in ("Tarea", "Cuestionario"):
+        expected_doctype = (
+            "LMS Assignment Submission"
+            if evaluation_type == "Tarea"
+            else "LMS Quiz Submission"
+        )
+
+        if submission_doctype != expected_doctype or not submission_name:
+            frappe.throw(
+                _("Debes seleccionar una entrega real de la evaluación.")
+            )
+
+        submission = _get_review_submission(
+            expected_doctype, submission_name, user, course
+        )
+
+        if evaluation_type == "Tarea":
+            actual_grade = flt(submission.grade)
+        else:
+            actual_grade = flt(submission.percentage) * 0.2
+
+        if abs(actual_grade - grade) > 0.02:
+            frappe.throw(
+                _("La nota enviada no coincide con la calificación registrada.")
+            )
+
+        if evaluation_type == "Tarea":
+            reference = submission.assignment_title or submission.assignment
+        else:
+            reference = submission.quiz_title or submission.quiz
+
+    else:
+        enrollment = frappe.get_doc(
+            "LMS Enrollment",
+            frappe.db.get_value(
+                "LMS Enrollment",
+                {"member": user, "course": course},
+                "name",
+            ),
+        )
+
+        if not frappe.get_meta("LMS Enrollment").has_field(
+            "final_grade_vigesimal"
+        ):
+            frappe.throw(_("El curso no tiene configurada la nota final."))
+
+        actual_grade = flt(enrollment.final_grade_vigesimal)
+
+        if abs(actual_grade - grade) > 0.02:
+            frappe.throw(
+                _("La nota enviada no coincide con la nota final registrada.")
+            )
+
+        reference = "Nota Final / Acta"
+        submission_doctype = ""
+        submission_name = ""
+
+    # Evitar solicitudes duplicadas pendientes para la misma evaluación.
+    duplicate_filters = {
+        "course": course,
+        "student": user,
+        "evaluation_type": evaluation_type,
+        "status": "Pendiente",
+    }
+
+    if submission_name:
+        duplicate_filters["submission_name"] = submission_name
+
+    elif evaluation_type == "Nota Final / Acta":
+        duplicate_filters["evaluation_reference"] = reference
+
+    if frappe.db.exists("LMS Grade Review Request", duplicate_filters):
+        frappe.throw(_("Ya tienes una solicitud pendiente para esta evaluación."))
+
+    student_name = frappe.db.get_value("User", user, "full_name") or user
 
     doc = frappe.get_doc({
         "doctype": "LMS Grade Review Request",
         "course": course,
         "student": user,
-        "student_name": student_full_name,
-        "evaluation_type": evaluation_type or "Tarea",
-        "evaluation_reference": evaluation_reference or "Evaluación del curso",
+        "student_name": student_name,
+        "evaluation_type": evaluation_type,
+        "evaluation_reference": evaluation_reference or reference,
         "submission_doctype": submission_doctype or "",
         "submission_name": submission_name or "",
-        "current_grade": flt(current_grade),
-        "requested_reason": str(requested_reason).strip(),
-        "student_evidence_files": json.dumps(files_list, ensure_ascii=False),
+        "current_grade": grade,
+        "requested_reason": reason,
+        "student_evidence_files": json.dumps(
+            _parse_files(evidence_files), ensure_ascii=False
+        ),
         "student_evidence_links": (evidence_links or "").strip(),
         "status": "Pendiente",
-        "updated_grade": flt(current_grade),
+        "updated_grade": grade,
     })
+
     doc.insert(ignore_permissions=True)
-    frappe.db.commit()
+
     return {"ok": True, "name": doc.name}
 
 
+
+
+
 @frappe.whitelist()
-def get_grade_review_requests(course: str | None = None):
+def get_grade_review_requests(course=None):
     ensure_grade_review_doctype()
+
     user = frappe.session.user
-    if user == "Guest":
+    if not user or user == "Guest":
         return []
 
-    roles = set(frappe.get_roles(user))
-    is_staff = bool(roles.intersection({"System Manager", "Moderator", "Course Creator"}))
-
     filters = {}
-    if course:
-        resolved_course = course
-        if not frappe.db.exists("LMS Course", course):
-            by_slug = frappe.db.get_value("LMS Course", {"slug": course}, "name") if frappe.get_meta("LMS Course").has_field("slug") else None
-            by_title = frappe.db.get_value("LMS Course", {"title": course}, "name")
-            resolved_course = by_slug or by_title or course
-        filters["course"] = resolved_course
 
-    if not is_staff:
-        # Verificar si es instructor de algún curso
-        taught_courses = frappe.get_all(
-            "Course Instructor",
-            filters={"instructor": user},
-            pluck="parent",
-        ) if frappe.db.exists("DocType", "Course Instructor") else []
+    if _is_global_review_admin(user):
+        if course:
+            resolved = _resolve_review_course(course)
+            if not resolved:
+                return []
+            filters["course"] = resolved
 
-        if course and course in taught_courses:
-            pass
-        elif taught_courses and not course:
-            filters["course"] = ["in", taught_courses]
+    else:
+        taught_courses = _get_instructor_courses(user)
+
+        if course:
+            resolved = _resolve_review_course(course)
+            if not resolved:
+                return []
+
+            if resolved in taught_courses:
+                filters["course"] = resolved
+            else:
+                filters["student"] = user
+                filters["course"] = resolved
+
+        elif taught_courses:
+            filters["course"] = ["in", list(taught_courses)]
+
         else:
             filters["student"] = user
 
@@ -140,26 +357,14 @@ def get_grade_review_requests(course: str | None = None):
         "LMS Grade Review Request",
         filters=filters,
         fields=[
-            "name",
-            "course",
-            "student",
-            "student_name",
-            "evaluation_type",
-            "evaluation_reference",
-            "submission_doctype",
-            "submission_name",
-            "current_grade",
-            "requested_reason",
-            "student_evidence_files",
-            "student_evidence_links",
-            "status",
-            "reviewed_by",
-            "updated_grade",
-            "teacher_response",
-            "teacher_evidence_files",
-            "teacher_evidence_links",
-            "reviewed_at",
-            "creation",
+            "name", "course", "student", "student_name",
+            "evaluation_type", "evaluation_reference",
+            "submission_doctype", "submission_name",
+            "current_grade", "requested_reason",
+            "student_evidence_files", "student_evidence_links",
+            "status", "reviewed_by", "updated_grade",
+            "teacher_response", "teacher_evidence_files",
+            "teacher_evidence_links", "reviewed_at", "creation",
         ],
         order_by="creation desc",
         limit_page_length=100,
@@ -167,108 +372,193 @@ def get_grade_review_requests(course: str | None = None):
     )
 
     course_titles = {}
-    for r in rows:
-        if r.course not in course_titles:
-            course_titles[r.course] = frappe.db.get_value("LMS Course", r.course, "title") or r.course
-        r["course_title"] = course_titles[r.course]
-        r["student_files"] = _parse_files(r.student_evidence_files)
-        r["teacher_files"] = _parse_files(r.teacher_evidence_files)
-        r["reviewer_name"] = (
-            frappe.db.get_value("User", r.reviewed_by, "full_name") if r.reviewed_by else ""
+
+    for row in rows:
+        if row.course not in course_titles:
+            course_titles[row.course] = (
+                frappe.db.get_value("LMS Course", row.course, "title")
+                or row.course
+            )
+
+        row["course_title"] = course_titles[row.course]
+        row["student_files"] = _parse_files(row.student_evidence_files)
+        row["teacher_files"] = _parse_files(row.teacher_evidence_files)
+        row["reviewer_name"] = (
+            frappe.db.get_value("User", row.reviewed_by, "full_name")
+            if row.reviewed_by else ""
         )
 
     return rows
 
 
+
+
+
 @frappe.whitelist()
 def resolve_grade_review_request(
-    request_name: str,
-    decision: str = "Ratificada",
-    updated_grade: float = 0,
-    teacher_response: str = "",
-    teacher_files: str | list | None = None,
-    teacher_links: str = "",
+    request_name,
+    decision="Ratificada",
+    updated_grade=0,
+    teacher_response="",
+    teacher_files=None,
+    teacher_links="",
 ):
     ensure_grade_review_doctype()
+
     user = frappe.session.user
-    if user == "Guest":
+    if not user or user == "Guest":
         frappe.throw(_("No autorizado."))
 
-    if not teacher_response or not str(teacher_response).strip():
-        frappe.throw(_("Debes redactar una respuesta por escrito para el estudiante."))
+    response = str(teacher_response or "").strip()
+    if len(response) < 20:
+        frappe.throw(
+            _("La respuesta del docente debe tener al menos 20 caracteres.")
+        )
+
+    if decision not in ("Corregida", "Ratificada"):
+        frappe.throw(_("La decisión seleccionada no es válida."))
 
     doc = frappe.get_doc("LMS Grade Review Request", request_name)
-    new_grade = flt(updated_grade)
-    status = "Corregida" if decision == "Corregida" else "Ratificada"
-    if status == "Ratificada":
-        new_grade = flt(doc.current_grade)
 
-    t_files = _parse_files(teacher_files)
+    if doc.status != "Pendiente":
+        frappe.throw(_("Esta solicitud ya fue resuelta."))
 
-    doc.status = status
-    doc.reviewed_by = user
-    doc.updated_grade = new_grade
-    doc.teacher_response = str(teacher_response).strip()
-    doc.teacher_evidence_files = json.dumps(t_files, ensure_ascii=False)
-    doc.teacher_evidence_links = (teacher_links or "").strip()
-    doc.reviewed_at = now_datetime()
-    doc.save(ignore_permissions=True)
+    is_admin = _is_global_review_admin(user)
+    is_instructor = _is_course_instructor(doc.course, user)
 
-    # Sincronizar nota si se corrigió
-    if status == "Corregida":
-        # 1) Si apunta a una entrega específica
-        if doc.submission_doctype and doc.submission_name and frappe.db.exists(doc.submission_doctype, doc.submission_name):
-            meta = frappe.get_meta(doc.submission_doctype)
-            for fn in ("grade", "marks", "score", "percentage"):
-                if meta.has_field(fn):
-                    frappe.db.set_value(doc.submission_doctype, doc.submission_name, fn, new_grade)
-                    break
+    if not is_admin and not is_instructor:
+        frappe.throw(
+            _("No tienes autorización para resolver solicitudes de este curso.")
+        )
 
-        # 2) Si corresponde a Nota Final / Acta en LMS Enrollment
-        if doc.evaluation_type == "Nota Final / Acta":
-            enr = frappe.db.get_value(
+    new_grade = (
+        _validate_review_grade(updated_grade)
+        if decision == "Corregida"
+        else flt(doc.current_grade)
+    )
+
+    # Aplicar la corrección en la evaluación original antes de cerrar
+    # la solicitud. Si falla la validación, la solicitud sigue pendiente.
+    if decision == "Corregida":
+
+        if doc.evaluation_type == "Tarea":
+            if (
+                doc.submission_doctype != "LMS Assignment Submission"
+                or not doc.submission_name
+            ):
+                frappe.throw(_("La solicitud no contiene una entrega válida."))
+
+            submission = _get_review_submission(
+                "LMS Assignment Submission",
+                doc.submission_name,
+                doc.student,
+                doc.course,
+            )
+
+            from lms.lms.permissions import can_administer_assessment
+
+            if not can_administer_assessment(
+                "LMS Assignment",
+                submission.assignment,
+                user=user,
+            ):
+                frappe.throw(
+                    _("No tienes permiso para calificar esta tarea.")
+                )
+
+            if user == submission.member:
+                frappe.throw(
+                    _("No puedes modificar la calificación de tu propia entrega.")
+                )
+
+            submission.grade = new_grade
+            submission.grade_is_set = 1
+            submission.evaluator = user
+            submission.comments = response
+            submission.save(ignore_permissions=True)
+
+        elif doc.evaluation_type == "Cuestionario":
+            frappe.throw(
+                _(
+                    "La corrección numérica de cuestionarios está bloqueada "
+                    "hasta implementar la revisión individual de preguntas."
+                )
+            )
+
+        elif doc.evaluation_type == "Nota Final / Acta":
+            enrollment_name = frappe.db.get_value(
                 "LMS Enrollment",
                 {"course": doc.course, "member": doc.student},
                 "name",
             )
-            if enr:
-                enr_meta = frappe.get_meta("LMS Enrollment")
-                for fn in ("custom_final_grade", "final_grade", "grade"):
-                    if enr_meta.has_field(fn):
-                        frappe.db.set_value("LMS Enrollment", enr, fn, new_grade)
-                        break
 
-    frappe.db.commit()
-    return {"ok": True, "name": doc.name, "status": status, "updated_grade": new_grade}
+            if not enrollment_name:
+                frappe.throw(_("No se encontró la matrícula del estudiante."))
+
+            enrollment = frappe.get_doc(
+                "LMS Enrollment", enrollment_name
+            )
+
+            if not frappe.get_meta("LMS Enrollment").has_field(
+                "final_grade_vigesimal"
+            ):
+                frappe.throw(_("No existe el campo de nota final vigesimal."))
+
+            enrollment.final_grade_vigesimal = new_grade
+            enrollment.save(ignore_permissions=True)
+
+        else:
+            frappe.throw(_("El tipo de evaluación no permite esta corrección."))
+
+    doc.status = decision
+    doc.reviewed_by = user
+    doc.updated_grade = new_grade
+    doc.teacher_response = response
+    doc.teacher_evidence_files = json.dumps(
+        _parse_files(teacher_files), ensure_ascii=False
+    )
+    doc.teacher_evidence_links = (teacher_links or "").strip()
+    doc.reviewed_at = now_datetime()
+    doc.save(ignore_permissions=True)
+
+    return {
+        "ok": True,
+        "name": doc.name,
+        "status": decision,
+        "updated_grade": new_grade,
+    }
+
+
 
 
 @frappe.whitelist()
 def get_student_courses_for_review():
     user = frappe.session.user
+
     if not user or user == "Guest":
         return []
+
     enrolled = frappe.get_all(
         "LMS Enrollment",
-        filters={"member": user},
+        filters={
+            "member": user,
+            "member_type": "Student",
+        },
         pluck="course",
         ignore_permissions=True,
     )
-    filters = {"published": 1}
-    if enrolled:
-        courses = frappe.get_all(
-            "LMS Course",
-            filters={"name": ["in", list(set(enrolled))]},
-            fields=["name", "title"],
-            order_by="title asc",
-            ignore_permissions=True,
-        )
-        if courses:
-            return courses
+
+    enrolled_courses = list(set(filter(None, enrolled)))
+
+    if not enrolled_courses:
+        return []
+
     return frappe.get_all(
         "LMS Course",
-        filters=filters,
+        filters={
+            "name": ["in", enrolled_courses],
+        },
         fields=["name", "title"],
         order_by="title asc",
-        limit_page_length=50,
         ignore_permissions=True,
     )

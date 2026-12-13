@@ -271,9 +271,14 @@
 							<div>
 								<InputLabel
 									:id="commentsLabelId"
-									:label="'Retroalimentación del docente'"
+									:label="'Sustentación obligatoria de la calificación'"
 									class="mb-1.5"
 								/>
+								<p class="mb-2 text-sm text-blue-800">
+									Explica los criterios utilizados para asignar esta nota.
+									La sustentación es obligatoria para registrar o modificar
+									una calificación (mínimo 20 caracteres).
+								</p>
 								<RichTextEditor
 									:ariaLabelledby="commentsLabelId"
 									:content="comments"

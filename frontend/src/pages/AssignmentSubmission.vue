@@ -8,7 +8,7 @@
 			:showTitle="!fromLesson"
 		/>
 	
-    <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50/60 p-3.5 flex flex-wrap items-center justify-between gap-2">
+    <div v-if="!isStaff" class="mt-4 rounded-lg border border-amber-200 bg-amber-50/60 p-3.5 flex flex-wrap items-center justify-between gap-2">
       <div class="text-xs text-gray-700">
         <strong>¿Tienes observaciones sobre tu calificación?</strong> Puedes solicitar recalificación y adjuntar evidencias.
       </div>
@@ -33,6 +33,15 @@ import { provideStudentView } from '@/composables/useStudentView'
 import type { UserResource } from '@/composables/useStudentView'
 
 const user = inject<UserResource>('$user')!
+
+// Identificar usuarios con permisos para calificar entregas.
+const isStaff = computed(() =>
+    Boolean(
+        user.data?.is_moderator ||
+        user.data?.is_evaluator ||
+        user.data?.is_instructor
+    )
+)
 const fromLesson = ref(false)
 const { brand } = sessionStore()
 

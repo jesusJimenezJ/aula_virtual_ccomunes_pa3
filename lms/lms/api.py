@@ -1,4 +1,4 @@
-﻿"""API methods for the LMS."""
+"""API methods for the LMS."""
 
 import json
 import os
@@ -4301,7 +4301,7 @@ def validate_grade_and_issue_credential(
     course: str,
     member: str,
     final_grade: float,
-    attended_sessions=None,
+    attended_sessions: int | None = None,
     scholarship_used_type: str = "Ninguna",
 ):
     user = frappe.session.user
@@ -4355,6 +4355,7 @@ def validate_grade_and_issue_credential(
         cert_doc.member_name = member_full_name
         cert_doc.course_title = course_doc.title
         cert_doc.published = 1
+        cert_doc.template = "Certificate"
         cert_doc.evaluator = user
         cert_doc.evaluator_name = "Benjamin Ronaldo Bazan Joaquin"
         cert_doc.document_type = doc_type
@@ -4727,6 +4728,4 @@ def render_ccomunes_credential(certificate: str):
   </div>
 </body>
 </html>"""
-    frappe.response["type"] = "page"
-    frappe.response["content"] = html
-    return html
+    return Response(html, content_type="text/html; charset=utf-8")

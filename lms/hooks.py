@@ -83,6 +83,7 @@ after_migrate = [
 	# already run the v2_0 patch -- which is what its own docstring promises.
 	"lms.lms.sidebar.seed_sidebar_items",
 	"lms.lms.docperm_shadow.warn_about_shadowed_permlevels",
+    "lms.lms.api.ensure_ccomunes_academic_fields",
 ]
 
 # Desk Notifications
