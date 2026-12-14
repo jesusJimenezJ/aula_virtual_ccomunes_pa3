@@ -250,7 +250,7 @@ def get_payment_field_meta():
 	)
 
 
-def verify_billing_access(doctype, name, billing_type):
+def verify_billing_access(doctype: str, name: str, billing_type: str):
 	access = True
 	message = ""
 
@@ -461,7 +461,7 @@ def get_chart_details():
 	return details
 
 
-def get_file_info(file_url):
+def get_file_info(file_url: str):
 	"""Get file info for the given file URL."""
 	file_info = frappe.db.get_value(
 		"File", {"file_url": file_url}, ["file_name", "file_size", "file_url"], as_dict=1
@@ -4418,7 +4418,7 @@ def get_course_academic_roster(course: str):
 
 
 @frappe.whitelist()
-def get_student_achievements_dashboard(member=None):
+def get_student_achievements_dashboard(member: str | None = None):
     target = member or frappe.session.user
     if target == "Guest":
         return {}

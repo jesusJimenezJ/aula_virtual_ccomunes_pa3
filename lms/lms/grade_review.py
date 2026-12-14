@@ -175,15 +175,15 @@ def _get_review_submission(doctype, name, user, course):
 
 @frappe.whitelist()
 def submit_grade_review_request(
-    course,
-    evaluation_type="Tarea",
-    evaluation_reference="",
-    current_grade=0,
-    requested_reason="",
-    evidence_files=None,
-    evidence_links="",
-    submission_doctype="",
-    submission_name="",
+    course: str,
+    evaluation_type: str = "Tarea",
+    evaluation_reference: str = "",
+    current_grade: float | int = 0,
+    requested_reason: str = "",
+    evidence_files: str | list | None = None,
+    evidence_links: str = "",
+    submission_doctype: str = "",
+    submission_name: str = "",
 ):
     ensure_grade_review_doctype()
 
@@ -317,7 +317,7 @@ def submit_grade_review_request(
 
 
 @frappe.whitelist()
-def get_grade_review_requests(course=None):
+def get_grade_review_requests(course: str | None = None):
     ensure_grade_review_doctype()
 
     user = frappe.session.user
@@ -396,12 +396,12 @@ def get_grade_review_requests(course=None):
 
 @frappe.whitelist()
 def resolve_grade_review_request(
-    request_name,
-    decision="Ratificada",
-    updated_grade=0,
-    teacher_response="",
-    teacher_files=None,
-    teacher_links="",
+    request_name: str,
+    decision: str = "Ratificada",
+    updated_grade: float | int = 0,
+    teacher_response: str = "",
+    teacher_files: str | list | None = None,
+    teacher_links: str = "",
 ):
     ensure_grade_review_doctype()
 

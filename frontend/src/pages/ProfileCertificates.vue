@@ -486,8 +486,10 @@
 <script setup>
 import { call } from 'frappe-ui'
 import { computed, inject, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 
 const dayjs = inject('$dayjs')
+const route = useRoute()
 const props = defineProps({
     profile: {
         type: Object,
