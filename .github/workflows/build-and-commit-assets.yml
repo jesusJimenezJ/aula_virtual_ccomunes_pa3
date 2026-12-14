@@ -56,6 +56,8 @@ jobs:
           mkdir -p sites
           # frontend/src/socket imports socketio_port from this file at build time
           echo '{"socketio_port": 9000}' > sites/common_site_config.json
+          mkdir -p apps/lms/frappe-bench/sites
+          cp sites/common_site_config.json apps/lms/frappe-bench/sites/common_site_config.json
 
       - uses: actions/setup-node@v4
         with:
