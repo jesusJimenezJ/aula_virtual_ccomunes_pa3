@@ -34,6 +34,23 @@ function assertFrameworkUiLinked(frontend) {
 	)
 }
 
+function resolveCommonSiteConfig(frontendDir) {
+        const candidates = [
+                path.resolve(frontendDir, '../frappe-bench/sites/common_site_config.json'),
+                path.resolve(frontendDir, '../../../../sites/common_site_config.json'),
+        ]
+        for (const candidate of candidates) {
+                if (fs.existsSync(candidate)) return candidate
+        }
+        const fallbackDir = path.resolve(frontendDir, 'node_modules/.cache')
+        const fallbackFile = path.join(fallbackDir, 'fallback-common-site-config.json')
+        fs.mkdirSync(fallbackDir, { recursive: true })
+        if (!fs.existsSync(fallbackFile)) {
+                fs.writeFileSync(fallbackFile, JSON.stringify({ socketio_port: 9000 }))
+        }
+        return fallbackFile
+}
+
 export default defineConfig(async ({ mode }) => {
 	assertFrameworkUiLinked(__dirname)
 	const frappeui = await importFrappeUIPlugin()
@@ -139,7 +156,7 @@ export default defineConfig(async ({ mode }) => {
 			// apps/frappe/ui that has no node_modules beside it.
 			preserveSymlinks: true,
 			alias: {
-			        '../../../../sites/common_site_config.json': path.resolve(__dirname, '../frappe-bench/sites/common_site_config.json'),
+			        '../../../../sites/common_site_config.json': resolveCommonSiteConfig(__dirname),
 				'@': path.resolve(__dirname, 'src'),
 			},
 			// Force one copy of prosemirror; duplicate copies break tiptap's
