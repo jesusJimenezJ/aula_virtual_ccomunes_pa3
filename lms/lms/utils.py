@@ -1408,6 +1408,19 @@ def update_course_filters(filters: dict) -> tuple:
 		filters.update({"name": ["in", enrolled_courses]})
 		del filters["enrolled"]
 
+	if filters.get("completed"):
+		user_id = frappe.session.user
+		completed_set = set(frappe.get_all("LMS Enrollment", {"member": user_id, "progress": [">=", 100]}, pluck="course"))
+		completed_set.update(frappe.get_all("LMS Enrollment", {"member": user_id, "teacher_validated": 1}, pluck="course"))
+		taught = frappe.get_all("Course Instructor", {"instructor": user_id}, pluck="parent")
+		if taught:
+			today = str(frappe.utils.nowdate())
+			for c in frappe.get_all("LMS Course", {"name": ["in", taught], "course_end_date": ["is", "set"]}, ["name", "course_end_date"]):
+				if str(c.get("course_end_date")) <= today:
+					completed_set.add(c["name"])
+		filters.update({"name": ["in", list(completed_set)]})
+		del filters["completed"]
+
 	if filters.get("created"):
 		created_courses = frappe.get_all(
 			"Course Instructor", {"instructor": frappe.session.user}, pluck="parent"
@@ -2692,7 +2705,7 @@ def get_course_gradebook(course: str) -> dict:
         lessons = frappe.get_all(
                 "Course Lesson",
                 filters={"course": course},
-                fields=["name"],
+                fields=["name", "content"],
         )
         lesson_names = [lesson.name for lesson in lessons]
 
@@ -2713,12 +2726,63 @@ def get_course_gradebook(course: str) -> dict:
                 order_by="parent asc, idx asc",
         ) if lesson_names else []
 
+        candidate_assessments = [
+                {
+                        "assessment_type": item.assessment_type,
+                        "assessment_name": item.assessment_name,
+                        "from_lesson": True,
+                }
+                for item in lesson_assessments
+        ]
+
+        # Incluir evaluaciones incrustadas en bloques EditorJS (Course Lesson.content)
+        for lesson in lessons:
+                raw_content = lesson.get("content")
+                if not raw_content:
+                        continue
+                try:
+                        parsed = json.loads(raw_content) if isinstance(raw_content, str) else raw_content
+                        blocks = parsed.get("blocks", []) if isinstance(parsed, dict) else []
+                except Exception:
+                        blocks = []
+                for blk in blocks:
+                        btype = blk.get("type")
+                        bdata = blk.get("data") or {}
+                        if btype == "quiz" and bdata.get("quiz"):
+                                candidate_assessments.append({
+                                        "assessment_type": "LMS Quiz",
+                                        "assessment_name": bdata.get("quiz"),
+                                        "from_lesson": True,
+                                })
+                        elif btype == "assignment" and bdata.get("assignment"):
+                                candidate_assessments.append({
+                                        "assessment_type": "LMS Assignment",
+                                        "assessment_name": bdata.get("assignment"),
+                                        "from_lesson": True,
+                                })
+                        elif btype in ("exercise", "programming_exercise") and bdata.get("exercise"):
+                                candidate_assessments.append({
+                                        "assessment_type": "LMS Programming Exercise",
+                                        "assessment_name": bdata.get("exercise"),
+                                        "from_lesson": True,
+                                })
+
+        # Incluir tareas vinculadas directamente al curso que tengan entregas registradas
+        for asg in frappe.get_all("LMS Assignment", filters={"course": course}, fields=["name"]):
+                if frappe.db.exists("LMS Assignment Submission", {"assignment": asg.name}):
+                        candidate_assessments.append({
+                                "assessment_type": "LMS Assignment",
+                                "assessment_name": asg.name,
+                                "from_lesson": False,
+                        })
+
         columns = []
         seen_assessments = set()
 
-        for item in lesson_assessments:
-                assessment_type = item.assessment_type
-                assessment_name = item.assessment_name
+        for item in candidate_assessments:
+                assessment_type = item["assessment_type"]
+                assessment_name = item["assessment_name"]
+                from_lesson = item.get("from_lesson", False)
 
                 if assessment_type not in (
                         "LMS Quiz",
@@ -2758,19 +2822,11 @@ def get_course_gradebook(course: str) -> dict:
                         assessment_course = details.course
 
                 if assessment_type == "LMS Quiz":
-                        if assessment_course and assessment_course != course:
+                        if not from_lesson and assessment_course and assessment_course != course:
                                 continue
 
                 if assessment_type == "LMS Assignment":
-                        if assessment_course and assessment_course != course:
-                                continue
-
-                        grade_assignment = frappe.db.get_value(
-                                "LMS Assignment",
-                                assessment_name,
-                                "grade_assignment",
-                        )
-                        if not grade_assignment:
+                        if not from_lesson and assessment_course and assessment_course != course:
                                 continue
 
                 columns.append({

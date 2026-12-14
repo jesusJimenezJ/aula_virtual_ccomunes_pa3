@@ -1103,6 +1103,9 @@ def assessment_submission_has_permission(doc, ptype: str | None = None, user: st
 	if not stored:
 		return False
 	if stored.member == user and doc.get("member") == user:
+		if doc.doctype == "LMS Assignment Submission" and ptype in ("write", "delete"):
+			status = frappe.db.get_value(doc.doctype, doc.name, "status")
+			return (status or "Not Graded") == "Not Graded"
 		return ptype in ASSESSMENT_READ_PTYPES
 	name = stored.get(field)
 	moved_to = doc.get(field) if doc.get(field) != name else None

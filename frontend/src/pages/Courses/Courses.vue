@@ -17,6 +17,17 @@
 		</template>
 
 		<template #actions>
+			<Button
+				v-if="user.data && user.data.name !== 'Guest'"
+				variant="outline"
+				class="!h-[40px] !min-h-[40px] !px-4 !rounded-[12px] !text-sm !font-bold border-[#CBD5E1] bg-white text-[#0F2744] hover:bg-[#F8FAFC] shadow-xs"
+				@click="router.push({ name: 'Profile', params: { username: user.data.username || user.data.name, tab: 'certificates' } })"
+			>
+				<template #prefix>
+					<span class="lucide-award size-4 text-amber-600" />
+				</template>
+				{{ __('Logros y Certificados') }}
+			</Button>
 			<!-- token-exempt-start: colores de marca del botón Crear; conservar valores originales -->
 			<Button
                                 v-if="canCreateCourse()"
@@ -250,6 +261,10 @@ const updateTabFilter = () => {
 	if (currentTab.value == 'enrolled' && user.data?.is_student) {
 		filters.value['enrolled'] = 1
 		delete filters.value['published']
+	} else if (currentTab.value == 'completed' && user.data) {
+		filters.value['completed'] = 1
+		delete filters.value['published']
+		delete filters.value['enrolled']
 	} else {
 		delete filters.value['published']
 		delete filters.value['enrolled']
@@ -275,7 +290,7 @@ const updateTabFilter = () => {
 }
 
 const updateStudentFilter = () => {
-	if (!user.data || (user.data?.is_student && currentTab.value != 'enrolled')) {
+	if (!user.data || (user.data?.is_student && !['enrolled', 'completed'].includes(currentTab.value))) {
 		filters.value['published'] = 1
 	}
 }
@@ -331,8 +346,10 @@ const courseTabs = computed(() => {
 	) {
 		tabs.push({ label: __('Creados'), value: 'created' })
 		tabs.push({ label: __('No publicados'), value: 'unpublished' })
+		tabs.push({ label: __('Completados'), value: 'completed' })
 	} else if (user.data) {
 		tabs.push({ label: __('Mis cursos'), value: 'enrolled' })
+		tabs.push({ label: __('Completados'), value: 'completed' })
 	}
 	return tabs
 })

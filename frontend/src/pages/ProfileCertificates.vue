@@ -485,7 +485,7 @@
 
 <script setup>
 import { call } from 'frappe-ui'
-import { computed, inject, onMounted, ref } from 'vue'
+import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 const dayjs = inject('$dayjs')
@@ -531,15 +531,23 @@ const filteredCourses = computed(() => {
 const credentialUrl = (certName) =>
     `/api/method/lms.lms.api.render_ccomunes_credential?certificate=${encodeURIComponent(certName)}`
 
-onMounted(async () => {
-    if (props.profile?.data?.name) {
-        try {
-            dashboard.value = await call('lms.lms.api.get_student_achievements_dashboard', {
-                member: props.profile.data.name,
-            })
-        } catch (e) {}
-    }
-})
+const loadDashboard = async () => {
+    const memberId = props.profile?.data?.name || route.params?.username
+    if (!memberId) return
+    try {
+        dashboard.value = await call('lms.lms.api.get_student_achievements_dashboard', {
+            member: memberId,
+        })
+    } catch (e) {}
+}
+
+watch(
+    () => [props.profile?.data?.name, route.params?.username],
+    () => {
+        loadDashboard()
+    },
+    { immediate: true }
+)
 
 const studentReviews = ref([])
 const availableCourses = ref([])

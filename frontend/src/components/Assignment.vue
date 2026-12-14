@@ -14,6 +14,16 @@
 				:title="__('Assignment')"
 				:subtitle="assignment.data.title"
 			>
+				<div class="flex items-center gap-2">
+				<Button
+					v-if="canGradeSubmission"
+					theme="gray"
+					variant="outline"
+					size="sm"
+					@click="goToGradebook()"
+				>
+					{{ __('Libreta de notas') }}
+				</Button>
 				<Button
 					v-if="
 						(canModifyAssignment || canGradeSubmission) &&
@@ -28,6 +38,7 @@
 					>
 						{{ saveLabel }}
 					</Button>
+			</div>
 			</AssessmentCardHeader>
 
 			<div
@@ -67,7 +78,7 @@
 							:title="scheduleMessage"
 						/>
 						<div
-							v-if="showUploader() && canModifyAssignment && !scheduleBlocked"
+							v-if="showUploader() && ((canModifyAssignment && !scheduleBlocked) || (canGradeSubmission && attachment))"
 						>
 							<AssignmentUploadPrompt
 								v-if="!attachment"
@@ -120,6 +131,7 @@
 									{{ attachment.split('/').pop() }}
 								</a>
 								<Button
+									v-if="canModifyAssignment && !scheduleBlocked"
 									variant="ghost"
 									size="sm"
 									:aria-label="__('Remove submission')"
@@ -245,19 +257,73 @@
 							<div class="text-base font-bold text-[var(--ink-blue-9)]">
 								{{ __('Grading') }}
 							</div>
-							<FormControl
-								v-if="submissionDoc"
-								:model-value="gradeDraft"
-								:label="__('Numeric grade (0-20)')"
-								type="text"
-								inputmode="decimal"
-								autocomplete="off"
-								:maxlength="5"
-								class="assignment-blue-control"
-								@beforeinput="handleGradeBeforeInput"
-								@update:modelValue="handleGradeChange"
-								@blur="finalizeGradeInput"
-							/>
+							<div v-if="submissionDoc" class="flex items-end gap-2">
+
+								<div class="flex-1">
+
+									<FormControl
+
+										:model-value="gradeDraft"
+
+										:label="__('Numeric grade (0-20)')"
+
+										type="text"
+
+										inputmode="decimal"
+
+										autocomplete="off"
+
+										:maxlength="5"
+
+										class="assignment-blue-control"
+
+										@beforeinput="handleGradeBeforeInput"
+
+										@update:modelValue="handleGradeChange"
+
+										@blur="finalizeGradeInput"
+
+										@keydown.up.prevent="stepGrade(0.5)"
+
+										@keydown.down.prevent="stepGrade(-0.5)"
+
+									/>
+
+								</div>
+
+								<div class="flex flex-col overflow-hidden rounded-md border border-[#BDD7EE] bg-white shadow-2xs">
+
+									<button
+
+										type="button"
+
+										:aria-label="__('Aumentar calificaci?n 0.5')"
+
+										class="flex h-[15px] w-7 items-center justify-center text-[10px] leading-none text-[#1D5B9E] hover:bg-[#EAF4FF] active:bg-[#D6E9FF]"
+
+										@click="stepGrade(0.5)"
+
+									>
+									<svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M14.77 12.79a.75.75 0 01-1.06-.02L10 8.832 6.29 12.77a.75.75 0 11-1.08-1.04l4.25-4.5a.75.75 0 011.08 0l4.25 4.5a.75.75 0 01-.02 1.06z" clip-rule="evenodd" /></svg>
+								</button>
+
+									<button
+
+										type="button"
+
+										:aria-label="__('Disminuir calificaci?n 0.5')"
+
+										class="flex h-[15px] w-7 items-center justify-center border-t border-[#D8E7F5] text-[10px] leading-none text-[#1D5B9E] hover:bg-[#EAF4FF] active:bg-[#D6E9FF]"
+
+										@click="stepGrade(-0.5)"
+
+									>
+									<svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
+								</button>
+
+								</div>
+
+							</div>
 							<Checkbox
 							        v-if="submissionDoc"
                                                             class="assignment-blue-checkbox"
@@ -781,8 +847,65 @@ const handleGradeChange = (value: string | number | null) => {
 
 	if (submissionDoc.value) {
 		submissionDoc.value.grade = grade
+		if (canGradeSubmission.value) {
+			submissionDoc.value.grade_is_set = true
+		}
 		isDirty.value = true
 	}
+}
+
+const goToGradebook = async () => {
+	try {
+		const lessons = await call<Array<{ name?: string; course?: string }>>('frappe.client.get_list', {
+			doctype: 'Course Lesson',
+			filters: [['content', 'like', `%${props.assignmentID}%`]],
+			fields: ['name', 'course'],
+			limit_page_length: 20,
+		})
+		let courseName: string | undefined
+		const fromLesson = String(router.currentRoute.value.query.fromLesson || '').trim()
+		if (fromLesson) {
+			courseName = lessons?.find((l) => l.name === fromLesson)?.course
+		}
+		const studentMember = submissionDoc.value?.owner
+		if (!courseName && studentMember && lessons?.length) {
+			const candidateCourses = lessons.map((l) => l.course).filter(Boolean) as string[]
+			if (candidateCourses.length) {
+				const enrollments = await call<Array<{ course?: string }>>('frappe.client.get_list', {
+					doctype: 'LMS Enrollment',
+					filters: [
+						['member', '=', studentMember],
+						['course', 'in', candidateCourses],
+					],
+					fields: ['course'],
+					limit_page_length: 10,
+				})
+				courseName = enrollments?.[0]?.course
+			}
+		}
+		if (!courseName) {
+			courseName = lessons?.[0]?.course
+		}
+		if (courseName) {
+			router.push({
+				name: 'CourseDetail',
+				params: { courseName },
+				hash: '#gradebook',
+			})
+			return
+		}
+	} catch (e) {
+		console.error(e)
+	}
+	router.back()
+}
+
+const stepGrade = (delta: number) => {
+	const current = Number(gradeDraft.value)
+	const base = Number.isFinite(current) ? current : 0
+	const next = Math.min(20, Math.max(0, Math.round((base + delta) * 2) / 2))
+	const formatted = Number.isInteger(next) ? String(next) : next.toFixed(1)
+	handleGradeChange(formatted)
 }
 
 const finalizeGradeInput = () => {

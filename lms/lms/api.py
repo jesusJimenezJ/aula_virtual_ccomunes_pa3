@@ -4356,7 +4356,7 @@ def validate_grade_and_issue_credential(
         cert_doc.course_title = course_doc.title
         cert_doc.published = 1
         cert_doc.template = "Certificate"
-        cert_doc.evaluator = user
+        cert_doc.evaluator = user if frappe.db.exists("Course Evaluator", user) else None
         cert_doc.evaluator_name = "Benjamin Ronaldo Bazan Joaquin"
         cert_doc.document_type = doc_type
         cert_doc.final_grade = grade_val
@@ -4419,9 +4419,15 @@ def get_course_academic_roster(course: str):
 
 @frappe.whitelist()
 def get_student_achievements_dashboard(member: str | None = None):
-    target = member or frappe.session.user
-    if target == "Guest":
+    raw_target = (member or frappe.session.user or "").strip()
+    if not raw_target or raw_target == "Guest":
         return {}
+
+    target = raw_target
+    if not frappe.db.exists("User", target):
+        resolved = frappe.db.get_value("User", {"username": raw_target}, "name") or frappe.db.get_value("User", {"email": raw_target}, "name")
+        if resolved:
+            target = resolved
 
     user_doc = frappe.get_doc("User", target)
     enrollments = frappe.get_all(
@@ -4470,11 +4476,18 @@ def get_student_achievements_dashboard(member: str | None = None):
                 if semi_scholarship_course_approved:
                     paid_approved_after_semi += 1
 
+        cert_name = enr.get("certificate") or frappe.db.get_value(
+            "LMS Certificate",
+            {"course": enr["course"], "member": target},
+            "name",
+        )
+        if cert_name and not enr.get("certificate"):
+            frappe.db.set_value("LMS Enrollment", enr["name"], "certificate", cert_name)
         cert_data = None
-        if enr.get("certificate"):
+        if cert_name:
             cert_data = frappe.db.get_value(
                 "LMS Certificate",
-                enr["certificate"],
+                cert_name,
                 ["name", "document_type", "issue_date", "verification_code", "final_grade", "is_distinguished"],
                 as_dict=True,
             )

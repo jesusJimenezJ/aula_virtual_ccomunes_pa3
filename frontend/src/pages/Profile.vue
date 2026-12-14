@@ -1,4 +1,4 @@
-<template>
+﻿<template>
         <NoPermission v-if="!$user.data" />
         <div v-else-if="profile.data">
                 <PageHeader :breadcrumbs="breadcrumbs">
@@ -162,7 +162,7 @@ const coverImage = createResource({
 
 const setActiveTab = () => {
         let fragments = route.path.split('/')
-        let sections = ['roles', 'slots', 'schedule']
+        let sections = ['certificates', 'roles', 'slots', 'schedule']
         sections.forEach((section) => {
                 if (fragments.includes(section)) {
                         activeTab.value = convertToTitleCase(section)
@@ -258,3 +258,4 @@ usePageMeta(() => {
         }
 })
 </script>
+
